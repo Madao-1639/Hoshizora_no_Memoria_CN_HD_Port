@@ -1,0 +1,366 @@
+{
+  "cn_dir": "E:\\SteamLibrary\\steamapps\\common\\Hoshizora no Memoria -Wish upon a Shooting Star-",
+  "en_dir": "E:\\SteamLibrary\\steamapps\\common\\[ENG] Hoshizora no Memoria -Wish upon a Shooting Star-",
+  "entries": {
+    "bgm.bin": {
+      "state": "diff",
+      "cn": {
+        "size": 591022501,
+        "sha256": "dac0fa85ab6144c32f05c2c7fb1d18364fcd18d34edcf6fdf1b7defd750f7a8f"
+      },
+      "en": {
+        "size": 311635360,
+        "sha256": "4d80bf540d45b130f2cd048ac62b62403b816135d321d8f985ea4cc8a6b715a7"
+      }
+    },
+    "bgm2.bin": {
+      "state": "same",
+      "cn": {
+        "size": 513896970,
+        "sha256": "c42d07d3719420eef6475037fcc1321fc855511278b134ce60469b3f1462deba"
+      },
+      "en": {
+        "size": 513896970,
+        "sha256": "c42d07d3719420eef6475037fcc1321fc855511278b134ce60469b3f1462deba"
+      }
+    },
+    "cursor1.ani": {
+      "state": "same",
+      "cn": {
+        "size": 2314,
+        "sha256": "fdf4d1051964820f436dfde8fbfbab4a835ce5bfc6b07af38f1988e1d0f2d5e3"
+      },
+      "en": {
+        "size": 2314,
+        "sha256": "fdf4d1051964820f436dfde8fbfbab4a835ce5bfc6b07af38f1988e1d0f2d5e3"
+      }
+    },
+    "cursor2.ani": {
+      "state": "same",
+      "cn": {
+        "size": 29266,
+        "sha256": "8591219a0deb43f67b2f505233a1f73c3c0a37e420c2533578971cdf960dec79"
+      },
+      "en": {
+        "size": 29266,
+        "sha256": "8591219a0deb43f67b2f505233a1f73c3c0a37e420c2533578971cdf960dec79"
+      }
+    },
+    "FontFix.exe": {
+      "state": "same",
+      "cn": {
+        "size": 8192,
+        "sha256": "863d9066fabbf6b488fc9d6bf472bcb1265fd2936ffd9efe83183a8689c1aa63"
+      },
+      "en": {
+        "size": 8192,
+        "sha256": "863d9066fabbf6b488fc9d6bf472bcb1265fd2936ffd9efe83183a8689c1aa63"
+      }
+    },
+    "FontFix.pdb": {
+      "state": "same",
+      "cn": {
+        "size": 19968,
+        "sha256": "e2d88243ff428666143f2d6e4576099981db9ace80390ae20c31407e892e6534"
+      },
+      "en": {
+        "size": 19968,
+        "sha256": "e2d88243ff428666143f2d6e4576099981db9ace80390ae20c31407e892e6534"
+      }
+    },
+    "fontfix/": {
+      "state": "same",
+      "cn": {
+        "size": 7,
+        "sha256": null
+      },
+      "en": {
+        "size": 7,
+        "sha256": null
+      }
+    },
+    "graph.bin": {
+      "state": "cn_only",
+      "cn": {
+        "size": 618955247,
+        "sha256": "2a2edee2d04c6c4768e966e91b05433c4f37fd466742f09aa337dbf606dac6d8"
+      },
+      "en": null
+    },
+    "graph/": {
+      "state": "diff",
+      "cn": {
+        "size": 1077,
+        "sha256": null
+      },
+      "en": {
+        "size": 1060,
+        "sha256": null
+      }
+    },
+    "graph_bg.bin": {
+      "state": "same",
+      "cn": {
+        "size": 1789756398,
+        "sha256": "eab45239046ccb39b682cbc30993bf58f186b5c34b56d0a96cf5dfeefb41ab16"
+      },
+      "en": {
+        "size": 1789756398,
+        "sha256": "eab45239046ccb39b682cbc30993bf58f186b5c34b56d0a96cf5dfeefb41ab16"
+      }
+    },
+    "graph_bs/": {
+      "state": "diff",
+      "cn": {
+        "size": 717,
+        "sha256": null
+      },
+      "en": {
+        "size": 609,
+        "sha256": null
+      }
+    },
+    "graph_vis.bin": {
+      "state": "diff",
+      "cn": {
+        "size": 1032172369,
+        "sha256": "98dc0a10e20224af8f30049c4f05baefe999de1cdd3307769e56925cf5fe1de5"
+      },
+      "en": {
+        "size": 1972841655,
+        "sha256": "6d7a0b9905c23995438f1de8dacfadee4af4024f9c1ad53bd50c58047bd95425"
+      }
+    },
+    "graph_vis1.bin": {
+      "state": "same",
+      "cn": {
+        "size": 1789105337,
+        "sha256": "fe0406137d91bd6ebb69c849a7ebc86c18f204f0cf0fedb9f27e0f4bba63de70"
+      },
+      "en": {
+        "size": 1789105337,
+        "sha256": "fe0406137d91bd6ebb69c849a7ebc86c18f204f0cf0fedb9f27e0f4bba63de70"
+      }
+    },
+    "graph_vis2.bin": {
+      "state": "same",
+      "cn": {
+        "size": 256525855,
+        "sha256": "fb7e5f5062870f66518778541d9d2e2c488ea9f379649b413e7d02d3d7e17cae"
+      },
+      "en": {
+        "size": 256525855,
+        "sha256": "fb7e5f5062870f66518778541d9d2e2c488ea9f379649b413e7d02d3d7e17cae"
+      }
+    },
+    "HoshiMemo_HD.exe": {
+      "state": "same",
+      "cn": {
+        "size": 625664,
+        "sha256": "81a156e0a76b140b7f1aa4d97e363882a3c1bd5699d297c9e21c807104a687bb"
+      },
+      "en": {
+        "size": 625664,
+        "sha256": "81a156e0a76b140b7f1aa4d97e363882a3c1bd5699d297c9e21c807104a687bb"
+      }
+    },
+    "HoshiMemo_HD.exe.id0": {
+      "state": "cn_only",
+      "cn": {
+        "size": 4440064,
+        "sha256": "<locked>"
+      },
+      "en": null
+    },
+    "HoshiMemo_HD.exe.id1": {
+      "state": "cn_only",
+      "cn": {
+        "size": 2088960,
+        "sha256": "<locked>"
+      },
+      "en": null
+    },
+    "HoshiMemo_HD.exe.id2": {
+      "state": "cn_only",
+      "cn": {
+        "size": 2661,
+        "sha256": "15501acd1337613fe06a47a773231e771321ea66246bd6ed5c0e3659b02e2a8e"
+      },
+      "en": null
+    },
+    "HoshiMemo_HD.exe.nam": {
+      "state": "cn_only",
+      "cn": {
+        "size": 32768,
+        "sha256": "<locked>"
+      },
+      "en": null
+    },
+    "HoshiMemo_HD.exe.til": {
+      "state": "cn_only",
+      "cn": {
+        "size": 82,
+        "sha256": "751b344e29b15028638646f3f028b0f49144b493ae1d3249f65b3386779ff549"
+      },
+      "en": null
+    },
+    "Hoshimemo_HD.hcb": {
+      "state": "same",
+      "cn": {
+        "size": 8614367,
+        "sha256": "b03f11bde70c91145765c1371005a0b6386f6c9f6d9f1fb6770d9cab502e84d6"
+      },
+      "en": {
+        "size": 8614367,
+        "sha256": "b03f11bde70c91145765c1371005a0b6386f6c9f6d9f1fb6770d9cab502e84d6"
+      }
+    },
+    "Memoria.exe": {
+      "state": "diff",
+      "cn": {
+        "size": 548864,
+        "sha256": "9188e65775b8ce3b4cfa703cec771e10b3e9b142e405d6875d6d40edf3dbf177"
+      },
+      "en": {
+        "size": 625664,
+        "sha256": "81a156e0a76b140b7f1aa4d97e363882a3c1bd5699d297c9e21c807104a687bb"
+      }
+    },
+    "Memoria.exe.id0": {
+      "state": "cn_only",
+      "cn": {
+        "size": 4399104,
+        "sha256": "<locked>"
+      },
+      "en": null
+    },
+    "Memoria.exe.id1": {
+      "state": "cn_only",
+      "cn": {
+        "size": 2031616,
+        "sha256": "<locked>"
+      },
+      "en": null
+    },
+    "Memoria.exe.id2": {
+      "state": "cn_only",
+      "cn": {
+        "size": 87,
+        "sha256": "dad7e42ca75193813497bd0e4587fbdbcee168aeecb1b8813b40fecc9757c0ee"
+      },
+      "en": null
+    },
+    "Memoria.exe.nam": {
+      "state": "cn_only",
+      "cn": {
+        "size": 16384,
+        "sha256": "<locked>"
+      },
+      "en": null
+    },
+    "Memoria.exe.til": {
+      "state": "cn_only",
+      "cn": {
+        "size": 82,
+        "sha256": "751b344e29b15028638646f3f028b0f49144b493ae1d3249f65b3386779ff549"
+      },
+      "en": null
+    },
+    "Memoria.hcb": {
+      "state": "cn_only",
+      "cn": {
+        "size": 3871026,
+        "sha256": "7757fea248f482b38285521ff412255a8bd3fefffe084dfc9f5fe357aa525343"
+      },
+      "en": null
+    },
+    "movie/": {
+      "state": "diff",
+      "cn": {
+        "size": 2,
+        "sha256": null
+      },
+      "en": {
+        "size": 1,
+        "sha256": null
+      }
+    },
+    "save/": {
+      "state": "same",
+      "cn": {
+        "size": 9,
+        "sha256": null
+      },
+      "en": {
+        "size": 9,
+        "sha256": null
+      }
+    },
+    "se.bin": {
+      "state": "same",
+      "cn": {
+        "size": 42904717,
+        "sha256": "019625e749da753842690333cc4115280303a4fa27ed83d0fd3c1fea3e3ccbab"
+      },
+      "en": {
+        "size": 42904717,
+        "sha256": "019625e749da753842690333cc4115280303a4fa27ed83d0fd3c1fea3e3ccbab"
+      }
+    },
+    "se_env.bin": {
+      "state": "same",
+      "cn": {
+        "size": 59536244,
+        "sha256": "1d180773845185cc8d825b703b9807ff178ac27700025ff08d28c21378f25701"
+      },
+      "en": {
+        "size": 59536244,
+        "sha256": "1d180773845185cc8d825b703b9807ff178ac27700025ff08d28c21378f25701"
+      }
+    },
+    "se_sys.bin": {
+      "state": "same",
+      "cn": {
+        "size": 2876324,
+        "sha256": "10887753816d3960250fc464d2470b6e260905cedaae88e7e0d4a49988253f7b"
+      },
+      "en": {
+        "size": 2876324,
+        "sha256": "10887753816d3960250fc464d2470b6e260905cedaae88e7e0d4a49988253f7b"
+      }
+    },
+    "steam_settings/": {
+      "state": "same",
+      "cn": {
+        "size": 1,
+        "sha256": null
+      },
+      "en": {
+        "size": 1,
+        "sha256": null
+      }
+    },
+    "voice.bin": {
+      "state": "diff",
+      "cn": {
+        "size": 1343842836,
+        "sha256": "f2a6275716d77b5f95ecf95add56cf49154287f61120b4627e3b1ece5306afa6"
+      },
+      "en": {
+        "size": 958943541,
+        "sha256": "f2a5e2a5009ef8d3f1b2e1ee6a1406d20063822254abd28049b9dd34ca4703e2"
+      }
+    },
+    "voice2.bin": {
+      "state": "diff",
+      "cn": {
+        "size": 848379,
+        "sha256": "d7095c7320780f5a32e67c6da393411fee67177138ec57b0e3023e1f1a154238"
+      },
+      "en": {
+        "size": 582532,
+        "sha256": "8b0c488bc9cf2fc87320043372047312dfb5be3a59a04c515e2cf9c4d5bc6740"
+      }
+    }
+  }
+}

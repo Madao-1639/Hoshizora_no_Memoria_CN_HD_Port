@@ -1,0 +1,9506 @@
+[
+ {
+  "folder": "graph_bs",
+  "name": "CHR_かーくん_基_乗り",
+  "action": "replace",
+  "cn_dims": [
+   300,
+   221
+  ],
+  "en_dims": [
+   536,
+   397
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_かーくん_基_乗りL",
+  "action": "replace",
+  "cn_dims": [
+   427,
+   315
+  ],
+  "en_dims": [
+   766,
+   567
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_かーくん_基_乗りL_表情",
+  "action": "replace",
+  "cn_dims": [
+   426,
+   315
+  ],
+  "en_dims": [
+   375,
+   294
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_かーくん_基_乗り_表情",
+  "action": "replace",
+  "cn_dims": [
+   299,
+   220
+  ],
+  "en_dims": [
+   262,
+   206
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_かーくん_基_飛び",
+  "action": "replace",
+  "cn_dims": [
+   300,
+   262
+  ],
+  "en_dims": [
+   536,
+   470
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_かーくん_基_飛びL",
+  "action": "replace",
+  "cn_dims": [
+   427,
+   374
+  ],
+  "en_dims": [
+   766,
+   672
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_かーくん_基_飛びL_表情",
+  "action": "replace",
+  "cn_dims": [
+   200,
+   165
+  ],
+  "en_dims": [
+   380,
+   297
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_かーくん_基_飛び_表情",
+  "action": "replace",
+  "cn_dims": [
+   142,
+   116
+  ],
+  "en_dims": [
+   250,
+   207
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_基_冬制服",
+  "action": "replace",
+  "cn_dims": [
+   496,
+   1182
+  ],
+  "en_dims": [
+   893,
+   2128
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_基_冬制服L",
+  "action": "replace",
+  "cn_dims": [
+   710,
+   1147
+  ],
+  "en_dims": [
+   1276,
+   2065
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_基_冬制服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   173,
+   175
+  ],
+  "en_dims": [
+   312,
+   316
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_基_冬制服_表情",
+  "action": "replace",
+  "cn_dims": [
+   122,
+   124
+  ],
+  "en_dims": [
+   218,
+   221
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_基_冬私服",
+  "action": "replace",
+  "cn_dims": [
+   496,
+   1186
+  ],
+  "en_dims": [
+   893,
+   2134
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_基_冬私服L",
+  "action": "replace",
+  "cn_dims": [
+   710,
+   1147
+  ],
+  "en_dims": [
+   1276,
+   2065
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_基_冬私服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   173,
+   175
+  ],
+  "en_dims": [
+   313,
+   314
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_基_冬私服_表情",
+  "action": "replace",
+  "cn_dims": [
+   123,
+   124
+  ],
+  "en_dims": [
+   218,
+   221
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_基_夏制服",
+  "action": "replace",
+  "cn_dims": [
+   496,
+   1182
+  ],
+  "en_dims": [
+   893,
+   2128
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_基_夏制服L",
+  "action": "replace",
+  "cn_dims": [
+   710,
+   1148
+  ],
+  "en_dims": [
+   1276,
+   2065
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_基_夏制服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   173,
+   175
+  ],
+  "en_dims": [
+   313,
+   314
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_基_夏制服_吹出L",
+  "action": "upscale",
+  "cn_dims": [
+   579,
+   1335
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_基_夏制服_吹出L_表情",
+  "action": "upscale",
+  "cn_dims": [
+   173,
+   175
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_基_夏制服_吹出R",
+  "action": "replace",
+  "cn_dims": [
+   516,
+   1335
+  ],
+  "en_dims": [
+   926,
+   1146
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_基_夏制服_吹出R_表情",
+  "action": "replace",
+  "cn_dims": [
+   173,
+   175
+  ],
+  "en_dims": [
+   313,
+   314
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_基_夏制服_表情",
+  "action": "replace",
+  "cn_dims": [
+   121,
+   124
+  ],
+  "en_dims": [
+   218,
+   221
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_基_夏私服",
+  "action": "replace",
+  "cn_dims": [
+   496,
+   1181
+  ],
+  "en_dims": [
+   893,
+   2126
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_基_夏私服L",
+  "action": "replace",
+  "cn_dims": [
+   710,
+   1147
+  ],
+  "en_dims": [
+   1276,
+   2065
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_基_夏私服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   173,
+   175
+  ],
+  "en_dims": [
+   313,
+   314
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_基_夏私服_表情",
+  "action": "replace",
+  "cn_dims": [
+   121,
+   124
+  ],
+  "en_dims": [
+   218,
+   221
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_基_巫女服",
+  "action": "replace",
+  "cn_dims": [
+   496,
+   1185
+  ],
+  "en_dims": [
+   893,
+   2133
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_基_巫女服L",
+  "action": "replace",
+  "cn_dims": [
+   709,
+   1147
+  ],
+  "en_dims": [
+   1276,
+   2065
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_基_巫女服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   173,
+   175
+  ],
+  "en_dims": [
+   313,
+   314
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_基_巫女服_表情",
+  "action": "replace",
+  "cn_dims": [
+   123,
+   125
+  ],
+  "en_dims": [
+   219,
+   221
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_基_水着",
+  "action": "replace",
+  "cn_dims": [
+   496,
+   1178
+  ],
+  "en_dims": [
+   893,
+   2120
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_基_水着L",
+  "action": "replace",
+  "cn_dims": [
+   710,
+   1148
+  ],
+  "en_dims": [
+   1276,
+   2065
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_基_水着L_表情",
+  "action": "replace",
+  "cn_dims": [
+   173,
+   175
+  ],
+  "en_dims": [
+   313,
+   314
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_基_水着_吹出R",
+  "action": "replace",
+  "cn_dims": [
+   516,
+   1335
+  ],
+  "en_dims": [
+   926,
+   1146
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_基_水着_吹出R_表情",
+  "action": "replace",
+  "cn_dims": [
+   173,
+   175
+  ],
+  "en_dims": [
+   313,
+   314
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_基_水着_表情",
+  "action": "replace",
+  "cn_dims": [
+   121,
+   124
+  ],
+  "en_dims": [
+   218,
+   221
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_悲_冬制服",
+  "action": "replace",
+  "cn_dims": [
+   510,
+   1174
+  ],
+  "en_dims": [
+   917,
+   2113
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_悲_冬制服L",
+  "action": "replace",
+  "cn_dims": [
+   728,
+   1146
+  ],
+  "en_dims": [
+   1309,
+   2062
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_悲_冬制服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   138,
+   146
+  ],
+  "en_dims": [
+   248,
+   258
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_悲_冬制服_表情",
+  "action": "replace",
+  "cn_dims": [
+   97,
+   102
+  ],
+  "en_dims": [
+   174,
+   181
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_悲_冬私服",
+  "action": "replace",
+  "cn_dims": [
+   510,
+   1174
+  ],
+  "en_dims": [
+   917,
+   2113
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_悲_冬私服L",
+  "action": "replace",
+  "cn_dims": [
+   728,
+   1146
+  ],
+  "en_dims": [
+   1309,
+   2062
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_悲_冬私服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   138,
+   144
+  ],
+  "en_dims": [
+   247,
+   258
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_悲_冬私服_表情",
+  "action": "replace",
+  "cn_dims": [
+   97,
+   102
+  ],
+  "en_dims": [
+   174,
+   181
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_悲_夏制服",
+  "action": "replace",
+  "cn_dims": [
+   510,
+   1175
+  ],
+  "en_dims": [
+   917,
+   2114
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_悲_夏制服L",
+  "action": "replace",
+  "cn_dims": [
+   728,
+   1146
+  ],
+  "en_dims": [
+   1309,
+   2063
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_悲_夏制服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   139,
+   145
+  ],
+  "en_dims": [
+   246,
+   258
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_悲_夏制服_吹出L",
+  "action": "upscale",
+  "cn_dims": [
+   579,
+   1335
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_悲_夏制服_吹出L_表情",
+  "action": "upscale",
+  "cn_dims": [
+   140,
+   160
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_悲_夏制服_吹出R",
+  "action": "upscale",
+  "cn_dims": [
+   580,
+   1335
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_悲_夏制服_吹出R_表情",
+  "action": "upscale",
+  "cn_dims": [
+   140,
+   160
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_悲_夏制服_表情",
+  "action": "replace",
+  "cn_dims": [
+   98,
+   102
+  ],
+  "en_dims": [
+   173,
+   181
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_悲_夏私服",
+  "action": "replace",
+  "cn_dims": [
+   509,
+   1174
+  ],
+  "en_dims": [
+   916,
+   2113
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_悲_夏私服L",
+  "action": "replace",
+  "cn_dims": [
+   728,
+   1146
+  ],
+  "en_dims": [
+   1309,
+   2062
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_悲_夏私服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   138,
+   144
+  ],
+  "en_dims": [
+   247,
+   258
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_悲_夏私服_表情",
+  "action": "replace",
+  "cn_dims": [
+   97,
+   102
+  ],
+  "en_dims": [
+   174,
+   181
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_悲_巫女服",
+  "action": "replace",
+  "cn_dims": [
+   511,
+   1174
+  ],
+  "en_dims": [
+   919,
+   2113
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_悲_巫女服L",
+  "action": "replace",
+  "cn_dims": [
+   730,
+   1146
+  ],
+  "en_dims": [
+   1313,
+   2062
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_悲_巫女服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   138,
+   144
+  ],
+  "en_dims": [
+   247,
+   258
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_悲_巫女服_表情",
+  "action": "replace",
+  "cn_dims": [
+   97,
+   102
+  ],
+  "en_dims": [
+   174,
+   181
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_悲_水着",
+  "action": "replace",
+  "cn_dims": [
+   510,
+   1175
+  ],
+  "en_dims": [
+   917,
+   2114
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_悲_水着L",
+  "action": "replace",
+  "cn_dims": [
+   728,
+   1146
+  ],
+  "en_dims": [
+   1309,
+   2063
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_悲_水着L_表情",
+  "action": "replace",
+  "cn_dims": [
+   139,
+   144
+  ],
+  "en_dims": [
+   246,
+   258
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_悲_水着_吹出R",
+  "action": "replace",
+  "cn_dims": [
+   516,
+   1335
+  ],
+  "en_dims": [
+   926,
+   1148
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_悲_水着_吹出R_表情",
+  "action": "replace",
+  "cn_dims": [
+   139,
+   144
+  ],
+  "en_dims": [
+   246,
+   258
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こさめ_悲_水着_表情",
+  "action": "replace",
+  "cn_dims": [
+   98,
+   102
+  ],
+  "en_dims": [
+   173,
+   181
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_喜_パジャマ",
+  "action": "replace",
+  "cn_dims": [
+   670,
+   1178
+  ],
+  "en_dims": [
+   1206,
+   2119
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_喜_パジャマL",
+  "action": "replace",
+  "cn_dims": [
+   957,
+   1151
+  ],
+  "en_dims": [
+   1723,
+   2071
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_喜_パジャマL_表情",
+  "action": "replace",
+  "cn_dims": [
+   182,
+   165
+  ],
+  "en_dims": [
+   326,
+   296
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_喜_パジャマ_表情",
+  "action": "replace",
+  "cn_dims": [
+   127,
+   116
+  ],
+  "en_dims": [
+   229,
+   209
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_喜_冬制服",
+  "action": "replace",
+  "cn_dims": [
+   670,
+   1178
+  ],
+  "en_dims": [
+   1206,
+   2119
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_喜_冬制服L",
+  "action": "replace",
+  "cn_dims": [
+   957,
+   1151
+  ],
+  "en_dims": [
+   1723,
+   2071
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_喜_冬制服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   182,
+   165
+  ],
+  "en_dims": [
+   326,
+   296
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_喜_冬制服_表情",
+  "action": "replace",
+  "cn_dims": [
+   128,
+   117
+  ],
+  "en_dims": [
+   229,
+   209
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_喜_冬私服",
+  "action": "replace",
+  "cn_dims": [
+   670,
+   1178
+  ],
+  "en_dims": [
+   1206,
+   2119
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_喜_冬私服L",
+  "action": "replace",
+  "cn_dims": [
+   957,
+   1151
+  ],
+  "en_dims": [
+   1723,
+   2071
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_喜_冬私服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   182,
+   165
+  ],
+  "en_dims": [
+   326,
+   296
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_喜_冬私服_表情",
+  "action": "replace",
+  "cn_dims": [
+   127,
+   116
+  ],
+  "en_dims": [
+   229,
+   209
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_喜_夏制服",
+  "action": "replace",
+  "cn_dims": [
+   671,
+   1178
+  ],
+  "en_dims": [
+   1206,
+   2120
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_喜_夏制服L",
+  "action": "replace",
+  "cn_dims": [
+   957,
+   1151
+  ],
+  "en_dims": [
+   1723,
+   2072
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_喜_夏制服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   182,
+   165
+  ],
+  "en_dims": [
+   326,
+   296
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_喜_夏制服_吹出L",
+  "action": "upscale",
+  "cn_dims": [
+   610,
+   1325
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_喜_夏制服_吹出L_表情",
+  "action": "upscale",
+  "cn_dims": [
+   184,
+   165
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_喜_夏制服_吹出R",
+  "action": "upscale",
+  "cn_dims": [
+   641,
+   1325
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_喜_夏制服_吹出R_表情",
+  "action": "upscale",
+  "cn_dims": [
+   184,
+   165
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_喜_夏制服_表情",
+  "action": "replace",
+  "cn_dims": [
+   127,
+   117
+  ],
+  "en_dims": [
+   229,
+   209
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_喜_夏私服",
+  "action": "replace",
+  "cn_dims": [
+   670,
+   1178
+  ],
+  "en_dims": [
+   1206,
+   2119
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_喜_夏私服L",
+  "action": "replace",
+  "cn_dims": [
+   957,
+   1151
+  ],
+  "en_dims": [
+   1723,
+   2071
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_喜_夏私服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   182,
+   165
+  ],
+  "en_dims": [
+   326,
+   296
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_喜_夏私服_吹出L",
+  "action": "replace",
+  "cn_dims": [
+   541,
+   1325
+  ],
+  "en_dims": [
+   969,
+   1129
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_喜_夏私服_吹出L_表情",
+  "action": "replace",
+  "cn_dims": [
+   182,
+   165
+  ],
+  "en_dims": [
+   326,
+   296
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_喜_夏私服_吹出R",
+  "action": "upscale",
+  "cn_dims": [
+   641,
+   1325
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_喜_夏私服_吹出R_表情",
+  "action": "upscale",
+  "cn_dims": [
+   184,
+   165
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_喜_夏私服_表情",
+  "action": "replace",
+  "cn_dims": [
+   127,
+   116
+  ],
+  "en_dims": [
+   229,
+   209
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_喜_巫女服",
+  "action": "replace",
+  "cn_dims": [
+   670,
+   1178
+  ],
+  "en_dims": [
+   1206,
+   2119
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_喜_巫女服L",
+  "action": "replace",
+  "cn_dims": [
+   957,
+   1151
+  ],
+  "en_dims": [
+   1722,
+   2071
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_喜_巫女服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   182,
+   165
+  ],
+  "en_dims": [
+   327,
+   296
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_喜_巫女服_表情",
+  "action": "replace",
+  "cn_dims": [
+   129,
+   117
+  ],
+  "en_dims": [
+   230,
+   209
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_喜_水着",
+  "action": "replace",
+  "cn_dims": [
+   670,
+   1178
+  ],
+  "en_dims": [
+   1206,
+   2119
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_喜_水着L",
+  "action": "replace",
+  "cn_dims": [
+   957,
+   1151
+  ],
+  "en_dims": [
+   1723,
+   2071
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_喜_水着L_表情",
+  "action": "replace",
+  "cn_dims": [
+   182,
+   165
+  ],
+  "en_dims": [
+   326,
+   296
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_喜_水着_吹出L",
+  "action": "replace",
+  "cn_dims": [
+   541,
+   1325
+  ],
+  "en_dims": [
+   969,
+   1129
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_喜_水着_吹出L_表情",
+  "action": "replace",
+  "cn_dims": [
+   182,
+   165
+  ],
+  "en_dims": [
+   326,
+   296
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_喜_水着_表情",
+  "action": "replace",
+  "cn_dims": [
+   127,
+   118
+  ],
+  "en_dims": [
+   229,
+   209
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_基_パジャマ",
+  "action": "replace",
+  "cn_dims": [
+   487,
+   1171
+  ],
+  "en_dims": [
+   875,
+   2106
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_基_パジャマL",
+  "action": "replace",
+  "cn_dims": [
+   695,
+   1146
+  ],
+  "en_dims": [
+   1250,
+   2063
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_基_パジャマL_表情",
+  "action": "replace",
+  "cn_dims": [
+   191,
+   199
+  ],
+  "en_dims": [
+   338,
+   355
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_基_パジャマ_表情",
+  "action": "replace",
+  "cn_dims": [
+   134,
+   140
+  ],
+  "en_dims": [
+   238,
+   250
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_基_冬制服",
+  "action": "replace",
+  "cn_dims": [
+   487,
+   1181
+  ],
+  "en_dims": [
+   875,
+   2124
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_基_冬制服L",
+  "action": "replace",
+  "cn_dims": [
+   695,
+   1146
+  ],
+  "en_dims": [
+   1250,
+   2063
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_基_冬制服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   190,
+   195
+  ],
+  "en_dims": [
+   338,
+   349
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_基_冬制服_表情",
+  "action": "replace",
+  "cn_dims": [
+   134,
+   138
+  ],
+  "en_dims": [
+   239,
+   246
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_基_冬私服",
+  "action": "replace",
+  "cn_dims": [
+   487,
+   1183
+  ],
+  "en_dims": [
+   875,
+   2129
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_基_冬私服L",
+  "action": "replace",
+  "cn_dims": [
+   695,
+   1146
+  ],
+  "en_dims": [
+   1250,
+   2063
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_基_冬私服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   191,
+   199
+  ],
+  "en_dims": [
+   338,
+   355
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_基_冬私服_表情",
+  "action": "replace",
+  "cn_dims": [
+   134,
+   140
+  ],
+  "en_dims": [
+   238,
+   250
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_基_夏制服",
+  "action": "replace",
+  "cn_dims": [
+   487,
+   1181
+  ],
+  "en_dims": [
+   875,
+   2124
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_基_夏制服L",
+  "action": "replace",
+  "cn_dims": [
+   695,
+   1146
+  ],
+  "en_dims": [
+   1250,
+   2063
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_基_夏制服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   191,
+   195
+  ],
+  "en_dims": [
+   338,
+   349
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_基_夏制服_吹出L",
+  "action": "upscale",
+  "cn_dims": [
+   579,
+   1328
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_基_夏制服_吹出L_表情",
+  "action": "upscale",
+  "cn_dims": [
+   191,
+   191
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_基_夏制服_吹出R",
+  "action": "upscale",
+  "cn_dims": [
+   624,
+   1328
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_基_夏制服_吹出R_表情",
+  "action": "upscale",
+  "cn_dims": [
+   191,
+   191
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_基_夏制服_表情",
+  "action": "replace",
+  "cn_dims": [
+   133,
+   138
+  ],
+  "en_dims": [
+   238,
+   246
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_基_夏私服",
+  "action": "replace",
+  "cn_dims": [
+   487,
+   1179
+  ],
+  "en_dims": [
+   875,
+   2121
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_基_夏私服L",
+  "action": "replace",
+  "cn_dims": [
+   695,
+   1146
+  ],
+  "en_dims": [
+   1250,
+   2063
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_基_夏私服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   190,
+   201
+  ],
+  "en_dims": [
+   338,
+   357
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_基_夏私服_吹出L",
+  "action": "replace",
+  "cn_dims": [
+   516,
+   1328
+  ],
+  "en_dims": [
+   926,
+   1136
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_基_夏私服_吹出L_表情",
+  "action": "replace",
+  "cn_dims": [
+   190,
+   189
+  ],
+  "en_dims": [
+   338,
+   339
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_基_夏私服_吹出R",
+  "action": "upscale",
+  "cn_dims": [
+   624,
+   1328
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_基_夏私服_吹出R_表情",
+  "action": "upscale",
+  "cn_dims": [
+   191,
+   191
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_基_夏私服_表情",
+  "action": "replace",
+  "cn_dims": [
+   133,
+   140
+  ],
+  "en_dims": [
+   238,
+   252
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_基_巫女服",
+  "action": "replace",
+  "cn_dims": [
+   487,
+   1176
+  ],
+  "en_dims": [
+   875,
+   2115
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_基_巫女服L",
+  "action": "replace",
+  "cn_dims": [
+   695,
+   1146
+  ],
+  "en_dims": [
+   1250,
+   2063
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_基_巫女服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   190,
+   199
+  ],
+  "en_dims": [
+   338,
+   353
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_基_巫女服_表情",
+  "action": "replace",
+  "cn_dims": [
+   133,
+   138
+  ],
+  "en_dims": [
+   239,
+   248
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_基_水着",
+  "action": "replace",
+  "cn_dims": [
+   487,
+   1171
+  ],
+  "en_dims": [
+   875,
+   2106
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_基_水着L",
+  "action": "replace",
+  "cn_dims": [
+   695,
+   1146
+  ],
+  "en_dims": [
+   1250,
+   2063
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_基_水着L_表情",
+  "action": "replace",
+  "cn_dims": [
+   191,
+   201
+  ],
+  "en_dims": [
+   338,
+   357
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_基_水着_吹出L",
+  "action": "replace",
+  "cn_dims": [
+   516,
+   1328
+  ],
+  "en_dims": [
+   926,
+   1136
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_基_水着_吹出L_表情",
+  "action": "replace",
+  "cn_dims": [
+   191,
+   189
+  ],
+  "en_dims": [
+   338,
+   339
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_基_水着_表情",
+  "action": "replace",
+  "cn_dims": [
+   134,
+   140
+  ],
+  "en_dims": [
+   238,
+   252
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_悲_パジャマ",
+  "action": "replace",
+  "cn_dims": [
+   516,
+   1174
+  ],
+  "en_dims": [
+   928,
+   2113
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_悲_パジャマL",
+  "action": "replace",
+  "cn_dims": [
+   737,
+   1146
+  ],
+  "en_dims": [
+   1326,
+   2062
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_悲_パジャマL_表情",
+  "action": "replace",
+  "cn_dims": [
+   141,
+   159
+  ],
+  "en_dims": [
+   249,
+   284
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_悲_パジャマ_表情",
+  "action": "replace",
+  "cn_dims": [
+   99,
+   113
+  ],
+  "en_dims": [
+   176,
+   201
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_悲_冬制服",
+  "action": "replace",
+  "cn_dims": [
+   516,
+   1174
+  ],
+  "en_dims": [
+   928,
+   2113
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_悲_冬制服L",
+  "action": "replace",
+  "cn_dims": [
+   736,
+   1146
+  ],
+  "en_dims": [
+   1325,
+   2062
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_悲_冬制服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   144,
+   160
+  ],
+  "en_dims": [
+   259,
+   284
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_悲_冬制服_表情",
+  "action": "replace",
+  "cn_dims": [
+   102,
+   113
+  ],
+  "en_dims": [
+   182,
+   201
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_悲_冬私服",
+  "action": "replace",
+  "cn_dims": [
+   516,
+   1174
+  ],
+  "en_dims": [
+   928,
+   2113
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_悲_冬私服L",
+  "action": "replace",
+  "cn_dims": [
+   737,
+   1146
+  ],
+  "en_dims": [
+   1326,
+   2062
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_悲_冬私服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   141,
+   159
+  ],
+  "en_dims": [
+   249,
+   284
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_悲_冬私服_表情",
+  "action": "replace",
+  "cn_dims": [
+   99,
+   113
+  ],
+  "en_dims": [
+   176,
+   201
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_悲_夏制服",
+  "action": "replace",
+  "cn_dims": [
+   516,
+   1174
+  ],
+  "en_dims": [
+   928,
+   2113
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_悲_夏制服L",
+  "action": "replace",
+  "cn_dims": [
+   737,
+   1146
+  ],
+  "en_dims": [
+   1326,
+   2062
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_悲_夏制服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   141,
+   159
+  ],
+  "en_dims": [
+   249,
+   284
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_悲_夏制服_吹出L",
+  "action": "upscale",
+  "cn_dims": [
+   641,
+   1329
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_悲_夏制服_吹出L_表情",
+  "action": "upscale",
+  "cn_dims": [
+   145,
+   160
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_悲_夏制服_吹出R",
+  "action": "upscale",
+  "cn_dims": [
+   580,
+   1329
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_悲_夏制服_吹出R_表情",
+  "action": "upscale",
+  "cn_dims": [
+   145,
+   160
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_悲_夏制服_表情",
+  "action": "replace",
+  "cn_dims": [
+   99,
+   113
+  ],
+  "en_dims": [
+   176,
+   201
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_悲_夏私服",
+  "action": "replace",
+  "cn_dims": [
+   516,
+   1174
+  ],
+  "en_dims": [
+   928,
+   2113
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_悲_夏私服L",
+  "action": "replace",
+  "cn_dims": [
+   737,
+   1146
+  ],
+  "en_dims": [
+   1326,
+   2062
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_悲_夏私服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   141,
+   159
+  ],
+  "en_dims": [
+   249,
+   284
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_悲_夏私服_吹出L",
+  "action": "upscale",
+  "cn_dims": [
+   641,
+   1329
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_悲_夏私服_吹出L_表情",
+  "action": "upscale",
+  "cn_dims": [
+   145,
+   160
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_悲_夏私服_吹出R",
+  "action": "upscale",
+  "cn_dims": [
+   580,
+   1329
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_悲_夏私服_吹出R_表情",
+  "action": "upscale",
+  "cn_dims": [
+   145,
+   160
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_悲_夏私服_表情",
+  "action": "replace",
+  "cn_dims": [
+   99,
+   113
+  ],
+  "en_dims": [
+   176,
+   201
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_悲_巫女服",
+  "action": "replace",
+  "cn_dims": [
+   525,
+   1174
+  ],
+  "en_dims": [
+   945,
+   2113
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_悲_巫女服L",
+  "action": "replace",
+  "cn_dims": [
+   751,
+   1146
+  ],
+  "en_dims": [
+   1350,
+   2062
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_悲_巫女服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   141,
+   159
+  ],
+  "en_dims": [
+   249,
+   284
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_悲_巫女服_表情",
+  "action": "replace",
+  "cn_dims": [
+   100,
+   113
+  ],
+  "en_dims": [
+   176,
+   201
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_悲_水着",
+  "action": "replace",
+  "cn_dims": [
+   516,
+   1174
+  ],
+  "en_dims": [
+   928,
+   2113
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_悲_水着L",
+  "action": "replace",
+  "cn_dims": [
+   737,
+   1146
+  ],
+  "en_dims": [
+   1326,
+   2062
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_悲_水着L_表情",
+  "action": "replace",
+  "cn_dims": [
+   141,
+   159
+  ],
+  "en_dims": [
+   249,
+   284
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_悲_水着_吹出L",
+  "action": "replace",
+  "cn_dims": [
+   516,
+   1329
+  ],
+  "en_dims": [
+   926,
+   1137
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_悲_水着_吹出L_表情",
+  "action": "replace",
+  "cn_dims": [
+   141,
+   159
+  ],
+  "en_dims": [
+   249,
+   284
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_こもも_悲_水着_表情",
+  "action": "replace",
+  "cn_dims": [
+   99,
+   113
+  ],
+  "en_dims": [
+   176,
+   201
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_メア_喜_死神",
+  "action": "replace",
+  "cn_dims": [
+   821,
+   1067
+  ],
+  "en_dims": [
+   1476,
+   1920
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_メア_喜_死神L",
+  "action": "replace",
+  "cn_dims": [
+   1171,
+   1002
+  ],
+  "en_dims": [
+   2108,
+   1804
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_メア_喜_死神L_表情",
+  "action": "replace",
+  "cn_dims": [
+   172,
+   164
+  ],
+  "en_dims": [
+   306,
+   291
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_メア_喜_死神_吹出L",
+  "action": "upscale",
+  "cn_dims": [
+   579,
+   1324
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_メア_喜_死神_吹出L_表情",
+  "action": "upscale",
+  "cn_dims": [
+   172,
+   164
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_メア_喜_死神_吹出R",
+  "action": "upscale",
+  "cn_dims": [
+   603,
+   1324
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_メア_喜_死神_吹出R_表情",
+  "action": "upscale",
+  "cn_dims": [
+   172,
+   164
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_メア_喜_死神_表情",
+  "action": "replace",
+  "cn_dims": [
+   120,
+   115
+  ],
+  "en_dims": [
+   214,
+   204
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_メア_基_死神",
+  "action": "replace",
+  "cn_dims": [
+   683,
+   1086
+  ],
+  "en_dims": [
+   1228,
+   1956
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_メア_基_死神L",
+  "action": "replace",
+  "cn_dims": [
+   974,
+   1003
+  ],
+  "en_dims": [
+   1753,
+   1806
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_メア_基_死神L_表情",
+  "action": "replace",
+  "cn_dims": [
+   155,
+   156
+  ],
+  "en_dims": [
+   278,
+   277
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_メア_基_死神_吹出L",
+  "action": "upscale",
+  "cn_dims": [
+   597,
+   1325
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_メア_基_死神_吹出L_表情",
+  "action": "upscale",
+  "cn_dims": [
+   155,
+   156
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_メア_基_死神_吹出R",
+  "action": "upscale",
+  "cn_dims": [
+   580,
+   1325
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_メア_基_死神_吹出R_表情",
+  "action": "upscale",
+  "cn_dims": [
+   155,
+   156
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_メア_基_死神_表情",
+  "action": "replace",
+  "cn_dims": [
+   110,
+   109
+  ],
+  "en_dims": [
+   194,
+   196
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_メア_基_死神カマ",
+  "action": "replace",
+  "cn_dims": [
+   913,
+   1182
+  ],
+  "en_dims": [
+   1642,
+   2128
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_メア_基_死神カマL",
+  "action": "replace",
+  "cn_dims": [
+   1303,
+   1140
+  ],
+  "en_dims": [
+   2345,
+   2053
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_メア_基_死神カマL_表情",
+  "action": "replace",
+  "cn_dims": [
+   155,
+   156
+  ],
+  "en_dims": [
+   278,
+   277
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_メア_基_死神カマ_表情",
+  "action": "replace",
+  "cn_dims": [
+   109,
+   110
+  ],
+  "en_dims": [
+   194,
+   196
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_メア_悲_死神",
+  "action": "replace",
+  "cn_dims": [
+   569,
+   1069
+  ],
+  "en_dims": [
+   1022,
+   1924
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_メア_悲_死神L",
+  "action": "replace",
+  "cn_dims": [
+   811,
+   996
+  ],
+  "en_dims": [
+   1459,
+   1795
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_メア_悲_死神L_表情",
+  "action": "replace",
+  "cn_dims": [
+   146,
+   133
+  ],
+  "en_dims": [
+   263,
+   234
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_メア_悲_死神_吹出L",
+  "action": "upscale",
+  "cn_dims": [
+   587,
+   1323
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_メア_悲_死神_吹出L_表情",
+  "action": "upscale",
+  "cn_dims": [
+   146,
+   133
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_メア_悲_死神_吹出R",
+  "action": "replace",
+  "cn_dims": [
+   516,
+   1323
+  ],
+  "en_dims": [
+   926,
+   2382
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_メア_悲_死神_吹出R_表情",
+  "action": "replace",
+  "cn_dims": [
+   146,
+   133
+  ],
+  "en_dims": [
+   263,
+   234
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_メア_悲_死神_表情",
+  "action": "replace",
+  "cn_dims": [
+   102,
+   93
+  ],
+  "en_dims": [
+   184,
+   164
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_メア_悲_死神カマ",
+  "action": "replace",
+  "cn_dims": [
+   1185,
+   1070
+  ],
+  "en_dims": [
+   2132,
+   1924
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_メア_悲_死神カマL",
+  "action": "replace",
+  "cn_dims": [
+   1441,
+   996
+  ],
+  "en_dims": [
+   3046,
+   1795
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_メア_悲_死神カマL_表情",
+  "action": "replace",
+  "cn_dims": [
+   147,
+   131
+  ],
+  "en_dims": [
+   263,
+   234
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_メア_悲_死神カマ_表情",
+  "action": "replace",
+  "cn_dims": [
+   103,
+   92
+  ],
+  "en_dims": [
+   184,
+   164
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_レン_基_死神",
+  "action": "replace",
+  "cn_dims": [
+   494,
+   959
+  ],
+  "en_dims": [
+   888,
+   1725
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_レン_基_死神L",
+  "action": "replace",
+  "cn_dims": [
+   705,
+   999
+  ],
+  "en_dims": [
+   1269,
+   1797
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_レン_基_死神L_表情",
+  "action": "replace",
+  "cn_dims": [
+   177,
+   144
+  ],
+  "en_dims": [
+   319,
+   257
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_レン_基_死神_表情",
+  "action": "replace",
+  "cn_dims": [
+   124,
+   101
+  ],
+  "en_dims": [
+   223,
+   181
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_万夜花_基_冬私服",
+  "action": "replace",
+  "cn_dims": [
+   545,
+   1267
+  ],
+  "en_dims": [
+   981,
+   2280
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_万夜花_基_冬私服L",
+  "action": "replace",
+  "cn_dims": [
+   778,
+   1177
+  ],
+  "en_dims": [
+   1400,
+   2117
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_万夜花_基_冬私服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   164,
+   164
+  ],
+  "en_dims": [
+   292,
+   295
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_万夜花_基_冬私服_表情",
+  "action": "replace",
+  "cn_dims": [
+   115,
+   115
+  ],
+  "en_dims": [
+   205,
+   208
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_万夜花_基_夏私服",
+  "action": "replace",
+  "cn_dims": [
+   543,
+   1269
+  ],
+  "en_dims": [
+   977,
+   2284
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_万夜花_基_夏私服L",
+  "action": "replace",
+  "cn_dims": [
+   775,
+   1177
+  ],
+  "en_dims": [
+   1394,
+   2117
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_万夜花_基_夏私服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   164,
+   164
+  ],
+  "en_dims": [
+   292,
+   295
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_万夜花_基_夏私服_表情",
+  "action": "replace",
+  "cn_dims": [
+   115,
+   115
+  ],
+  "en_dims": [
+   205,
+   208
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_万夜花_基_神職",
+  "action": "replace",
+  "cn_dims": [
+   645,
+   1269
+  ],
+  "en_dims": [
+   1159,
+   2283
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_万夜花_基_神職L",
+  "action": "replace",
+  "cn_dims": [
+   920,
+   1177
+  ],
+  "en_dims": [
+   1655,
+   2117
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_万夜花_基_神職L_表情",
+  "action": "replace",
+  "cn_dims": [
+   164,
+   164
+  ],
+  "en_dims": [
+   292,
+   295
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_万夜花_基_神職_表情",
+  "action": "replace",
+  "cn_dims": [
+   115,
+   115
+  ],
+  "en_dims": [
+   205,
+   208
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_喜_パジャマ",
+  "action": "replace",
+  "cn_dims": [
+   624,
+   1221
+  ],
+  "en_dims": [
+   1124,
+   2197
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_喜_パジャマL",
+  "action": "replace",
+  "cn_dims": [
+   893,
+   1200
+  ],
+  "en_dims": [
+   1605,
+   2160
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_喜_パジャマL_表情",
+  "action": "replace",
+  "cn_dims": [
+   176,
+   183
+  ],
+  "en_dims": [
+   317,
+   328
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_喜_パジャマ_吹出L",
+  "action": "upscale",
+  "cn_dims": [
+   893,
+   1447
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_喜_パジャマ_吹出L_表情",
+  "action": "upscale",
+  "cn_dims": [
+   176,
+   183
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_喜_パジャマ_吹出R",
+  "action": "upscale",
+  "cn_dims": [
+   893,
+   1447
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_喜_パジャマ_吹出R_表情",
+  "action": "upscale",
+  "cn_dims": [
+   176,
+   183
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_喜_パジャマ_表情",
+  "action": "replace",
+  "cn_dims": [
+   122,
+   128
+  ],
+  "en_dims": [
+   221,
+   230
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_喜_メイド服",
+  "action": "replace",
+  "cn_dims": [
+   624,
+   1221
+  ],
+  "en_dims": [
+   1124,
+   2197
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_喜_メイド服L",
+  "action": "replace",
+  "cn_dims": [
+   893,
+   1200
+  ],
+  "en_dims": [
+   1605,
+   2160
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_喜_メイド服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   176,
+   183
+  ],
+  "en_dims": [
+   317,
+   328
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_喜_メイド服_表情",
+  "action": "replace",
+  "cn_dims": [
+   122,
+   128
+  ],
+  "en_dims": [
+   221,
+   230
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_喜_冬制服",
+  "action": "replace",
+  "cn_dims": [
+   624,
+   1221
+  ],
+  "en_dims": [
+   1124,
+   2197
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_喜_冬制服L",
+  "action": "replace",
+  "cn_dims": [
+   892,
+   1200
+  ],
+  "en_dims": [
+   1605,
+   2160
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_喜_冬制服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   176,
+   183
+  ],
+  "en_dims": [
+   316,
+   328
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_喜_冬制服_表情",
+  "action": "replace",
+  "cn_dims": [
+   122,
+   129
+  ],
+  "en_dims": [
+   221,
+   230
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_喜_冬私服",
+  "action": "replace",
+  "cn_dims": [
+   624,
+   1221
+  ],
+  "en_dims": [
+   1124,
+   2197
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_喜_冬私服L",
+  "action": "replace",
+  "cn_dims": [
+   892,
+   1200
+  ],
+  "en_dims": [
+   1605,
+   2160
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_喜_冬私服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   176,
+   183
+  ],
+  "en_dims": [
+   317,
+   328
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_喜_冬私服_表情",
+  "action": "replace",
+  "cn_dims": [
+   125,
+   129
+  ],
+  "en_dims": [
+   221,
+   230
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_喜_夏制服",
+  "action": "replace",
+  "cn_dims": [
+   624,
+   1221
+  ],
+  "en_dims": [
+   1124,
+   2197
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_喜_夏制服L",
+  "action": "replace",
+  "cn_dims": [
+   893,
+   1200
+  ],
+  "en_dims": [
+   1605,
+   2160
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_喜_夏制服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   176,
+   183
+  ],
+  "en_dims": [
+   317,
+   326
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_喜_夏制服_吹出L",
+  "action": "replace",
+  "cn_dims": [
+   893,
+   1447
+  ],
+  "en_dims": [
+   1605,
+   1350
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_喜_夏制服_吹出L_表情",
+  "action": "replace",
+  "cn_dims": [
+   176,
+   183
+  ],
+  "en_dims": [
+   317,
+   326
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_喜_夏制服_吹出R",
+  "action": "replace",
+  "cn_dims": [
+   893,
+   1447
+  ],
+  "en_dims": [
+   1605,
+   1350
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_喜_夏制服_吹出R_表情",
+  "action": "replace",
+  "cn_dims": [
+   176,
+   183
+  ],
+  "en_dims": [
+   317,
+   326
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_喜_夏制服_表情",
+  "action": "replace",
+  "cn_dims": [
+   123,
+   128
+  ],
+  "en_dims": [
+   221,
+   230
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_喜_夏私服",
+  "action": "replace",
+  "cn_dims": [
+   624,
+   1221
+  ],
+  "en_dims": [
+   1124,
+   2197
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_喜_夏私服L",
+  "action": "replace",
+  "cn_dims": [
+   893,
+   1200
+  ],
+  "en_dims": [
+   1605,
+   2160
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_喜_夏私服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   175,
+   183
+  ],
+  "en_dims": [
+   317,
+   328
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_喜_夏私服_吹出L",
+  "action": "upscale",
+  "cn_dims": [
+   893,
+   1447
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_喜_夏私服_吹出L_表情",
+  "action": "upscale",
+  "cn_dims": [
+   176,
+   183
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_喜_夏私服_吹出R",
+  "action": "replace",
+  "cn_dims": [
+   893,
+   1447
+  ],
+  "en_dims": [
+   1605,
+   1350
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_喜_夏私服_吹出R_表情",
+  "action": "replace",
+  "cn_dims": [
+   175,
+   183
+  ],
+  "en_dims": [
+   317,
+   328
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_喜_夏私服_表情",
+  "action": "replace",
+  "cn_dims": [
+   122,
+   128
+  ],
+  "en_dims": [
+   221,
+   230
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_喜_水着",
+  "action": "replace",
+  "cn_dims": [
+   624,
+   1221
+  ],
+  "en_dims": [
+   1123,
+   2197
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_喜_水着L",
+  "action": "replace",
+  "cn_dims": [
+   892,
+   1200
+  ],
+  "en_dims": [
+   1604,
+   2160
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_喜_水着L_表情",
+  "action": "replace",
+  "cn_dims": [
+   176,
+   183
+  ],
+  "en_dims": [
+   316,
+   328
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_喜_水着_表情",
+  "action": "replace",
+  "cn_dims": [
+   123,
+   129
+  ],
+  "en_dims": [
+   221,
+   229
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_基_パジャマ",
+  "action": "replace",
+  "cn_dims": [
+   564,
+   1118
+  ],
+  "en_dims": [
+   1014,
+   2013
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_基_パジャマL",
+  "action": "replace",
+  "cn_dims": [
+   805,
+   1100
+  ],
+  "en_dims": [
+   1447,
+   1979
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_基_パジャマL_表情",
+  "action": "replace",
+  "cn_dims": [
+   159,
+   178
+  ],
+  "en_dims": [
+   282,
+   318
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_基_パジャマ_吹出L",
+  "action": "replace",
+  "cn_dims": [
+   532,
+   1347
+  ],
+  "en_dims": [
+   957,
+   1169
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_基_パジャマ_吹出L_表情",
+  "action": "replace",
+  "cn_dims": [
+   159,
+   178
+  ],
+  "en_dims": [
+   282,
+   319
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_基_パジャマ_吹出R",
+  "action": "upscale",
+  "cn_dims": [
+   580,
+   1347
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_基_パジャマ_吹出R_表情",
+  "action": "upscale",
+  "cn_dims": [
+   159,
+   178
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_基_パジャマ_表情",
+  "action": "replace",
+  "cn_dims": [
+   111,
+   125
+  ],
+  "en_dims": [
+   199,
+   225
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_基_メイド服",
+  "action": "replace",
+  "cn_dims": [
+   564,
+   1140
+  ],
+  "en_dims": [
+   1013,
+   2052
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_基_メイド服L",
+  "action": "replace",
+  "cn_dims": [
+   805,
+   1100
+  ],
+  "en_dims": [
+   1447,
+   1979
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_基_メイド服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   159,
+   178
+  ],
+  "en_dims": [
+   282,
+   318
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_基_メイド服_表情",
+  "action": "replace",
+  "cn_dims": [
+   111,
+   125
+  ],
+  "en_dims": [
+   199,
+   223
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_基_メイド服２_吹出L",
+  "action": "replace",
+  "cn_dims": [
+   429,
+   1140
+  ],
+  "en_dims": [
+   759,
+   600
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_基_メイド服２_吹出L_表情",
+  "action": "replace",
+  "cn_dims": [
+   159,
+   178
+  ],
+  "en_dims": [
+   282,
+   318
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_基_冬制服",
+  "action": "replace",
+  "cn_dims": [
+   564,
+   1131
+  ],
+  "en_dims": [
+   1013,
+   2036
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_基_冬制服L",
+  "action": "replace",
+  "cn_dims": [
+   805,
+   1100
+  ],
+  "en_dims": [
+   1448,
+   1979
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_基_冬制服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   159,
+   178
+  ],
+  "en_dims": [
+   282,
+   318
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_基_冬制服_表情",
+  "action": "replace",
+  "cn_dims": [
+   111,
+   127
+  ],
+  "en_dims": [
+   200,
+   223
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_基_冬私服",
+  "action": "replace",
+  "cn_dims": [
+   564,
+   1131
+  ],
+  "en_dims": [
+   1014,
+   2036
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_基_冬私服L",
+  "action": "replace",
+  "cn_dims": [
+   805,
+   1100
+  ],
+  "en_dims": [
+   1447,
+   1979
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_基_冬私服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   159,
+   178
+  ],
+  "en_dims": [
+   282,
+   318
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_基_冬私服_表情",
+  "action": "replace",
+  "cn_dims": [
+   112,
+   125
+  ],
+  "en_dims": [
+   199,
+   223
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_基_夏制服",
+  "action": "replace",
+  "cn_dims": [
+   564,
+   1131
+  ],
+  "en_dims": [
+   1014,
+   2036
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_基_夏制服L",
+  "action": "replace",
+  "cn_dims": [
+   805,
+   1100
+  ],
+  "en_dims": [
+   1448,
+   1979
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_基_夏制服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   159,
+   178
+  ],
+  "en_dims": [
+   282,
+   318
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_基_夏制服_吹出L",
+  "action": "upscale",
+  "cn_dims": [
+   579,
+   1347
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_基_夏制服_吹出L_表情",
+  "action": "upscale",
+  "cn_dims": [
+   159,
+   178
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_基_夏制服_吹出R",
+  "action": "replace",
+  "cn_dims": [
+   516,
+   1347
+  ],
+  "en_dims": [
+   926,
+   1169
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_基_夏制服_吹出R_表情",
+  "action": "replace",
+  "cn_dims": [
+   159,
+   178
+  ],
+  "en_dims": [
+   282,
+   319
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_基_夏制服_表情",
+  "action": "replace",
+  "cn_dims": [
+   111,
+   127
+  ],
+  "en_dims": [
+   199,
+   223
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_基_夏私服",
+  "action": "replace",
+  "cn_dims": [
+   564,
+   1134
+  ],
+  "en_dims": [
+   1014,
+   2042
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_基_夏私服L",
+  "action": "replace",
+  "cn_dims": [
+   805,
+   1100
+  ],
+  "en_dims": [
+   1447,
+   1979
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_基_夏私服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   159,
+   178
+  ],
+  "en_dims": [
+   282,
+   318
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_基_夏私服_吹出L",
+  "action": "replace",
+  "cn_dims": [
+   532,
+   1347
+  ],
+  "en_dims": [
+   957,
+   1169
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_基_夏私服_吹出L_表情",
+  "action": "replace",
+  "cn_dims": [
+   159,
+   178
+  ],
+  "en_dims": [
+   282,
+   319
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_基_夏私服_吹出R",
+  "action": "replace",
+  "cn_dims": [
+   516,
+   1347
+  ],
+  "en_dims": [
+   926,
+   1169
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_基_夏私服_吹出R_表情",
+  "action": "replace",
+  "cn_dims": [
+   159,
+   178
+  ],
+  "en_dims": [
+   282,
+   319
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_基_夏私服_表情",
+  "action": "replace",
+  "cn_dims": [
+   111,
+   126
+  ],
+  "en_dims": [
+   199,
+   225
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_基_水着",
+  "action": "replace",
+  "cn_dims": [
+   564,
+   1118
+  ],
+  "en_dims": [
+   1014,
+   2013
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_基_水着L",
+  "action": "replace",
+  "cn_dims": [
+   805,
+   1100
+  ],
+  "en_dims": [
+   1447,
+   1979
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_基_水着L_表情",
+  "action": "replace",
+  "cn_dims": [
+   159,
+   178
+  ],
+  "en_dims": [
+   282,
+   318
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_基_水着_表情",
+  "action": "replace",
+  "cn_dims": [
+   111,
+   127
+  ],
+  "en_dims": [
+   199,
+   223
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_悲_パジャマ",
+  "action": "replace",
+  "cn_dims": [
+   298,
+   1126
+  ],
+  "en_dims": [
+   537,
+   2026
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_悲_パジャマL",
+  "action": "replace",
+  "cn_dims": [
+   426,
+   1103
+  ],
+  "en_dims": [
+   767,
+   1987
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_悲_パジャマL_表情",
+  "action": "replace",
+  "cn_dims": [
+   136,
+   151
+  ],
+  "en_dims": [
+   245,
+   271
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_悲_パジャマ_吹出L",
+  "action": "upscale",
+  "cn_dims": [
+   579,
+   1363
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_悲_パジャマ_吹出L_表情",
+  "action": "upscale",
+  "cn_dims": [
+   136,
+   151
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_悲_パジャマ_吹出R",
+  "action": "upscale",
+  "cn_dims": [
+   592,
+   1363
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_悲_パジャマ_吹出R_表情",
+  "action": "upscale",
+  "cn_dims": [
+   136,
+   151
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_悲_パジャマ_表情",
+  "action": "replace",
+  "cn_dims": [
+   95,
+   108
+  ],
+  "en_dims": [
+   172,
+   190
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_悲_メイド服",
+  "action": "replace",
+  "cn_dims": [
+   395,
+   1126
+  ],
+  "en_dims": [
+   710,
+   2026
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_悲_メイド服L",
+  "action": "replace",
+  "cn_dims": [
+   564,
+   1103
+  ],
+  "en_dims": [
+   1014,
+   1987
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_悲_メイド服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   136,
+   151
+  ],
+  "en_dims": [
+   245,
+   271
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_悲_メイド服_表情",
+  "action": "replace",
+  "cn_dims": [
+   96,
+   106
+  ],
+  "en_dims": [
+   172,
+   190
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_悲_冬制服",
+  "action": "replace",
+  "cn_dims": [
+   339,
+   1127
+  ],
+  "en_dims": [
+   610,
+   2026
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_悲_冬制服L",
+  "action": "replace",
+  "cn_dims": [
+   484,
+   1103
+  ],
+  "en_dims": [
+   871,
+   1987
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_悲_冬制服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   136,
+   151
+  ],
+  "en_dims": [
+   245,
+   272
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_悲_冬制服_表情",
+  "action": "replace",
+  "cn_dims": [
+   96,
+   107
+  ],
+  "en_dims": [
+   172,
+   190
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_悲_冬私服",
+  "action": "replace",
+  "cn_dims": [
+   300,
+   1126
+  ],
+  "en_dims": [
+   539,
+   2026
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_悲_冬私服L",
+  "action": "replace",
+  "cn_dims": [
+   427,
+   1103
+  ],
+  "en_dims": [
+   769,
+   1987
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_悲_冬私服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   136,
+   151
+  ],
+  "en_dims": [
+   245,
+   271
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_悲_冬私服_表情",
+  "action": "replace",
+  "cn_dims": [
+   95,
+   107
+  ],
+  "en_dims": [
+   172,
+   190
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_悲_夏制服",
+  "action": "replace",
+  "cn_dims": [
+   339,
+   1127
+  ],
+  "en_dims": [
+   611,
+   2027
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_悲_夏制服L",
+  "action": "replace",
+  "cn_dims": [
+   485,
+   1104
+  ],
+  "en_dims": [
+   872,
+   1987
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_悲_夏制服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   136,
+   151
+  ],
+  "en_dims": [
+   245,
+   271
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_悲_夏制服_吹出L",
+  "action": "upscale",
+  "cn_dims": [
+   579,
+   1363
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_悲_夏制服_吹出L_表情",
+  "action": "upscale",
+  "cn_dims": [
+   136,
+   151
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_悲_夏制服_吹出R",
+  "action": "upscale",
+  "cn_dims": [
+   592,
+   1363
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_悲_夏制服_吹出R_表情",
+  "action": "upscale",
+  "cn_dims": [
+   136,
+   151
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_悲_夏制服_表情",
+  "action": "replace",
+  "cn_dims": [
+   95,
+   108
+  ],
+  "en_dims": [
+   172,
+   192
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_悲_夏私服",
+  "action": "replace",
+  "cn_dims": [
+   298,
+   1126
+  ],
+  "en_dims": [
+   537,
+   2026
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_悲_夏私服L",
+  "action": "replace",
+  "cn_dims": [
+   426,
+   1103
+  ],
+  "en_dims": [
+   767,
+   1987
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_悲_夏私服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   136,
+   151
+  ],
+  "en_dims": [
+   245,
+   271
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_悲_夏私服_吹出L",
+  "action": "upscale",
+  "cn_dims": [
+   579,
+   1362
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_悲_夏私服_吹出L_表情",
+  "action": "upscale",
+  "cn_dims": [
+   136,
+   151
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_悲_夏私服_吹出R",
+  "action": "upscale",
+  "cn_dims": [
+   592,
+   1362
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_悲_夏私服_吹出R_表情",
+  "action": "upscale",
+  "cn_dims": [
+   136,
+   151
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_悲_夏私服_表情",
+  "action": "replace",
+  "cn_dims": [
+   95,
+   108
+  ],
+  "en_dims": [
+   172,
+   190
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_悲_水着",
+  "action": "replace",
+  "cn_dims": [
+   298,
+   1126
+  ],
+  "en_dims": [
+   537,
+   2026
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_悲_水着L",
+  "action": "replace",
+  "cn_dims": [
+   426,
+   1103
+  ],
+  "en_dims": [
+   767,
+   1987
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_悲_水着L_表情",
+  "action": "replace",
+  "cn_dims": [
+   136,
+   151
+  ],
+  "en_dims": [
+   245,
+   271
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_千波_悲_水着_表情",
+  "action": "replace",
+  "cn_dims": [
+   95,
+   108
+  ],
+  "en_dims": [
+   172,
+   190
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_夢_基_パジャマ",
+  "action": "replace",
+  "cn_dims": [
+   347,
+   1150
+  ],
+  "en_dims": [
+   622,
+   2069
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_夢_基_パジャマL",
+  "action": "replace",
+  "cn_dims": [
+   495,
+   1126
+  ],
+  "en_dims": [
+   888,
+   2026
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_夢_基_パジャマL_表情",
+  "action": "replace",
+  "cn_dims": [
+   178,
+   158
+  ],
+  "en_dims": [
+   318,
+   280
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_夢_基_パジャマ_吹出L",
+  "action": "replace",
+  "cn_dims": [
+   553,
+   1386
+  ],
+  "en_dims": [
+   994,
+   1240
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_夢_基_パジャマ_吹出L_表情",
+  "action": "replace",
+  "cn_dims": [
+   178,
+   158
+  ],
+  "en_dims": [
+   318,
+   280
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_夢_基_パジャマ_吹出R",
+  "action": "upscale",
+  "cn_dims": [
+   530,
+   1386
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_夢_基_パジャマ_吹出R_表情",
+  "action": "upscale",
+  "cn_dims": [
+   178,
+   158
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_夢_基_パジャマ_表情",
+  "action": "replace",
+  "cn_dims": [
+   125,
+   111
+  ],
+  "en_dims": [
+   223,
+   198
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_夢_基_パジャマ２",
+  "action": "replace",
+  "cn_dims": [
+   396,
+   1150
+  ],
+  "en_dims": [
+   713,
+   2069
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_夢_基_パジャマ２L",
+  "action": "replace",
+  "cn_dims": [
+   567,
+   1126
+  ],
+  "en_dims": [
+   1019,
+   2026
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_夢_基_パジャマ２L_表情",
+  "action": "replace",
+  "cn_dims": [
+   178,
+   158
+  ],
+  "en_dims": [
+   318,
+   280
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_夢_基_パジャマ２_表情",
+  "action": "replace",
+  "cn_dims": [
+   124,
+   111
+  ],
+  "en_dims": [
+   222,
+   197
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_夢_基_私服",
+  "action": "replace",
+  "cn_dims": [
+   406,
+   1154
+  ],
+  "en_dims": [
+   729,
+   2076
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_夢_基_私服L",
+  "action": "replace",
+  "cn_dims": [
+   579,
+   1126
+  ],
+  "en_dims": [
+   1041,
+   2026
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_夢_基_私服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   178,
+   158
+  ],
+  "en_dims": [
+   318,
+   280
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_夢_基_私服_表情",
+  "action": "replace",
+  "cn_dims": [
+   125,
+   110
+  ],
+  "en_dims": [
+   222,
+   197
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_夢_幼少",
+  "action": "replace",
+  "cn_dims": [
+   644,
+   958
+  ],
+  "en_dims": [
+   1158,
+   1723
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_夢_幼少L",
+  "action": "replace",
+  "cn_dims": [
+   901,
+   917
+  ],
+  "en_dims": [
+   1620,
+   1650
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_夢_幼少L_表情",
+  "action": "replace",
+  "cn_dims": [
+   164,
+   154
+  ],
+  "en_dims": [
+   294,
+   273
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_夢_幼少_表情",
+  "action": "replace",
+  "cn_dims": [
+   119,
+   110
+  ],
+  "en_dims": [
+   210,
+   197
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_夢_悲_パジャマ",
+  "action": "replace",
+  "cn_dims": [
+   361,
+   1162
+  ],
+  "en_dims": [
+   648,
+   2092
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_夢_悲_パジャマL",
+  "action": "replace",
+  "cn_dims": [
+   514,
+   1130
+  ],
+  "en_dims": [
+   926,
+   2033
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_夢_悲_パジャマL_表情",
+  "action": "replace",
+  "cn_dims": [
+   160,
+   139
+  ],
+  "en_dims": [
+   287,
+   250
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_夢_悲_パジャマ_吹出L",
+  "action": "replace",
+  "cn_dims": [
+   610,
+   1386
+  ],
+  "en_dims": [
+   1099,
+   1239
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_夢_悲_パジャマ_吹出L_表情",
+  "action": "replace",
+  "cn_dims": [
+   160,
+   139
+  ],
+  "en_dims": [
+   287,
+   250
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_夢_悲_パジャマ_表情",
+  "action": "replace",
+  "cn_dims": [
+   111,
+   98
+  ],
+  "en_dims": [
+   201,
+   176
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_夢_悲_パジャマ２",
+  "action": "replace",
+  "cn_dims": [
+   417,
+   1162
+  ],
+  "en_dims": [
+   749,
+   2092
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_夢_悲_パジャマ２L",
+  "action": "replace",
+  "cn_dims": [
+   595,
+   1130
+  ],
+  "en_dims": [
+   1071,
+   2033
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_夢_悲_パジャマ２L_表情",
+  "action": "replace",
+  "cn_dims": [
+   160,
+   139
+  ],
+  "en_dims": [
+   287,
+   250
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_夢_悲_パジャマ２_表情",
+  "action": "replace",
+  "cn_dims": [
+   111,
+   99
+  ],
+  "en_dims": [
+   200,
+   176
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_夢_悲_私服",
+  "action": "replace",
+  "cn_dims": [
+   420,
+   1158
+  ],
+  "en_dims": [
+   754,
+   2086
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_夢_悲_私服L",
+  "action": "replace",
+  "cn_dims": [
+   598,
+   1130
+  ],
+  "en_dims": [
+   1077,
+   2033
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_夢_悲_私服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   160,
+   139
+  ],
+  "en_dims": [
+   287,
+   250
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_夢_悲_私服_表情",
+  "action": "replace",
+  "cn_dims": [
+   111,
+   99
+  ],
+  "en_dims": [
+   201,
+   176
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_大河_基_私服",
+  "action": "replace",
+  "cn_dims": [
+   333,
+   1331
+  ],
+  "en_dims": [
+   599,
+   2394
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_大河_基_私服L",
+  "action": "replace",
+  "cn_dims": [
+   487,
+   1217
+  ],
+  "en_dims": [
+   875,
+   2190
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_大河_基_私服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   149,
+   140
+  ],
+  "en_dims": [
+   265,
+   255
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_大河_基_私服_表情",
+  "action": "replace",
+  "cn_dims": [
+   97,
+   97
+  ],
+  "en_dims": [
+   170,
+   174
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_岡泉_凍_冬制服",
+  "action": "replace",
+  "cn_dims": [
+   328,
+   1321
+  ],
+  "en_dims": [
+   590,
+   2376
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_岡泉_凍_冬制服L",
+  "action": "replace",
+  "cn_dims": [
+   469,
+   1248
+  ],
+  "en_dims": [
+   843,
+   2246
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_岡泉_凍_冬制服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   153,
+   174
+  ],
+  "en_dims": [
+   274,
+   310
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_岡泉_凍_冬制服_表情",
+  "action": "replace",
+  "cn_dims": [
+   106,
+   122
+  ],
+  "en_dims": [
+   190,
+   218
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_岡泉_基_冬制服",
+  "action": "replace",
+  "cn_dims": [
+   409,
+   1321
+  ],
+  "en_dims": [
+   737,
+   2376
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_岡泉_基_冬制服L",
+  "action": "replace",
+  "cn_dims": [
+   585,
+   1248
+  ],
+  "en_dims": [
+   1053,
+   2246
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_岡泉_基_冬制服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   155,
+   177
+  ],
+  "en_dims": [
+   281,
+   315
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_岡泉_基_冬制服_表情",
+  "action": "replace",
+  "cn_dims": [
+   110,
+   124
+  ],
+  "en_dims": [
+   197,
+   223
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_岡泉_基_冬私服",
+  "action": "replace",
+  "cn_dims": [
+   412,
+   1321
+  ],
+  "en_dims": [
+   741,
+   2376
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_岡泉_基_冬私服L",
+  "action": "replace",
+  "cn_dims": [
+   589,
+   1248
+  ],
+  "en_dims": [
+   1058,
+   2246
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_岡泉_基_冬私服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   155,
+   177
+  ],
+  "en_dims": [
+   281,
+   315
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_岡泉_基_冬私服_表情",
+  "action": "replace",
+  "cn_dims": [
+   109,
+   124
+  ],
+  "en_dims": [
+   197,
+   223
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_岡泉_基_夏制服",
+  "action": "replace",
+  "cn_dims": [
+   405,
+   1321
+  ],
+  "en_dims": [
+   730,
+   2376
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_岡泉_基_夏制服L",
+  "action": "replace",
+  "cn_dims": [
+   580,
+   1248
+  ],
+  "en_dims": [
+   1042,
+   2246
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_岡泉_基_夏制服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   157,
+   177
+  ],
+  "en_dims": [
+   281,
+   315
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_岡泉_基_夏制服_表情",
+  "action": "replace",
+  "cn_dims": [
+   110,
+   124
+  ],
+  "en_dims": [
+   197,
+   223
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_岡泉_基_夏私服",
+  "action": "replace",
+  "cn_dims": [
+   405,
+   1321
+  ],
+  "en_dims": [
+   730,
+   2376
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_岡泉_基_夏私服L",
+  "action": "replace",
+  "cn_dims": [
+   580,
+   1248
+  ],
+  "en_dims": [
+   1042,
+   2246
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_岡泉_基_夏私服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   155,
+   177
+  ],
+  "en_dims": [
+   281,
+   315
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_岡泉_基_夏私服_表情",
+  "action": "replace",
+  "cn_dims": [
+   109,
+   124
+  ],
+  "en_dims": [
+   197,
+   223
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_岡泉_基_水着",
+  "action": "replace",
+  "cn_dims": [
+   405,
+   1321
+  ],
+  "en_dims": [
+   729,
+   2376
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_岡泉_基_水着L",
+  "action": "replace",
+  "cn_dims": [
+   579,
+   1248
+  ],
+  "en_dims": [
+   1042,
+   2246
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_岡泉_基_水着L_表情",
+  "action": "replace",
+  "cn_dims": [
+   157,
+   177
+  ],
+  "en_dims": [
+   281,
+   315
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_岡泉_基_水着_表情",
+  "action": "replace",
+  "cn_dims": [
+   110,
+   124
+  ],
+  "en_dims": [
+   197,
+   223
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_喜_メイド服",
+  "action": "replace",
+  "cn_dims": [
+   434,
+   1164
+  ],
+  "en_dims": [
+   780,
+   2095
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_喜_メイド服L",
+  "action": "replace",
+  "cn_dims": [
+   619,
+   1156
+  ],
+  "en_dims": [
+   1113,
+   2080
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_喜_メイド服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   162,
+   158
+  ],
+  "en_dims": [
+   290,
+   283
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_喜_メイド服_表情",
+  "action": "replace",
+  "cn_dims": [
+   113,
+   112
+  ],
+  "en_dims": [
+   203,
+   199
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_喜_冬制服",
+  "action": "replace",
+  "cn_dims": [
+   302,
+   1171
+  ],
+  "en_dims": [
+   544,
+   2108
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_喜_冬制服L",
+  "action": "replace",
+  "cn_dims": [
+   432,
+   1156
+  ],
+  "en_dims": [
+   777,
+   2080
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_喜_冬制服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   164,
+   158
+  ],
+  "en_dims": [
+   294,
+   284
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_喜_冬制服_表情",
+  "action": "replace",
+  "cn_dims": [
+   116,
+   110
+  ],
+  "en_dims": [
+   208,
+   199
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_喜_冬私服",
+  "action": "replace",
+  "cn_dims": [
+   271,
+   1164
+  ],
+  "en_dims": [
+   487,
+   2095
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_喜_冬私服L",
+  "action": "replace",
+  "cn_dims": [
+   388,
+   1156
+  ],
+  "en_dims": [
+   696,
+   2080
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_喜_冬私服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   162,
+   158
+  ],
+  "en_dims": [
+   290,
+   283
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_喜_冬私服_吹出L",
+  "action": "replace",
+  "cn_dims": [
+   520,
+   1356
+  ],
+  "en_dims": [
+   935,
+   1185
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_喜_冬私服_吹出L_表情",
+  "action": "replace",
+  "cn_dims": [
+   162,
+   158
+  ],
+  "en_dims": [
+   290,
+   283
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_喜_冬私服_吹出R",
+  "action": "upscale",
+  "cn_dims": [
+   580,
+   1355
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_喜_冬私服_吹出R_表情",
+  "action": "upscale",
+  "cn_dims": [
+   162,
+   158
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_喜_冬私服_表情",
+  "action": "replace",
+  "cn_dims": [
+   113,
+   110
+  ],
+  "en_dims": [
+   203,
+   199
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_喜_夏制服",
+  "action": "replace",
+  "cn_dims": [
+   312,
+   1171
+  ],
+  "en_dims": [
+   562,
+   2108
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_喜_夏制服L",
+  "action": "replace",
+  "cn_dims": [
+   446,
+   1156
+  ],
+  "en_dims": [
+   802,
+   2080
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_喜_夏制服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   162,
+   158
+  ],
+  "en_dims": [
+   290,
+   283
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_喜_夏制服_吹出L",
+  "action": "replace",
+  "cn_dims": [
+   519,
+   1356
+  ],
+  "en_dims": [
+   935,
+   1185
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_喜_夏制服_吹出L_表情",
+  "action": "replace",
+  "cn_dims": [
+   162,
+   158
+  ],
+  "en_dims": [
+   290,
+   283
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_喜_夏制服_吹出R",
+  "action": "upscale",
+  "cn_dims": [
+   580,
+   1355
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_喜_夏制服_吹出R_表情",
+  "action": "upscale",
+  "cn_dims": [
+   162,
+   158
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_喜_夏制服_表情",
+  "action": "replace",
+  "cn_dims": [
+   114,
+   112
+  ],
+  "en_dims": [
+   203,
+   199
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_喜_夏私服",
+  "action": "replace",
+  "cn_dims": [
+   275,
+   1164
+  ],
+  "en_dims": [
+   494,
+   2095
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_喜_夏私服L",
+  "action": "replace",
+  "cn_dims": [
+   393,
+   1156
+  ],
+  "en_dims": [
+   706,
+   2080
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_喜_夏私服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   162,
+   158
+  ],
+  "en_dims": [
+   290,
+   283
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_喜_夏私服_吹出L",
+  "action": "replace",
+  "cn_dims": [
+   519,
+   1356
+  ],
+  "en_dims": [
+   935,
+   1185
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_喜_夏私服_吹出L_表情",
+  "action": "replace",
+  "cn_dims": [
+   162,
+   158
+  ],
+  "en_dims": [
+   290,
+   283
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_喜_夏私服_吹出R",
+  "action": "upscale",
+  "cn_dims": [
+   580,
+   1355
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_喜_夏私服_吹出R_表情",
+  "action": "upscale",
+  "cn_dims": [
+   162,
+   158
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_喜_夏私服_表情",
+  "action": "replace",
+  "cn_dims": [
+   113,
+   112
+  ],
+  "en_dims": [
+   203,
+   199
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_喜_水着",
+  "action": "replace",
+  "cn_dims": [
+   271,
+   1164
+  ],
+  "en_dims": [
+   487,
+   2095
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_喜_水着L",
+  "action": "replace",
+  "cn_dims": [
+   388,
+   1156
+  ],
+  "en_dims": [
+   696,
+   2080
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_喜_水着L_表情",
+  "action": "replace",
+  "cn_dims": [
+   162,
+   158
+  ],
+  "en_dims": [
+   290,
+   283
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_喜_水着_表情",
+  "action": "replace",
+  "cn_dims": [
+   113,
+   110
+  ],
+  "en_dims": [
+   203,
+   199
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_基_メイド服",
+  "action": "replace",
+  "cn_dims": [
+   440,
+   1083
+  ],
+  "en_dims": [
+   791,
+   1949
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_基_メイド服L",
+  "action": "replace",
+  "cn_dims": [
+   628,
+   1053
+  ],
+  "en_dims": [
+   1129,
+   1894
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_基_メイド服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   167,
+   173
+  ],
+  "en_dims": [
+   300,
+   309
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_基_メイド服_表情",
+  "action": "replace",
+  "cn_dims": [
+   118,
+   122
+  ],
+  "en_dims": [
+   210,
+   217
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_基_冬制服",
+  "action": "replace",
+  "cn_dims": [
+   359,
+   1074
+  ],
+  "en_dims": [
+   646,
+   1933
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_基_冬制服L",
+  "action": "replace",
+  "cn_dims": [
+   513,
+   1053
+  ],
+  "en_dims": [
+   922,
+   1894
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_基_冬制服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   167,
+   173
+  ],
+  "en_dims": [
+   300,
+   309
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_基_冬制服_表情",
+  "action": "replace",
+  "cn_dims": [
+   118,
+   122
+  ],
+  "en_dims": [
+   210,
+   217
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_基_冬私服",
+  "action": "replace",
+  "cn_dims": [
+   335,
+   1082
+  ],
+  "en_dims": [
+   603,
+   1947
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_基_冬私服L",
+  "action": "replace",
+  "cn_dims": [
+   479,
+   1053
+  ],
+  "en_dims": [
+   860,
+   1894
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_基_冬私服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   168,
+   173
+  ],
+  "en_dims": [
+   299,
+   309
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_基_冬私服_吹出L",
+  "action": "replace",
+  "cn_dims": [
+   516,
+   1308
+  ],
+  "en_dims": [
+   926,
+   1097
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_基_冬私服_吹出L_表情",
+  "action": "replace",
+  "cn_dims": [
+   168,
+   173
+  ],
+  "en_dims": [
+   299,
+   309
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_基_冬私服_吹出R",
+  "action": "upscale",
+  "cn_dims": [
+   580,
+   1324
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_基_冬私服_吹出R_表情",
+  "action": "upscale",
+  "cn_dims": [
+   167,
+   173
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_基_冬私服_表情",
+  "action": "replace",
+  "cn_dims": [
+   119,
+   123
+  ],
+  "en_dims": [
+   210,
+   217
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_基_夏制服",
+  "action": "replace",
+  "cn_dims": [
+   360,
+   1074
+  ],
+  "en_dims": [
+   647,
+   1933
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_基_夏制服L",
+  "action": "replace",
+  "cn_dims": [
+   514,
+   1053
+  ],
+  "en_dims": [
+   924,
+   1894
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_基_夏制服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   167,
+   173
+  ],
+  "en_dims": [
+   300,
+   309
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_基_夏制服_吹出L",
+  "action": "replace",
+  "cn_dims": [
+   516,
+   1308
+  ],
+  "en_dims": [
+   926,
+   1097
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_基_夏制服_吹出L_表情",
+  "action": "replace",
+  "cn_dims": [
+   167,
+   173
+  ],
+  "en_dims": [
+   300,
+   309
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_基_夏制服_吹出R",
+  "action": "replace",
+  "cn_dims": [
+   516,
+   1308
+  ],
+  "en_dims": [
+   926,
+   1097
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_基_夏制服_吹出R_表情",
+  "action": "replace",
+  "cn_dims": [
+   167,
+   173
+  ],
+  "en_dims": [
+   300,
+   309
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_基_夏制服_表情",
+  "action": "replace",
+  "cn_dims": [
+   119,
+   122
+  ],
+  "en_dims": [
+   210,
+   217
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_基_夏私服",
+  "action": "replace",
+  "cn_dims": [
+   367,
+   1081
+  ],
+  "en_dims": [
+   660,
+   1946
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_基_夏私服L",
+  "action": "replace",
+  "cn_dims": [
+   524,
+   1053
+  ],
+  "en_dims": [
+   942,
+   1894
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_基_夏私服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   167,
+   173
+  ],
+  "en_dims": [
+   300,
+   309
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_基_夏私服_吹出L",
+  "action": "replace",
+  "cn_dims": [
+   516,
+   1308
+  ],
+  "en_dims": [
+   926,
+   1097
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_基_夏私服_吹出L_表情",
+  "action": "replace",
+  "cn_dims": [
+   167,
+   173
+  ],
+  "en_dims": [
+   300,
+   309
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_基_夏私服_吹出R",
+  "action": "replace",
+  "cn_dims": [
+   516,
+   1308
+  ],
+  "en_dims": [
+   926,
+   1097
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_基_夏私服_吹出R_表情",
+  "action": "replace",
+  "cn_dims": [
+   167,
+   173
+  ],
+  "en_dims": [
+   300,
+   309
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_基_夏私服_表情",
+  "action": "replace",
+  "cn_dims": [
+   118,
+   121
+  ],
+  "en_dims": [
+   210,
+   217
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_基_水着",
+  "action": "replace",
+  "cn_dims": [
+   314,
+   1073
+  ],
+  "en_dims": [
+   566,
+   1931
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_基_水着L",
+  "action": "replace",
+  "cn_dims": [
+   449,
+   1053
+  ],
+  "en_dims": [
+   808,
+   1894
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_基_水着L_表情",
+  "action": "replace",
+  "cn_dims": [
+   167,
+   173
+  ],
+  "en_dims": [
+   300,
+   309
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_基_水着_吹出R",
+  "action": "replace",
+  "cn_dims": [
+   516,
+   1308
+  ],
+  "en_dims": [
+   926,
+   1097
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_基_水着_吹出R_表情",
+  "action": "replace",
+  "cn_dims": [
+   167,
+   173
+  ],
+  "en_dims": [
+   300,
+   309
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_基_水着_表情",
+  "action": "replace",
+  "cn_dims": [
+   118,
+   121
+  ],
+  "en_dims": [
+   210,
+   217
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_悲_メイド服",
+  "action": "replace",
+  "cn_dims": [
+   434,
+   1155
+  ],
+  "en_dims": [
+   781,
+   2079
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_悲_メイド服L",
+  "action": "replace",
+  "cn_dims": [
+   620,
+   1128
+  ],
+  "en_dims": [
+   1115,
+   2969
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_悲_メイド服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   139,
+   135
+  ],
+  "en_dims": [
+   246,
+   244
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_悲_メイド服_表情",
+  "action": "replace",
+  "cn_dims": [
+   97,
+   95
+  ],
+  "en_dims": [
+   172,
+   170
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_悲_冬制服",
+  "action": "replace",
+  "cn_dims": [
+   289,
+   1162
+  ],
+  "en_dims": [
+   518,
+   2092
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_悲_冬制服L",
+  "action": "replace",
+  "cn_dims": [
+   411,
+   1134
+  ],
+  "en_dims": [
+   740,
+   2041
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_悲_冬制服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   139,
+   135
+  ],
+  "en_dims": [
+   246,
+   244
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_悲_冬制服_表情",
+  "action": "replace",
+  "cn_dims": [
+   96,
+   96
+  ],
+  "en_dims": [
+   172,
+   170
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_悲_冬私服",
+  "action": "replace",
+  "cn_dims": [
+   282,
+   1155
+  ],
+  "en_dims": [
+   507,
+   2079
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_悲_冬私服L",
+  "action": "replace",
+  "cn_dims": [
+   402,
+   1134
+  ],
+  "en_dims": [
+   723,
+   2041
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_悲_冬私服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   139,
+   135
+  ],
+  "en_dims": [
+   246,
+   242
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_悲_冬私服_吹出L",
+  "action": "upscale",
+  "cn_dims": [
+   579,
+   1343
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_悲_冬私服_吹出L_表情",
+  "action": "upscale",
+  "cn_dims": [
+   140,
+   133
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_悲_冬私服_吹出R",
+  "action": "upscale",
+  "cn_dims": [
+   580,
+   1343
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_悲_冬私服_吹出R_表情",
+  "action": "upscale",
+  "cn_dims": [
+   140,
+   133
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_悲_冬私服_表情",
+  "action": "replace",
+  "cn_dims": [
+   97,
+   94
+  ],
+  "en_dims": [
+   172,
+   170
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_悲_夏制服",
+  "action": "replace",
+  "cn_dims": [
+   289,
+   1162
+  ],
+  "en_dims": [
+   518,
+   2091
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_悲_夏制服L",
+  "action": "replace",
+  "cn_dims": [
+   411,
+   1134
+  ],
+  "en_dims": [
+   740,
+   2041
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_悲_夏制服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   139,
+   135
+  ],
+  "en_dims": [
+   246,
+   242
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_悲_夏制服_吹出L",
+  "action": "upscale",
+  "cn_dims": [
+   579,
+   1343
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_悲_夏制服_吹出L_表情",
+  "action": "upscale",
+  "cn_dims": [
+   140,
+   133
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_悲_夏制服_吹出R",
+  "action": "upscale",
+  "cn_dims": [
+   580,
+   1343
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_悲_夏制服_吹出R_表情",
+  "action": "upscale",
+  "cn_dims": [
+   140,
+   133
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_悲_夏制服_表情",
+  "action": "replace",
+  "cn_dims": [
+   97,
+   95
+  ],
+  "en_dims": [
+   172,
+   170
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_悲_夏私服",
+  "action": "replace",
+  "cn_dims": [
+   285,
+   1155
+  ],
+  "en_dims": [
+   512,
+   2079
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_悲_夏私服L",
+  "action": "replace",
+  "cn_dims": [
+   406,
+   1134
+  ],
+  "en_dims": [
+   731,
+   2041
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_悲_夏私服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   139,
+   135
+  ],
+  "en_dims": [
+   246,
+   242
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_悲_夏私服_吹出L",
+  "action": "upscale",
+  "cn_dims": [
+   579,
+   1343
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_悲_夏私服_吹出L_表情",
+  "action": "upscale",
+  "cn_dims": [
+   140,
+   133
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_悲_夏私服_吹出R",
+  "action": "upscale",
+  "cn_dims": [
+   580,
+   1343
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_悲_夏私服_吹出R_表情",
+  "action": "upscale",
+  "cn_dims": [
+   140,
+   133
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_悲_夏私服_表情",
+  "action": "replace",
+  "cn_dims": [
+   96,
+   96
+  ],
+  "en_dims": [
+   172,
+   170
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_悲_水着",
+  "action": "replace",
+  "cn_dims": [
+   282,
+   1155
+  ],
+  "en_dims": [
+   507,
+   2079
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_悲_水着L",
+  "action": "replace",
+  "cn_dims": [
+   402,
+   1134
+  ],
+  "en_dims": [
+   723,
+   2041
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_悲_水着L_表情",
+  "action": "replace",
+  "cn_dims": [
+   139,
+   135
+  ],
+  "en_dims": [
+   246,
+   242
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_明日歩_悲_水着_表情",
+  "action": "replace",
+  "cn_dims": [
+   97,
+   94
+  ],
+  "en_dims": [
+   172,
+   170
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_看護婦_基_白衣",
+  "action": "replace",
+  "cn_dims": [
+   275,
+   1215
+  ],
+  "en_dims": [
+   496,
+   2185
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_看護婦_基_白衣L",
+  "action": "replace",
+  "cn_dims": [
+   393,
+   1176
+  ],
+  "en_dims": [
+   708,
+   2117
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_看護婦_基_白衣L_表情",
+  "action": "replace",
+  "cn_dims": [
+   181,
+   138
+  ],
+  "en_dims": [
+   323,
+   250
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_看護婦_基_白衣_表情",
+  "action": "replace",
+  "cn_dims": [
+   126,
+   97
+  ],
+  "en_dims": [
+   227,
+   176
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_総一朗_基_エプロン",
+  "action": "replace",
+  "cn_dims": [
+   393,
+   1350
+  ],
+  "en_dims": [
+   706,
+   2430
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_総一朗_基_エプロンL",
+  "action": "replace",
+  "cn_dims": [
+   561,
+   1231
+  ],
+  "en_dims": [
+   1008,
+   2215
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_総一朗_基_エプロンL_表情",
+  "action": "replace",
+  "cn_dims": [
+   137,
+   156
+  ],
+  "en_dims": [
+   246,
+   277
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_総一朗_基_エプロン_表情",
+  "action": "replace",
+  "cn_dims": [
+   96,
+   108
+  ],
+  "en_dims": [
+   172,
+   196
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_総一朗_基_私服",
+  "action": "replace",
+  "cn_dims": [
+   411,
+   1350
+  ],
+  "en_dims": [
+   738,
+   2430
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_総一朗_基_私服L",
+  "action": "replace",
+  "cn_dims": [
+   587,
+   1231
+  ],
+  "en_dims": [
+   1054,
+   2215
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_総一朗_基_私服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   137,
+   176
+  ],
+  "en_dims": [
+   244,
+   308
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_総一朗_基_私服_吹出L",
+  "action": "replace",
+  "cn_dims": [
+   523,
+   1389
+  ],
+  "en_dims": [
+   926,
+   1245
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_総一朗_基_私服_吹出L_表情",
+  "action": "replace",
+  "cn_dims": [
+   137,
+   176
+  ],
+  "en_dims": [
+   244,
+   308
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_総一朗_基_私服_吹出R",
+  "action": "upscale",
+  "cn_dims": [
+   580,
+   1389
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_総一朗_基_私服_吹出R_表情",
+  "action": "upscale",
+  "cn_dims": [
+   137,
+   176
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_総一朗_基_私服_表情",
+  "action": "replace",
+  "cn_dims": [
+   96,
+   124
+  ],
+  "en_dims": [
+   171,
+   218
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_喜_冬制服",
+  "action": "replace",
+  "cn_dims": [
+   330,
+   1096
+  ],
+  "en_dims": [
+   593,
+   1972
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_喜_冬制服L",
+  "action": "replace",
+  "cn_dims": [
+   471,
+   1058
+  ],
+  "en_dims": [
+   846,
+   1905
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_喜_冬制服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   171,
+   149
+  ],
+  "en_dims": [
+   307,
+   268
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_喜_冬制服_表情",
+  "action": "replace",
+  "cn_dims": [
+   120,
+   104
+  ],
+  "en_dims": [
+   215,
+   188
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_喜_冬私服",
+  "action": "replace",
+  "cn_dims": [
+   249,
+   1096
+  ],
+  "en_dims": [
+   447,
+   1972
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_喜_冬私服L",
+  "action": "replace",
+  "cn_dims": [
+   355,
+   1058
+  ],
+  "en_dims": [
+   638,
+   1905
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_喜_冬私服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   171,
+   149
+  ],
+  "en_dims": [
+   307,
+   267
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_喜_冬私服_表情",
+  "action": "replace",
+  "cn_dims": [
+   119,
+   104
+  ],
+  "en_dims": [
+   215,
+   187
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_喜_夏制服",
+  "action": "replace",
+  "cn_dims": [
+   330,
+   1096
+  ],
+  "en_dims": [
+   593,
+   1972
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_喜_夏制服L",
+  "action": "replace",
+  "cn_dims": [
+   471,
+   1058
+  ],
+  "en_dims": [
+   846,
+   1905
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_喜_夏制服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   171,
+   149
+  ],
+  "en_dims": [
+   308,
+   268
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_喜_夏制服_吹出L",
+  "action": "upscale",
+  "cn_dims": [
+   579,
+   1326
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_喜_夏制服_吹出L_表情",
+  "action": "upscale",
+  "cn_dims": [
+   174,
+   149
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_喜_夏制服_吹出R",
+  "action": "upscale",
+  "cn_dims": [
+   580,
+   1326
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_喜_夏制服_吹出R_表情",
+  "action": "upscale",
+  "cn_dims": [
+   174,
+   149
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_喜_夏制服_表情",
+  "action": "replace",
+  "cn_dims": [
+   119,
+   105
+  ],
+  "en_dims": [
+   215,
+   187
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_喜_夏私服",
+  "action": "replace",
+  "cn_dims": [
+   261,
+   1096
+  ],
+  "en_dims": [
+   468,
+   1972
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_喜_夏私服L",
+  "action": "replace",
+  "cn_dims": [
+   372,
+   1058
+  ],
+  "en_dims": [
+   668,
+   1905
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_喜_夏私服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   171,
+   149
+  ],
+  "en_dims": [
+   308,
+   268
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_喜_夏私服_吹出L",
+  "action": "upscale",
+  "cn_dims": [
+   579,
+   1326
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_喜_夏私服_吹出L_表情",
+  "action": "upscale",
+  "cn_dims": [
+   174,
+   149
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_喜_夏私服_吹出R",
+  "action": "upscale",
+  "cn_dims": [
+   580,
+   1326
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_喜_夏私服_吹出R_表情",
+  "action": "upscale",
+  "cn_dims": [
+   174,
+   149
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_喜_夏私服_表情",
+  "action": "replace",
+  "cn_dims": [
+   119,
+   104
+  ],
+  "en_dims": [
+   215,
+   187
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_喜_水着",
+  "action": "replace",
+  "cn_dims": [
+   207,
+   1096
+  ],
+  "en_dims": [
+   372,
+   1972
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_喜_水着L",
+  "action": "replace",
+  "cn_dims": [
+   295,
+   1058
+  ],
+  "en_dims": [
+   530,
+   1905
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_喜_水着L_表情",
+  "action": "replace",
+  "cn_dims": [
+   171,
+   149
+  ],
+  "en_dims": [
+   307,
+   267
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_喜_水着_表情",
+  "action": "replace",
+  "cn_dims": [
+   119,
+   105
+  ],
+  "en_dims": [
+   215,
+   187
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_基_冬制服",
+  "action": "replace",
+  "cn_dims": [
+   372,
+   1101
+  ],
+  "en_dims": [
+   670,
+   1983
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_基_冬制服L",
+  "action": "replace",
+  "cn_dims": [
+   532,
+   1060
+  ],
+  "en_dims": [
+   956,
+   1908
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_基_冬制服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   171,
+   179
+  ],
+  "en_dims": [
+   307,
+   323
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_基_冬制服_表情",
+  "action": "replace",
+  "cn_dims": [
+   121,
+   126
+  ],
+  "en_dims": [
+   214,
+   226
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_基_冬私服",
+  "action": "replace",
+  "cn_dims": [
+   239,
+   1100
+  ],
+  "en_dims": [
+   430,
+   1980
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_基_冬私服L",
+  "action": "replace",
+  "cn_dims": [
+   341,
+   1060
+  ],
+  "en_dims": [
+   614,
+   1908
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_基_冬私服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   171,
+   179
+  ],
+  "en_dims": [
+   307,
+   323
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_基_冬私服_表情",
+  "action": "replace",
+  "cn_dims": [
+   120,
+   125
+  ],
+  "en_dims": [
+   214,
+   226
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_基_夏制服",
+  "action": "replace",
+  "cn_dims": [
+   372,
+   1102
+  ],
+  "en_dims": [
+   670,
+   1983
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_基_夏制服L",
+  "action": "replace",
+  "cn_dims": [
+   532,
+   1060
+  ],
+  "en_dims": [
+   956,
+   1908
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_基_夏制服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   171,
+   179
+  ],
+  "en_dims": [
+   307,
+   322
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_基_夏制服_吹出L",
+  "action": "upscale",
+  "cn_dims": [
+   579,
+   1327
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_基_夏制服_吹出L_表情",
+  "action": "upscale",
+  "cn_dims": [
+   171,
+   179
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_基_夏制服_吹出R",
+  "action": "upscale",
+  "cn_dims": [
+   580,
+   1327
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_基_夏制服_吹出R_表情",
+  "action": "upscale",
+  "cn_dims": [
+   171,
+   179
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_基_夏制服_表情",
+  "action": "replace",
+  "cn_dims": [
+   122,
+   127
+  ],
+  "en_dims": [
+   214,
+   226
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_基_夏私服",
+  "action": "replace",
+  "cn_dims": [
+   247,
+   1101
+  ],
+  "en_dims": [
+   445,
+   1982
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_基_夏私服L",
+  "action": "replace",
+  "cn_dims": [
+   353,
+   1060
+  ],
+  "en_dims": [
+   635,
+   1908
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_基_夏私服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   171,
+   179
+  ],
+  "en_dims": [
+   307,
+   323
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_基_夏私服_吹出L",
+  "action": "replace",
+  "cn_dims": [
+   516,
+   1327
+  ],
+  "en_dims": [
+   926,
+   1134
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_基_夏私服_吹出L_表情",
+  "action": "replace",
+  "cn_dims": [
+   171,
+   179
+  ],
+  "en_dims": [
+   307,
+   323
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_基_夏私服_吹出R",
+  "action": "upscale",
+  "cn_dims": [
+   580,
+   1327
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_基_夏私服_吹出R_表情",
+  "action": "upscale",
+  "cn_dims": [
+   171,
+   179
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_基_夏私服_表情",
+  "action": "replace",
+  "cn_dims": [
+   121,
+   126
+  ],
+  "en_dims": [
+   214,
+   226
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_基_水着",
+  "action": "replace",
+  "cn_dims": [
+   216,
+   1093
+  ],
+  "en_dims": [
+   389,
+   1967
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_基_水着L",
+  "action": "replace",
+  "cn_dims": [
+   308,
+   1060
+  ],
+  "en_dims": [
+   555,
+   1908
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_基_水着L_表情",
+  "action": "replace",
+  "cn_dims": [
+   171,
+   179
+  ],
+  "en_dims": [
+   307,
+   323
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_基_水着_表情",
+  "action": "replace",
+  "cn_dims": [
+   120,
+   126
+  ],
+  "en_dims": [
+   214,
+   226
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_悲_冬制服",
+  "action": "replace",
+  "cn_dims": [
+   363,
+   1096
+  ],
+  "en_dims": [
+   654,
+   1973
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_悲_冬制服L",
+  "action": "replace",
+  "cn_dims": [
+   519,
+   1059
+  ],
+  "en_dims": [
+   933,
+   1906
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_悲_冬制服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   79,
+   131
+  ],
+  "en_dims": [
+   139,
+   233
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_悲_冬制服_表情",
+  "action": "replace",
+  "cn_dims": [
+   56,
+   90
+  ],
+  "en_dims": [
+   99,
+   164
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_悲_冬私服",
+  "action": "replace",
+  "cn_dims": [
+   234,
+   1096
+  ],
+  "en_dims": [
+   420,
+   1973
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_悲_冬私服L",
+  "action": "replace",
+  "cn_dims": [
+   334,
+   1059
+  ],
+  "en_dims": [
+   600,
+   1906
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_悲_冬私服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   79,
+   131
+  ],
+  "en_dims": [
+   139,
+   233
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_悲_冬私服_表情",
+  "action": "replace",
+  "cn_dims": [
+   55,
+   90
+  ],
+  "en_dims": [
+   99,
+   164
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_悲_夏制服",
+  "action": "replace",
+  "cn_dims": [
+   364,
+   1096
+  ],
+  "en_dims": [
+   654,
+   1973
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_悲_夏制服L",
+  "action": "replace",
+  "cn_dims": [
+   519,
+   1059
+  ],
+  "en_dims": [
+   933,
+   1906
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_悲_夏制服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   79,
+   131
+  ],
+  "en_dims": [
+   139,
+   233
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_悲_夏制服_吹出L",
+  "action": "upscale",
+  "cn_dims": [
+   579,
+   1322
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_悲_夏制服_吹出L_表情",
+  "action": "upscale",
+  "cn_dims": [
+   91,
+   147
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_悲_夏制服_吹出R",
+  "action": "upscale",
+  "cn_dims": [
+   580,
+   1324
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_悲_夏制服_吹出R_表情",
+  "action": "upscale",
+  "cn_dims": [
+   91,
+   147
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_悲_夏制服_表情",
+  "action": "replace",
+  "cn_dims": [
+   54,
+   90
+  ],
+  "en_dims": [
+   99,
+   164
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_悲_夏制服望遠鏡",
+  "action": "replace",
+  "cn_dims": [
+   363,
+   1096
+  ],
+  "en_dims": [
+   653,
+   1973
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_悲_夏制服望遠鏡L",
+  "action": "replace",
+  "cn_dims": [
+   518,
+   1059
+  ],
+  "en_dims": [
+   933,
+   1906
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_悲_夏制服望遠鏡L_表情",
+  "action": "replace",
+  "cn_dims": [
+   79,
+   131
+  ],
+  "en_dims": [
+   139,
+   233
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_悲_夏制服望遠鏡_表情",
+  "action": "replace",
+  "cn_dims": [
+   56,
+   90
+  ],
+  "en_dims": [
+   99,
+   164
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_悲_夏私服",
+  "action": "replace",
+  "cn_dims": [
+   237,
+   1096
+  ],
+  "en_dims": [
+   426,
+   1973
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_悲_夏私服L",
+  "action": "replace",
+  "cn_dims": [
+   338,
+   1059
+  ],
+  "en_dims": [
+   607,
+   1906
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_悲_夏私服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   79,
+   131
+  ],
+  "en_dims": [
+   139,
+   233
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_悲_夏私服_吹出L",
+  "action": "replace",
+  "cn_dims": [
+   516,
+   1320
+  ],
+  "en_dims": [
+   926,
+   1120
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_悲_夏私服_吹出L_表情",
+  "action": "replace",
+  "cn_dims": [
+   79,
+   131
+  ],
+  "en_dims": [
+   139,
+   233
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_悲_夏私服_吹出R",
+  "action": "upscale",
+  "cn_dims": [
+   580,
+   1324
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_悲_夏私服_吹出R_表情",
+  "action": "upscale",
+  "cn_dims": [
+   91,
+   147
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_悲_夏私服_表情",
+  "action": "replace",
+  "cn_dims": [
+   55,
+   90
+  ],
+  "en_dims": [
+   99,
+   164
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_悲_水着",
+  "action": "replace",
+  "cn_dims": [
+   213,
+   1096
+  ],
+  "en_dims": [
+   382,
+   1973
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_悲_水着L",
+  "action": "replace",
+  "cn_dims": [
+   304,
+   1059
+  ],
+  "en_dims": [
+   546,
+   1906
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_悲_水着L_表情",
+  "action": "replace",
+  "cn_dims": [
+   79,
+   131
+  ],
+  "en_dims": [
+   139,
+   233
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_衣鈴_悲_水着_表情",
+  "action": "replace",
+  "cn_dims": [
+   55,
+   90
+  ],
+  "en_dims": [
+   99,
+   164
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_詩乃_基_冬私服",
+  "action": "replace",
+  "cn_dims": [
+   374,
+   1223
+  ],
+  "en_dims": [
+   672,
+   2200
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_詩乃_基_冬私服L",
+  "action": "replace",
+  "cn_dims": [
+   534,
+   1150
+  ],
+  "en_dims": [
+   959,
+   2071
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_詩乃_基_冬私服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   182,
+   146
+  ],
+  "en_dims": [
+   325,
+   263
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_詩乃_基_冬私服_表情",
+  "action": "replace",
+  "cn_dims": [
+   127,
+   102
+  ],
+  "en_dims": [
+   229,
+   183
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_詩乃_基_夏私服",
+  "action": "replace",
+  "cn_dims": [
+   396,
+   1223
+  ],
+  "en_dims": [
+   713,
+   2200
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_詩乃_基_夏私服L",
+  "action": "replace",
+  "cn_dims": [
+   566,
+   1150
+  ],
+  "en_dims": [
+   1018,
+   2071
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_詩乃_基_夏私服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   182,
+   146
+  ],
+  "en_dims": [
+   325,
+   263
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_詩乃_基_夏私服_表情",
+  "action": "replace",
+  "cn_dims": [
+   127,
+   103
+  ],
+  "en_dims": [
+   229,
+   183
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_鈴葉_基_冬私服",
+  "action": "replace",
+  "cn_dims": [
+   255,
+   967
+  ],
+  "en_dims": [
+   458,
+   1740
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_鈴葉_基_冬私服L",
+  "action": "replace",
+  "cn_dims": [
+   364,
+   964
+  ],
+  "en_dims": [
+   654,
+   1735
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_鈴葉_基_冬私服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   182,
+   172
+  ],
+  "en_dims": [
+   324,
+   307
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_鈴葉_基_冬私服_表情",
+  "action": "replace",
+  "cn_dims": [
+   126,
+   121
+  ],
+  "en_dims": [
+   228,
+   216
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_鈴葉_基_夏私服",
+  "action": "replace",
+  "cn_dims": [
+   273,
+   967
+  ],
+  "en_dims": [
+   492,
+   1740
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_鈴葉_基_夏私服L",
+  "action": "replace",
+  "cn_dims": [
+   390,
+   964
+  ],
+  "en_dims": [
+   701,
+   1735
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_鈴葉_基_夏私服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   182,
+   171
+  ],
+  "en_dims": [
+   324,
+   307
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_鈴葉_基_夏私服_吹出L",
+  "action": "replace",
+  "cn_dims": [
+   516,
+   1308
+  ],
+  "en_dims": [
+   926,
+   1097
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_鈴葉_基_夏私服_吹出L_表情",
+  "action": "replace",
+  "cn_dims": [
+   182,
+   171
+  ],
+  "en_dims": [
+   324,
+   307
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_鈴葉_基_夏私服_吹出R",
+  "action": "upscale",
+  "cn_dims": [
+   580,
+   1324
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_鈴葉_基_夏私服_吹出R_表情",
+  "action": "upscale",
+  "cn_dims": [
+   182,
+   171
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_鈴葉_基_夏私服_表情",
+  "action": "replace",
+  "cn_dims": [
+   125,
+   122
+  ],
+  "en_dims": [
+   228,
+   216
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_鈴葉_基_水着",
+  "action": "replace",
+  "cn_dims": [
+   237,
+   968
+  ],
+  "en_dims": [
+   427,
+   1741
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_鈴葉_基_水着L",
+  "action": "replace",
+  "cn_dims": [
+   338,
+   964
+  ],
+  "en_dims": [
+   608,
+   1735
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_鈴葉_基_水着L_表情",
+  "action": "replace",
+  "cn_dims": [
+   182,
+   171
+  ],
+  "en_dims": [
+   324,
+   307
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_鈴葉_基_水着_表情",
+  "action": "replace",
+  "cn_dims": [
+   127,
+   122
+  ],
+  "en_dims": [
+   228,
+   216
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_雪菜_喜_冬制服",
+  "action": "replace",
+  "cn_dims": [
+   415,
+   1236
+  ],
+  "en_dims": [
+   748,
+   2224
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_雪菜_喜_冬制服L",
+  "action": "replace",
+  "cn_dims": [
+   593,
+   1178
+  ],
+  "en_dims": [
+   1067,
+   2121
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_雪菜_喜_冬制服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   187,
+   136
+  ],
+  "en_dims": [
+   335,
+   244
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_雪菜_喜_冬制服_表情",
+  "action": "replace",
+  "cn_dims": [
+   131,
+   96
+  ],
+  "en_dims": [
+   235,
+   172
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_雪菜_喜_冬私服",
+  "action": "replace",
+  "cn_dims": [
+   410,
+   1237
+  ],
+  "en_dims": [
+   737,
+   2224
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_雪菜_喜_冬私服L",
+  "action": "replace",
+  "cn_dims": [
+   585,
+   1178
+  ],
+  "en_dims": [
+   1052,
+   2121
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_雪菜_喜_冬私服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   188,
+   136
+  ],
+  "en_dims": [
+   335,
+   244
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_雪菜_喜_冬私服_表情",
+  "action": "replace",
+  "cn_dims": [
+   132,
+   96
+  ],
+  "en_dims": [
+   236,
+   172
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_雪菜_喜_夏制服",
+  "action": "replace",
+  "cn_dims": [
+   419,
+   1236
+  ],
+  "en_dims": [
+   754,
+   2224
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_雪菜_喜_夏制服L",
+  "action": "replace",
+  "cn_dims": [
+   599,
+   1178
+  ],
+  "en_dims": [
+   1078,
+   2121
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_雪菜_喜_夏制服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   188,
+   136
+  ],
+  "en_dims": [
+   335,
+   244
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_雪菜_喜_夏制服_表情",
+  "action": "replace",
+  "cn_dims": [
+   131,
+   96
+  ],
+  "en_dims": [
+   236,
+   172
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_雪菜_喜_夏私服",
+  "action": "replace",
+  "cn_dims": [
+   410,
+   1237
+  ],
+  "en_dims": [
+   737,
+   2224
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_雪菜_喜_夏私服L",
+  "action": "replace",
+  "cn_dims": [
+   585,
+   1178
+  ],
+  "en_dims": [
+   1052,
+   2121
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_雪菜_喜_夏私服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   188,
+   136
+  ],
+  "en_dims": [
+   335,
+   244
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_雪菜_喜_夏私服_表情",
+  "action": "replace",
+  "cn_dims": [
+   132,
+   96
+  ],
+  "en_dims": [
+   236,
+   172
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_雪菜_喜_巫女服",
+  "action": "replace",
+  "cn_dims": [
+   468,
+   1237
+  ],
+  "en_dims": [
+   841,
+   2224
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_雪菜_喜_巫女服L",
+  "action": "replace",
+  "cn_dims": [
+   668,
+   1178
+  ],
+  "en_dims": [
+   1202,
+   2121
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_雪菜_喜_巫女服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   188,
+   136
+  ],
+  "en_dims": [
+   335,
+   244
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_雪菜_喜_巫女服_表情",
+  "action": "replace",
+  "cn_dims": [
+   132,
+   96
+  ],
+  "en_dims": [
+   236,
+   172
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_雪菜_基_冬制服",
+  "action": "replace",
+  "cn_dims": [
+   549,
+   1228
+  ],
+  "en_dims": [
+   988,
+   2210
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_雪菜_基_冬制服L",
+  "action": "replace",
+  "cn_dims": [
+   784,
+   1166
+  ],
+  "en_dims": [
+   1410,
+   2099
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_雪菜_基_冬制服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   163,
+   145
+  ],
+  "en_dims": [
+   291,
+   257
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_雪菜_基_冬制服_表情",
+  "action": "replace",
+  "cn_dims": [
+   114,
+   101
+  ],
+  "en_dims": [
+   204,
+   180
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_雪菜_基_冬私服",
+  "action": "replace",
+  "cn_dims": [
+   540,
+   1228
+  ],
+  "en_dims": [
+   971,
+   2210
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_雪菜_基_冬私服L",
+  "action": "replace",
+  "cn_dims": [
+   771,
+   1166
+  ],
+  "en_dims": [
+   1388,
+   2099
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_雪菜_基_冬私服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   163,
+   145
+  ],
+  "en_dims": [
+   291,
+   257
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_雪菜_基_冬私服_表情",
+  "action": "replace",
+  "cn_dims": [
+   113,
+   101
+  ],
+  "en_dims": [
+   204,
+   180
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_雪菜_基_夏制服",
+  "action": "replace",
+  "cn_dims": [
+   549,
+   1228
+  ],
+  "en_dims": [
+   987,
+   2210
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_雪菜_基_夏制服L",
+  "action": "replace",
+  "cn_dims": [
+   784,
+   1166
+  ],
+  "en_dims": [
+   1410,
+   2099
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_雪菜_基_夏制服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   163,
+   145
+  ],
+  "en_dims": [
+   291,
+   257
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_雪菜_基_夏制服_表情",
+  "action": "replace",
+  "cn_dims": [
+   114,
+   100
+  ],
+  "en_dims": [
+   204,
+   180
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_雪菜_基_夏私服",
+  "action": "replace",
+  "cn_dims": [
+   540,
+   1231
+  ],
+  "en_dims": [
+   971,
+   2215
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_雪菜_基_夏私服L",
+  "action": "replace",
+  "cn_dims": [
+   771,
+   1166
+  ],
+  "en_dims": [
+   1387,
+   2099
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_雪菜_基_夏私服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   163,
+   145
+  ],
+  "en_dims": [
+   291,
+   257
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_雪菜_基_夏私服_表情",
+  "action": "replace",
+  "cn_dims": [
+   113,
+   100
+  ],
+  "en_dims": [
+   204,
+   180
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_雪菜_基_巫女服",
+  "action": "replace",
+  "cn_dims": [
+   568,
+   1215
+  ],
+  "en_dims": [
+   1021,
+   2187
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_雪菜_基_巫女服L",
+  "action": "replace",
+  "cn_dims": [
+   812,
+   1166
+  ],
+  "en_dims": [
+   1460,
+   2099
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_雪菜_基_巫女服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   163,
+   145
+  ],
+  "en_dims": [
+   291,
+   257
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_雪菜_基_巫女服_表情",
+  "action": "replace",
+  "cn_dims": [
+   114,
+   100
+  ],
+  "en_dims": [
+   204,
+   180
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_飛鳥_基_冬制服",
+  "action": "replace",
+  "cn_dims": [
+   418,
+   1210
+  ],
+  "en_dims": [
+   750,
+   2177
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_飛鳥_基_冬制服L",
+  "action": "replace",
+  "cn_dims": [
+   597,
+   1190
+  ],
+  "en_dims": [
+   1071,
+   2142
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_飛鳥_基_冬制服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   317,
+   187
+  ],
+  "en_dims": [
+   572,
+   637
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_飛鳥_基_冬制服_表情",
+  "action": "replace",
+  "cn_dims": [
+   223,
+   134
+  ],
+  "en_dims": [
+   400,
+   365
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_飛鳥_基_夏制服",
+  "action": "replace",
+  "cn_dims": [
+   415,
+   1210
+  ],
+  "en_dims": [
+   745,
+   2177
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_飛鳥_基_夏制服L",
+  "action": "replace",
+  "cn_dims": [
+   593,
+   1190
+  ],
+  "en_dims": [
+   1065,
+   2142
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_飛鳥_基_夏制服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   317,
+   188
+  ],
+  "en_dims": [
+   572,
+   637
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_飛鳥_基_夏制服_吹出L",
+  "action": "replace",
+  "cn_dims": [
+   524,
+   1390
+  ],
+  "en_dims": [
+   941,
+   1247
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_飛鳥_基_夏制服_吹出L_表情",
+  "action": "replace",
+  "cn_dims": [
+   317,
+   188
+  ],
+  "en_dims": [
+   572,
+   515
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_飛鳥_基_夏制服_吹出R",
+  "action": "upscale",
+  "cn_dims": [
+   580,
+   1391
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_飛鳥_基_夏制服_吹出R_表情",
+  "action": "upscale",
+  "cn_dims": [
+   452,
+   682
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_飛鳥_基_夏制服_表情",
+  "action": "replace",
+  "cn_dims": [
+   223,
+   134
+  ],
+  "en_dims": [
+   400,
+   365
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_飛鳥_基_夏私服",
+  "action": "replace",
+  "cn_dims": [
+   415,
+   1215
+  ],
+  "en_dims": [
+   745,
+   2186
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_飛鳥_基_夏私服L",
+  "action": "replace",
+  "cn_dims": [
+   593,
+   1190
+  ],
+  "en_dims": [
+   1064,
+   2142
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_飛鳥_基_夏私服L_表情",
+  "action": "replace",
+  "cn_dims": [
+   317,
+   687
+  ],
+  "en_dims": [
+   572,
+   637
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_飛鳥_基_夏私服_吹出L",
+  "action": "replace",
+  "cn_dims": [
+   524,
+   1390
+  ],
+  "en_dims": [
+   941,
+   1247
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_飛鳥_基_夏私服_吹出L_表情",
+  "action": "replace",
+  "cn_dims": [
+   318,
+   335
+  ],
+  "en_dims": [
+   572,
+   515
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_飛鳥_基_夏私服_吹出R",
+  "action": "upscale",
+  "cn_dims": [
+   580,
+   1391
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_飛鳥_基_夏私服_吹出R_表情",
+  "action": "upscale",
+  "cn_dims": [
+   452,
+   682
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_飛鳥_基_夏私服_表情",
+  "action": "replace",
+  "cn_dims": [
+   223,
+   134
+  ],
+  "en_dims": [
+   400,
+   365
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_飛鳥_基_水着",
+  "action": "replace",
+  "cn_dims": [
+   415,
+   1203
+  ],
+  "en_dims": [
+   745,
+   2165
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_飛鳥_基_水着L",
+  "action": "replace",
+  "cn_dims": [
+   593,
+   1190
+  ],
+  "en_dims": [
+   1064,
+   2142
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_飛鳥_基_水着L_表情",
+  "action": "replace",
+  "cn_dims": [
+   317,
+   687
+  ],
+  "en_dims": [
+   572,
+   637
+  ]
+ },
+ {
+  "folder": "graph_bs",
+  "name": "CHR_飛鳥_基_水着_表情",
+  "action": "replace",
+  "cn_dims": [
+   223,
+   134
+  ],
+  "en_dims": [
+   400,
+   365
+  ]
+ },
+ {
+  "folder": "graph",
+  "name": "a_bu_cp1",
+  "action": "replace",
+  "cn_dims": [
+   720,
+   600
+  ],
+  "en_dims": [
+   1800,
+   880
+  ]
+ },
+ {
+  "folder": "graph",
+  "name": "a_cg_cp2",
+  "action": "replace",
+  "cn_dims": [
+   650,
+   400
+  ],
+  "en_dims": [
+   1425,
+   800
+  ]
+ },
+ {
+  "folder": "graph",
+  "name": "a_cg_cp3",
+  "action": "replace",
+  "cn_dims": [
+   650,
+   400
+  ],
+  "en_dims": [
+   1425,
+   800
+  ]
+ },
+ {
+  "folder": "graph",
+  "name": "a_cg_cp5",
+  "action": "replace",
+  "cn_dims": [
+   650,
+   400
+  ],
+  "en_dims": [
+   1425,
+   800
+  ]
+ },
+ {
+  "folder": "graph",
+  "name": "a_cg_cp6",
+  "action": "replace",
+  "cn_dims": [
+   650,
+   400
+  ],
+  "en_dims": [
+   1425,
+   800
+  ]
+ },
+ {
+  "folder": "graph",
+  "name": "a_cg_cp7",
+  "action": "replace",
+  "cn_dims": [
+   650,
+   400
+  ],
+  "en_dims": [
+   1425,
+   800
+  ]
+ },
+ {
+  "folder": "graph",
+  "name": "a_cg_cp8",
+  "action": "replace",
+  "cn_dims": [
+   650,
+   400
+  ],
+  "en_dims": [
+   1425,
+   800
+  ]
+ },
+ {
+  "folder": "graph",
+  "name": "a_cg_p1",
+  "action": "upscale",
+  "cn_dims": [
+   520,
+   100
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph",
+  "name": "a_cg_p2",
+  "action": "replace",
+  "cn_dims": [
+   325,
+   25
+  ],
+  "en_dims": [
+   1140,
+   160
+  ]
+ },
+ {
+  "folder": "graph",
+  "name": "a_snd_cp1",
+  "action": "replace",
+  "cn_dims": [
+   452,
+   598
+  ],
+  "en_dims": [
+   1760,
+   1050
+  ]
+ },
+ {
+  "folder": "graph",
+  "name": "a_snd_cp2",
+  "action": "replace",
+  "cn_dims": [
+   452,
+   598
+  ],
+  "en_dims": [
+   1920,
+   1080
+  ]
+ },
+ {
+  "folder": "graph",
+  "name": "a_snd_cp3",
+  "action": "replace",
+  "cn_dims": [
+   452,
+   598
+  ],
+  "en_dims": [
+   1920,
+   1080
+  ]
+ },
+ {
+  "folder": "graph",
+  "name": "a_snd_cp4",
+  "action": "upscale",
+  "cn_dims": [
+   620,
+   368
+  ],
+  "en_dims": null,
+  "factor": 1.797
+ },
+ {
+  "folder": "graph",
+  "name": "cut_e02_10",
+  "action": "replace",
+  "cn_dims": [
+   288,
+   288
+  ],
+  "en_dims": [
+   520,
+   520
+  ]
+ },
+ {
+  "folder": "graph",
+  "name": "cut_e12_10",
+  "action": "replace",
+  "cn_dims": [
+   800,
+   357
+  ],
+  "en_dims": [
+   1920,
+   630
+  ]
+ },
+ {
+  "folder": "graph",
+  "name": "cut_e12_100",
+  "action": "replace",
+  "cn_dims": [
+   800,
+   357
+  ],
+  "en_dims": [
+   1920,
+   630
+  ]
+ },
+ {
+  "folder": "graph",
+  "name": "cut_e12_110",
+  "action": "replace",
+  "cn_dims": [
+   800,
+   357
+  ],
+  "en_dims": [
+   1920,
+   630
+  ]
+ },
+ {
+  "folder": "graph",
+  "name": "cut_e12_20",
+  "action": "replace",
+  "cn_dims": [
+   800,
+   357
+  ],
+  "en_dims": [
+   1920,
+   630
+  ]
+ },
+ {
+  "folder": "graph",
+  "name": "cut_e12_200",
+  "action": "replace",
+  "cn_dims": [
+   800,
+   357
+  ],
+  "en_dims": [
+   1920,
+   630
+  ]
+ },
+ {
+  "folder": "graph",
+  "name": "cut_e12_30",
+  "action": "replace",
+  "cn_dims": [
+   800,
+   357
+  ],
+  "en_dims": [
+   1920,
+   630
+  ]
+ },
+ {
+  "folder": "graph",
+  "name": "cut_e12_40",
+  "action": "replace",
+  "cn_dims": [
+   800,
+   357
+  ],
+  "en_dims": [
+   1920,
+   630
+  ]
+ },
+ {
+  "folder": "graph",
+  "name": "cut_e12_400",
+  "action": "replace",
+  "cn_dims": [
+   800,
+   357
+  ],
+  "en_dims": [
+   1920,
+   630
+  ]
+ },
+ {
+  "folder": "graph",
+  "name": "cut_e12_50",
+  "action": "replace",
+  "cn_dims": [
+   800,
+   357
+  ],
+  "en_dims": [
+   1920,
+   630
+  ]
+ },
+ {
+  "folder": "graph",
+  "name": "cut_e12_60",
+  "action": "replace",
+  "cn_dims": [
+   800,
+   357
+  ],
+  "en_dims": [
+   1920,
+   630
+  ]
+ },
+ {
+  "folder": "graph",
+  "name": "cut_e12_70",
+  "action": "replace",
+  "cn_dims": [
+   800,
+   357
+  ],
+  "en_dims": [
+   1920,
+   630
+  ]
+ },
+ {
+  "folder": "graph",
+  "name": "cut_e12_80",
+  "action": "replace",
+  "cn_dims": [
+   800,
+   357
+  ],
+  "en_dims": [
+   1920,
+   630
+  ]
+ },
+ {
+  "folder": "graph",
+  "name": "cut_e12_90",
+  "action": "replace",
+  "cn_dims": [
+   800,
+   357
+  ],
+  "en_dims": [
+   1920,
+   630
+  ]
+ },
+ {
+  "folder": "graph",
+  "name": "cut_e20_20",
+  "action": "replace",
+  "cn_dims": [
+   800,
+   352
+  ],
+  "en_dims": [
+   1920,
+   630
+  ]
+ },
+ {
+  "folder": "graph",
+  "name": "cut_e20_40",
+  "action": "replace",
+  "cn_dims": [
+   800,
+   352
+  ],
+  "en_dims": [
+   1920,
+   630
+  ]
+ },
+ {
+  "folder": "graph",
+  "name": "cut_e21_10",
+  "action": "replace",
+  "cn_dims": [
+   800,
+   417
+  ],
+  "en_dims": [
+   1920,
+   630
+  ]
+ },
+ {
+  "folder": "graph",
+  "name": "cut_e23_20",
+  "action": "replace",
+  "cn_dims": [
+   800,
+   352
+  ],
+  "en_dims": [
+   1920,
+   630
+  ]
+ },
+ {
+  "folder": "graph",
+  "name": "eyecatch_spring",
+  "action": "replace",
+  "cn_dims": [
+   361,
+   58
+  ],
+  "en_dims": [
+   899,
+   66
+  ]
+ }
+]

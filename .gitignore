@@ -1,0 +1,20 @@
+# 临时与备份
+tmp/
+backup/
+releases/
+/build
+*.spec
+
+# 二进制交付物（由脚本从 backup/ + resource/ 重建）
+payload/*
+!payload/METADATA.json
+asset/
+
+# Python
+__pycache__/
+*.pyc
+
+# 本机配置
+.mcp.json
+*.local.*
+.pi

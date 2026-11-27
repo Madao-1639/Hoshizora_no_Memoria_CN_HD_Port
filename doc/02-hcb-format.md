@@ -1,0 +1,104 @@
+# 02 · `.hcb` 脚本容器格式
+
+> 全部结论已用官方两份脚本做**逐字节零改动往返**验证：
+> `python tool/hcb.py backup/original/Memoria.hcb backup/original/Hoshimemo_HD.hcb`
+> → `线性扫描对齐 + 往返一致: True`（两份都是 True）
+
+## 1. 整体布局
+
+```
+偏移 0                : u32 code_size          // code 区结束位置（也是 header 起始）
+偏移 4 .. code_size   : code 区（指令流）
+偏移 code_size .. EOF : header
+```
+
+header 结构：
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| entry_offset | u32 | 程序入口在 code 区内的偏移 |
+| unknown6 | 6 字节 | 两版取值不同，**必须原样保留** |
+| title | pascal 串（1 字节长度） | 工程标题，**就是窗口标题**（末尾常带 `\0`） |
+| import_count | u16 | 系统导入函数个数 |
+| imports[] | import_count × pascal 串 | 系统调用名表 |
+| terminator | u16 = 0x0000 | 结束标记 |
+
+实测：
+
+| 文件 | code_size | entry | unknown6 | imports | header_end | 剩余 |
+|---|---|---|---|---|---|---|
+| `Memoria.hcb`（SD 简中） | `0x3b0946` | `0x35e9e` | `130556040100` | 144 | `0x3b1132` | 0 |
+| `Hoshimemo_HD.hcb`（HD 英文） | `0x8369bc` | `0x368fb` | `4d06b0050e00` | 148 | `0x8371df` | 0 |
+| `<第三方方案>/.Hoshimemo_HD.hcb` | `0x467156` | `0x36a93` | `4b06b0050e00` | 148 | `0x467972` | 168976（**非标准**） |
+
+> 第三方方案那份在 header 之后追加了 168976 字节（`\x00\x0e\x0b\xa1\xa1\xc4\xd0...`，
+> 看着像把超长字符串挪到尾部），这使它的 code 区线性扫描在 `0x113f` 处失配。
+> **官方两份文件都没有这种尾部数据**，本项目以官方结构为准。
+
+## 2. 指令编码（28 个 opcode）
+
+每条指令 = 1 字节 opcode + 定长/变长参数。`pushstring` 是唯一的变长：
+
+| opcode | 名字 | 参数 |
+|---|---|---|
+| 0x00 / 0x04 / 0x05 | nop / ret / ret2 | 无 |
+| 0x01 | initstack | i8 i8 |
+| 0x02 | call | u32（目标文件偏移） |
+| 0x03 | syscall | u16（imports 下标） |
+| 0x06 / 0x07 | jmp / jmpcond | u32（目标文件偏移） |
+| 0x08 / 0x09 | push_true / push_false | 无 |
+| 0x0A / 0x0B / 0x0C | pushint32 / pushint16 / pushint8 | 4 / 2 / 1 |
+| 0x0D | pushfloat | f32 |
+| **0x0E** | **pushstring** | **u8 长度 + 内容（变长）** |
+| 0x0F / 0x15 | pushglobal / popglobal | u16 |
+| 0x10 / 0x16 | pushstack / copystack | i8 |
+| 0x19..0x27 | neg/add/sub/mul/div/mod/test/logand/logor/eq/neq/gt/le/lt/ge | 无 |
+
+`tool/hcb.py:OPCODES` 是完整表；`iter_ops()` 线性扫全表，
+`verify_roundtrip()` 用「opcode + 长度字节 + 内容」重编码，与 `data[4:code_size]` 比对。
+
+## 3. 修改策略
+
+**只做等长替换**。原因：`jmp` / `jmpcond` / `call` 的参数都是**绝对文件偏移**，
+任何长度变化都要重定位，而重定位无法区分「偏移」与「恰好等于该值的整数」。
+
+```python
+# 等长替换（推荐）
+h = Hcb.from_file("Hoshimemo_HD.hcb")
+old = h.data[off+2 : off+2+old_len]
+assert len(new) <= old_len
+h.data[off+2 : off+2+len(new)] = new            # 剩余补空格 0x20 或 0x00 截断
+```
+
+等长替换天然保持 code_size / entry / 所有跳转不变，**不需要重算任何偏移**。
+`Hcb.set_string()`（会改长度）因此显式抛出 `NotImplementedError`。
+
+## 4. 两套脚本不兼容（关键）
+
+sysimport 表是**位置相关**的：`syscall` 的参数是下标，不是名字。
+
+- SD（144 项）与 HD（148 项）从 **index 84** 起分叉
+- HD 多出 4 个：`PrimSetSnow`(84) / `Snow`(97) / `SnowStart`(98) / `SnowStop`(99)
+- 所以 index 84 之后，同一个下标在两套脚本里指向**不同函数**
+
+实测后果：把 HD 脚本塞给 SD 引擎 → 弹窗报错
+
+```
+インポートラベル'Movie'の引数の数が違います
+（导入标签 'Movie' 的参数个数不符）
+```
+
+⇒ **每个引擎必须加载与自身 sysimport 表匹配的脚本**，不能互换。
+第三方 `<第三方方案>/.Hoshimemo_HD.hcb` 的 imports 与 HD 完全一致（148 项、逐个相同），
+所以它只能给 HD 引擎用。
+
+## 5. 文本编码
+
+脚本内字符串是**原始单/双字节字节流**，没有编码声明：
+
+| 文件 | 全串数 | 实际编码 |
+|---|---|---|
+| `Memoria.hcb` | 55,479 | GBK |
+| `Hoshimemo_HD.hcb` | 107,334 | 英文为主，含少量 CP932 |
+
+⇒ 编码由**引擎**决定（见 `03-engine-mechanics.md` §3），脚本本身不自描述。

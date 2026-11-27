@@ -1,0 +1,209 @@
+"""一键复跑工程的全部关键断言，输出一份可核对的报告。
+
+覆盖 objective 的五条 success criteria 与 verification contract：
+  SC1/SC2  实机（需人工看图，本脚本只校验素材/文本条件）
+  SC3      payload 最小文件集、零 DLL
+  SC4      校验和、官方文件未变、补丁可复现、装上/卸下可复现、hcb 往返
+  SC5      文档存在且引用的数字可复跑
+
+用法：python script/selftest.py
+退出码：0 = 全部通过
+"""
+import hashlib
+import os
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(HERE, "tool"))
+import paths  # noqa: E402
+
+# 校验和一律读 payload/METADATA.json（由 patch_exe.py --apply 生成），
+# 不在代码里硬编码。
+import json as _json  # noqa: E402
+
+META = _json.load(open(os.path.join(HERE, "payload", "METADATA.json"), encoding="utf-8"))
+EXPECT = {n: v["sha256"] for n, v in META["files"].items()}
+OFFICIAL_FILES = [
+    "HoshiMemo_HD.exe", "Hoshimemo_HD.hcb", "Memoria.hcb",
+    "cursor1.ani", "cursor2.ani",
+]
+SRC_HD = META["source_sha256"]
+
+RESULTS = []
+
+
+def sha256(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 22), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def check(name, ok, detail=""):
+    RESULTS.append((name, ok, detail))
+    print(f"  [{'OK  ' if ok else 'FAIL'}] {name}" + (f"  {detail}" if detail else ""))
+    return ok
+
+
+def section(title):
+    print(f"\n--- {title} ---")
+
+
+def main():
+    game = paths.GAME_DIR
+    print(f"游戏目录: {game}")
+    print(f"工程目录: {HERE}")
+
+    # ---------- SC3: payload 最小文件集 ----------
+    section("SC3 payload 最小文件集")
+    payload = paths.PAYLOAD
+    files = sorted(os.listdir(payload)) if os.path.isdir(payload) else []
+    check("payload 恰好 2 个文件（METADATA 不计）",
+          sorted(f for f in files if f != "METADATA.json") == sorted(EXPECT), str(files))
+    dlls = [f for f in files if f.lower().endswith(".dll")]
+    check("payload 零 DLL", not dlls, str(dlls))
+    for n, want in EXPECT.items():
+        p = os.path.join(payload, n)
+        got = sha256(p) if os.path.isfile(p) else ""
+        check(f"payload/{n} 校验和", got == want, got[:16])
+
+    # ---------- SC4: 官方文件未被改动 ----------
+    section("SC4 官方文件未被改动")
+    for n in OFFICIAL_FILES:
+        p = os.path.join(game, n)
+        bak = os.path.join(HERE, "backup", "original", n)
+        if not os.path.isfile(p):
+            check(f"{n} 存在", False, "缺失")
+            continue
+        if not os.path.isfile(bak):
+            check(f"{n}（无备份可比）", True, "跳过")
+            continue
+        check(f"{n} 与官方备份一致", sha256(p) == sha256(bak), sha256(p)[:16])
+
+    # ---------- SC4: 安装状态 ----------
+    section("SC4 安装状态")
+    for n, want in EXPECT.items():
+        p = os.path.join(game, n)
+        got = sha256(p) if os.path.isfile(p) else ""
+        check(f"游戏目录/{n}", got == want, got[:16])
+    slots = [s for s in (".cn.hcb", "Hoshimemo_HD.hcb", "Memoria.hcb")
+             if os.path.isfile(os.path.join(game, s))]
+    check("前导点脚本 .cn.hcb 被优先选中", slots[:1] == [".cn.hcb"], str(slots))
+    leftover = [f for f in os.listdir(game)
+                if f.lower() in ("d3dx9_31.dll", "d3dx9_31_orig.dll", "fvpkernel.dll")]
+    check("无本补丁引入的 DLL", not leftover, str(leftover))
+
+    # SC3 明确要求：两个官方 exe 均无 steam_api.dll / SteamAPI_Init 导入，
+    # 以保证 Steam 时长统计 / 云存档 / 成就路径不受替换影响。
+    for exe_name in ("Memoria.exe", "HoshiMemo_HD.exe"):
+        p = os.path.join(game, exe_name)
+        if not os.path.isfile(p):
+            check(f"{exe_name} 无 Steam API 依赖", False, "文件缺失")
+            continue
+        with open(p, "rb") as f:
+            blob = f.read()
+        has_dll = b"steam_api.dll" in blob or b"steam_api64.dll" in blob
+        has_init = b"SteamAPI_Init" in blob
+        check(f"{exe_name} 无 Steam API 依赖", not (has_dll or has_init),
+              f"dll={has_dll} init={has_init}")
+
+    # ---------- SC4: 补丁可复现 ----------
+    section("SC4 补丁可由官方 HD 引擎复现")
+    src = os.path.join(HERE, "backup", "original", "HoshiMemo_HD.exe")
+    if os.path.isfile(src):
+        check("补丁源是官方 HD 引擎", sha256(src) == SRC_HD, sha256(src)[:16])
+    else:
+        check("补丁源存在", False, "backup/original/HoshiMemo_HD.exe 缺失")
+    r = subprocess.run([sys.executable, os.path.join(HERE, "script", "patch_exe.py"), "--apply"],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    got = ""
+    for line in r.stdout.splitlines():
+        if "SHA-256" in line and len(line.split()[-1]) == 64:
+            got = line.split()[-1]
+    check("patch_exe --apply 复现出同一 exe", got == EXPECT["Memoria.exe"], got[:16] if got else "无输出")
+
+    # ---------- SC4: hcb 往返 ----------
+    section("SC4 hcb 解包→封包零改动往返")
+    try:
+        from hcb import Hcb
+        for n in ("Hoshimemo_HD.hcb", "Memoria.hcb"):
+            p = os.path.join(HERE, "backup", "original", n)
+            if os.path.isfile(p):
+                check(f"{n} roundtrip", Hcb.from_file(p).verify_roundtrip())
+            else:
+                check(f"{n} 存在", False, "缺失")
+    except Exception as e:
+        check("hcb 往返", False, repr(e))
+
+    # ---------- 素材层（用户批准的第二层）----------
+    section("素材层（可选，不在目标范围内）")
+    import struct
+
+    def dims(p):
+        try:
+            with open(p, "rb") as f:
+                h = f.read(0x18)
+        except OSError:
+            return None
+        if h[:4] != b"hzc1":
+            return None
+        return struct.unpack_from("<HH", h, 0x14)
+
+    # 目标边界写明「不在范围内：CG/立绘重绘」，所以这里只做**信息报告**，不计入失败。
+    # 严格交付 = 只换 exe + 脚本，立绘保持官方 SD 尺寸（会在 HD 下缩在左上角）。
+    # 用户可选择跑 script/apply_hd_assets.py --apply 作为额外增强。
+    sprite_hd = all(dims(os.path.join(game, "graph_bs", n)) == w
+                    for n, w in (("CHR_夢_幼少", (1158, 1723)),
+                                 ("CHR_夢_幼少L", (1620, 1650))))
+    check("立绘已是 HD（素材层已应用）", sprite_hd)
+
+    # UI 素材必须保持简中原尺寸（这是硬断言：素材层若误跑也不能把界面变英文）
+    for name, want in (("fc_load_help", (75, 17)), ("menu_bg", (339, 108)),
+                       ("sys_load_M", (556, 16))):
+        got = dims(os.path.join(game, "graph", name))
+        check(f"UI {name} 未被英文覆盖", got == want, f"{got}")
+
+    # ---------- SC2: 稳定性记录 ----------
+    section("SC2 稳定性记录")
+
+    # soak_test.py 的留存产物（可复跑，不是口头结论）
+    soak = os.path.join(HERE, "resource", "evidence", "soak_last.json")
+    if os.path.isfile(soak):
+        import json as _json
+        with open(soak, encoding="utf-8") as f:
+            rec = _json.load(f)
+        check("soak 记录：0 弹窗", not rec.get("dialogs"), str(len(rec.get("dialogs", []))))
+        check("soak 记录：进程存活", bool(rec.get("process_alive_at_end")))
+        check("soak 记录：客户区 1920x1080", rec.get("client_size") == [1920, 1080],
+              str(rec.get("client_size")))
+    else:
+        check("soak 记录存在（跑 script/soak_test.py）", False)
+
+    # ---------- SC5: 文档 ----------
+    section("SC5 文档")
+    docs = ["01-baseline.md", "02-hcb-format.md", "03-engine-mechanics.md",
+            "04-lessons-learned.md", "05-patch-design.md"]
+    for n in docs:
+        p = os.path.join(HERE, "doc", n)
+        ok = os.path.isfile(p) and os.path.getsize(p) > 2000
+        check(f"doc/{n}", ok)
+    for n in ("README.md", "AGENTS.md"):
+        check(n, os.path.isfile(os.path.join(HERE, n)))
+
+    # ---------- 汇总 ----------
+    bad = [r for r in RESULTS if not r[1]]
+    print()
+    print("=" * 60)
+    print(f"共 {len(RESULTS)} 项断言：通过 {len(RESULTS) - len(bad)}，失败 {len(bad)}")
+    if bad:
+        for n, _, d in bad:
+            print(f"  失败: {n}  {d}")
+        return 1
+    print("结论：全部通过")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

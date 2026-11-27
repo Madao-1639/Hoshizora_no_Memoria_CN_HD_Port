@@ -1,0 +1,83 @@
+"""项目路径约定。
+
+所有脚本共用，避免硬编码盘符散落在各处。
+
+取值优先级（从高到低）：
+  1. 环境变量（HOSHIMEMO_GAME_DIR / HOSHIMEMO_GAME_DIR_EN / HOSHIMEMO_ENGINES）
+  2. 项目根的 `paths.local.json`（本机配置，已被 `*.local.*` gitignore）
+  3. 找不到就明确报错，提示怎么配 —— 不做「猜一个盘符试试」的兜底
+
+本机实际取值见 **不入库** 的 `AGENTS.local.md`；受控文档与脚本里一律用
+`<游戏目录>` / `<英文语言环境>` / `<参考仓库>` 这类占位符。
+"""
+
+import json
+import os
+
+# 项目根目录（tool/ 的上一级）
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+LOCAL_CONFIG = os.path.join(ROOT, "paths.local.json")
+
+
+def _load_local():
+    if not os.path.isfile(LOCAL_CONFIG):
+        return {}
+    try:
+        with open(LOCAL_CONFIG, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError) as e:
+        raise RuntimeError(f"读取 {LOCAL_CONFIG} 失败：{e}") from e
+
+
+_LOCAL = _load_local()
+
+
+def _resolve(env_key, local_key, hint):
+    """env > paths.local.json > 报错。"""
+    v = os.environ.get(env_key)
+    if v:
+        return v
+    v = _LOCAL.get(local_key)
+    if v:
+        return v
+    raise RuntimeError(
+        f"未配置 {local_key}。\n"
+        f"  方式一：设环境变量 {env_key}\n"
+        f"  方式二：在 {LOCAL_CONFIG} 里写 {{\"{local_key}\": \"{hint}\"}}\n"
+        f"  本机取值参考 AGENTS.local.md（该文件不入库）"
+    )
+
+
+# Steam 版游戏目录（简中语言环境，Steam 默认启动项 Memoria.exe）
+GAME_DIR = _resolve(
+    "HOSHIMEMO_GAME_DIR",
+    "game_dir",
+    r"<游戏目录>",
+)
+
+# 英文语言环境下的备份目录（用于对比语言切换带来的文件差异）
+GAME_DIR_EN = _resolve(
+    "HOSHIMEMO_GAME_DIR_EN",
+    "game_dir_en",
+    r"<英文语言环境>",
+)
+
+# 项目外部的参考/第三方资产（只读，不纳入版本控制，位于补丁目录的上一级）
+_EXTERNAL = os.path.dirname(ROOT)
+CN_PATCH = os.path.join(_EXTERNAL, "CN_patch")
+R18_PATCH = os.path.join(_EXTERNAL, "R18_patch")
+EXP = os.path.join(_EXTERNAL, "Exp")
+
+# 原始文件备份（改动游戏目录前先拷贝到这里）
+BACKUP = os.path.join(ROOT, "backup", "original")
+
+# 参考实现的克隆位置（可选，只有需要查参考源码时才用到）
+ENGINES = os.environ.get("HOSHIMEMO_ENGINES") or _LOCAL.get("engines") or ""
+
+# 解包产物、临时文件
+TMP = os.path.join(ROOT, "tmp")
+DOC = os.path.join(ROOT, "doc")
+RESOURCE = os.path.join(ROOT, "resource")
+RELEASES = os.path.join(ROOT, "releases")
+PAYLOAD = os.path.join(ROOT, "payload")

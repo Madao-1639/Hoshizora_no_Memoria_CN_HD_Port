@@ -1,0 +1,30 @@
+{
+  "generated_by": "script/patch_exe.py --apply",
+  "generated_at": "2026-11-27T22:26:12",
+  "source": "HoshiMemo_HD.exe",
+  "source_sha256": "81a156e0a76b140b7f1aa4d97e363882a3c1bd5699d297c9e21c807104a687bb",
+  "patches": [
+    {
+      "offset": "0x0004c4df",
+      "old": "a4",
+      "new": "a8",
+      "desc": "内部代码页 getter 932 → 936（文本字符切分走这条）"
+    },
+    {
+      "offset": "0x0002c62e",
+      "old": "80",
+      "new": "86",
+      "desc": "CreateFontA charset SHIFTJIS → GB2312"
+    }
+  ],
+  "files": {
+    ".cn.hcb": {
+      "size": 4787586,
+      "sha256": "b56b53dff8c0eb292944e146b956a73cd440a2f6e176db5321b0c18725c068c1"
+    },
+    "Memoria.exe": {
+      "size": 625664,
+      "sha256": "6611300e07a143443f6fd07287855edb750fc92628e815230acb03851aae701e"
+    }
+  }
+}
