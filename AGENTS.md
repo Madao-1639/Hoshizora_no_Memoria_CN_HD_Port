@@ -94,6 +94,7 @@ tmp/         解包、一次性脚本、实验产物（不进版本控制）
 | `script/verify_restore.py` | 区分官方原始 / 已安装补丁 / 有实验残留 |
 | `script/verify_doc_claims.py` | 复跑 doc/ 里引用的关键数字，防文档与实测脱节 |
 | `script/verify_assets_integrity.py` | 校验素材层产物：magic / 通道数 / zlib / `0x24` 必须为 0 |
+| `script/analyze_sprites.py` | **静态**反汇编立绘名字构造函数，求出脚本请求的参数组合与角色绑定表（`--write` 刷新 `resource/baseline/sprite_calls.json`）|
 
 ### 2.1 本机配置不入库
 

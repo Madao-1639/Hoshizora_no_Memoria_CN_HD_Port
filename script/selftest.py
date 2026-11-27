@@ -181,6 +181,23 @@ def main():
     else:
         check("soak 记录存在（跑 script/soak_test.py）", False)
 
+    # ---------- 立绘调用静态分析 ----------
+    section("立绘调用（静态）")
+    import json as _j2
+    sp = os.path.join(HERE, "resource", "baseline", "sprite_calls.json")
+    if os.path.isfile(sp):
+        with open(sp, encoding="utf-8") as f:
+            sc = _j2.load(f)
+        check("名字构造函数已记录", bool(sc.get("name_func")), str(sc.get("name_func")))
+        check("调用点 3189", sc.get("calls") == 3189, str(sc.get("calls")))
+        check("唯一参数组合 3188", sc.get("unique") == 3188, str(sc.get("unique")))
+        check("角色数 19", len(sc.get("roles", {})) == 19, str(len(sc.get("roles", {}))))
+        cn = sc.get("cn_only", {})
+        check("CN 独有 108", cn.get("total") == 108, str(cn.get("total")))
+        check("脚本可构造 98", cn.get("constructible") == 98, str(cn.get("constructible")))
+    else:
+        check("sprite_calls.json 存在（跑 script/analyze_sprites.py --write）", False)
+
     # ---------- SC5: 文档 ----------
     section("SC5 文档")
     docs = ["01-baseline.md", "02-hcb-format.md", "03-engine-mechanics.md",
