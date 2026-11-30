@@ -190,13 +190,39 @@ def main():
             sc = _j2.load(f)
         check("名字构造函数已记录", bool(sc.get("name_func")), str(sc.get("name_func")))
         check("调用点 3189", sc.get("calls") == 3189, str(sc.get("calls")))
-        check("唯一参数组合 3188", sc.get("unique") == 3188, str(sc.get("unique")))
-        check("角色数 19", len(sc.get("roles", {})) == 19, str(len(sc.get("roles", {}))))
-        cn = sc.get("cn_only", {})
-        check("CN 独有 108", cn.get("total") == 108, str(cn.get("total")))
-        check("脚本可构造 98", cn.get("constructible") == 98, str(cn.get("constructible")))
+        check("唯一参数组合 3188", sc.get("unique_args") == 3188, str(sc.get("unique_args")))
+        check("EN 磁盘 608", sc.get("en_files") == 608, str(sc.get("en_files")))
+        check("CN 磁盘 716", sc.get("cn_files") == 716, str(sc.get("cn_files")))
+        check("CN 独有 108", sc.get("cn_only_total") == 108, str(sc.get("cn_only_total")))
+        check("CN 独有中可构造 100",
+              len(sc.get("cn_only_constructible", [])) == 100,
+              str(len(sc.get("cn_only_constructible", []))))
     else:
         check("sprite_calls.json 存在（跑 script/analyze_sprites.py --write）", False)
+
+    # ---------- 脚本内容修正 ----------
+    section("中文脚本的手工修正")
+    cn_path = os.path.join(HERE, "payload", ".cn.hcb")
+    if os.path.isfile(cn_path):
+        import re as _re
+        _d = open(cn_path, "rb").read()
+        _bad = []
+        _head = bytes([0x10, 0xF4, 0x0C, 0x04, 0x0C])
+        for _dir in (0x0A, 0x14):
+            _pat = _re.compile(_head + bytes([_dir]) + bytes([0x1A, 0x22, 0x07])
+                               + rb".{4}" + bytes([0x10, 0x00, 0x0E]) + rb"(.)", _re.S)
+            for _m in _pat.finditer(_d):
+                _len = _m.group(1)[0]
+                _off = _m.start() + 17
+                try:
+                    _txt = _d[_off:_off + _len].split(bytes([0]))[0].decode("cp932")
+                except Exception:
+                    continue
+                if "夏私服" in _txt:
+                    _bad.append((hex(_off), _txt))
+        check("冬私服吹出未被错写成夏私服", not _bad, str(_bad))
+    else:
+        check("payload/.cn.hcb 存在", False)
 
     # ---------- SC5: 文档 ----------
     section("SC5 文档")

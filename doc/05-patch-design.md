@@ -12,7 +12,7 @@
 | 文件 | 大小 | 性质 |
 |---|---|---|
 | `Memoria.exe` | 625664 B | 官方 HD 引擎 + **2 处**等长字节补丁 |
-| `.cn.hcb` | 4787586 B | GBK 简体中文脚本（第三方 CN 脚本，原样分发） |
+| `.cn.hcb` | 4787586 B | GBK 简体中文脚本（第三方 CN 脚本 + 2 处 selector 拼写修正，见 `doc/03` §4.4.4） |
 
 **不需要任何 DLL**，不分发任何系统 DLL，不修改 Steam 启动项。
 
@@ -163,7 +163,7 @@ python script/patch_ctl.py uninstall --with-assets  # 卸载并还原素材
 |---|---|
 | **窗口置顶** | HD 引擎固有行为（官方 `HoshiMemo_HD.exe` 未打补丁也是 `WS_EX_TOPMOST`，exstyle `0x8`），非本补丁引入。 |
 | **Backlog 等 UI 上的日文标签** | 引擎内绘制、未本地化的日文原文，不影响阅读。 |
-| **脚本线性解析** | `.cn.hcb` 在 `0x113f` 处有非标准结构，`tool/hcb.py` 的线性扫描会失败；本补丁不改动其内容，原样分发。 |
+| **脚本线性解析** | `.cn.hcb` 在 `0x113f` 处有非标准结构，`tool/hcb.py` 的线性扫描会失败；对其改动只能用字节模式定位（`script/fix_script_spte.py` 即按 selector 字节形态搜索）。 |
 | **R18 内容** | 不在本次范围。 |
 | **Steam 验证完整性** | 会把 `Memoria.exe` 还原成官方 SD 构建，需重新 `install`。素材层若被还原，用 `install --with-assets` 一步补齐。 |
 | **素材层需要英文语言环境** | 约 637 MB 的 HD 立绘/CG 从 `<英文语言环境>` 读，不在 payload 里。没装英文版时只能建 exe 层，立绘会继续错位。 |

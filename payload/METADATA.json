@@ -1,6 +1,6 @@
 {
   "generated_by": "script/patch_exe.py --apply",
-  "generated_at": "2026-11-28T01:48:24",
+  "generated_at": "2026-12-01T00:20:48",
   "source": "HoshiMemo_HD.exe",
   "source_sha256": "81a156e0a76b140b7f1aa4d97e363882a3c1bd5699d297c9e21c807104a687bb",
   "patches": [
@@ -20,7 +20,7 @@
   "files": {
     ".cn.hcb": {
       "size": 4787586,
-      "sha256": "b56b53dff8c0eb292944e146b956a73cd440a2f6e176db5321b0c18725c068c1"
+      "sha256": "e50180d920bf028915aab8b28782afe2f84afaa80875436d6d8a6adc2eda782b"
     },
     "Memoria.exe": {
       "size": 625664,

@@ -10,6 +10,9 @@ payload/*
 !payload/METADATA.json
 asset/
 
+# 外部原件，本补丁只读使用，不跟踪
+resource/source/
+
 # Python
 __pycache__/
 *.pyc
