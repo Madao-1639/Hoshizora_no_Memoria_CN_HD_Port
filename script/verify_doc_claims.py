@@ -34,7 +34,7 @@ def dims(p):
 def count_ge(folder, thresh, base):
     """统计某个目录里宽 >= thresh 的图像个数 / 有效图像总数。
 
-    base 可以是实时游戏目录，也可以是 backup/asset_restore/（保存着简中原始文件）。
+    base 可以是实时游戏目录，也可以是 backup/cn/（保存着简中原始文件）。
     注意：素材层应用后实时目录已不是基线，比较基线数字必须传备份目录。
     """
     d = os.path.join(base, folder)
@@ -52,7 +52,7 @@ def count_ge(folder, thresh, base):
 def count_ge_baseline(folder, thresh, live_base, backup_root):
     """还原「素材层未应用」时的统计。
 
-    backup/asset_restore/ 只含**被改动的**文件（graph/ 里只有 32 个 CG，
+    backup/cn/ 只含**被改动的**文件（graph/ 里只有 32 个 CG，
     其余 UI 文件从未备份），所以不能直接拿备份目录当基线。
     做法：遍历实时目录，该文件在备份里存在就用备份的尺寸，否则用实时的（未被动过）。
     """
@@ -75,7 +75,7 @@ def count_ge_baseline(folder, thresh, live_base, backup_root):
 def main():
     cn, en = paths.GAME_DIR, paths.GAME_DIR_EN
     bak_root = os.path.normpath(os.path.join(
-        os.path.dirname(os.path.abspath(__file__)), "..", "backup", "asset_restore"))
+        os.path.dirname(os.path.abspath(__file__)), "..", "backup", "cn"))
     has_bak = os.path.isdir(bak_root)
     print(f"简中基线：{'实时目录 + 备份逐文件回填' if has_bak else '实时目录（尚未应用素材层）'}")
     print()

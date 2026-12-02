@@ -58,7 +58,7 @@ def check_one(path):
 def main():
     live = os.path.join(paths.GAME_DIR, "graph_bs")
     bak = os.path.normpath(os.path.join(
-        os.path.dirname(os.path.abspath(__file__)), "..", "backup", "asset_restore"))
+        os.path.dirname(os.path.abspath(__file__)), "..", "backup", "cn"))
 
     # 只检查「被素材层动过」的文件：备份目录里的全部 + 当前 graph_bs 全部
     targets = []

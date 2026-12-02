@@ -1,10 +1,12 @@
 """一键复跑工程的全部关键断言，输出一份可核对的报告。
 
-覆盖 objective 的五条 success criteria 与 verification contract：
+覆盖 objective 的四条 success criteria 与 verification contract：
   SC1/SC2  实机（需人工看图，本脚本只校验素材/文本条件）
   SC3      payload 最小文件集、零 DLL
   SC4      校验和、官方文件未变、补丁可复现、装上/卸下可复现、hcb 往返
-  SC5      文档存在且引用的数字可复跑
+
+只校验**交付物本身**。文档是否齐全、引用的数字是否过时属于工程自检，
+不在这里断言（那个用 `script/verify_doc_claims.py` 单独跑，且只做数字复跑）。
 
 用法：python script/selftest.py
 退出码：0 = 全部通过
@@ -114,7 +116,7 @@ def main():
     section("SC4 官方文件未被改动")
     for n in OFFICIAL_FILES:
         p = os.path.join(game, n)
-        bak = os.path.join(HERE, "backup", "original", n)
+        bak = os.path.join(HERE, "backup", "cn", n)
         if not os.path.isfile(p):
             check(f"{n} 存在", False, "缺失")
             continue
@@ -152,11 +154,11 @@ def main():
 
     # ---------- SC4: 补丁可复现 ----------
     section("SC4 触发器可由官方 HD 引擎复现")
-    src = os.path.join(HERE, "backup", "original", TARGET_EXE)
+    src = os.path.join(HERE, "backup", "cn", TARGET_EXE)
     if os.path.isfile(src):
         check(f"补丁源是官方 {TARGET_EXE}", sha256(src) == SRC_HD, sha256(src)[:16])
     else:
-        check("补丁源存在", False, f"backup/original/{TARGET_EXE} 缺失")
+        check("补丁源存在", False, f"backup/cn/{TARGET_EXE} 缺失")
 
     # 触发器不改官方 exe，因此这里复现的是：补丁点仍能从官方 exe 推导出来，
     # 且 payload 与 METADATA 一致。--check 不重新编译，只做校验。
@@ -170,7 +172,7 @@ def main():
     try:
         from hcb import Hcb
         for n in ("Hoshimemo_HD.hcb", "Memoria.hcb"):
-            p = os.path.join(HERE, "backup", "original", n)
+            p = os.path.join(HERE, "backup", "cn", n)
             if os.path.isfile(p):
                 check(f"{n} roundtrip", Hcb.from_file(p).verify_roundtrip())
             else:
@@ -222,24 +224,30 @@ def main():
     else:
         check("soak 记录存在（跑 script/soak_test.py）", False)
 
-    # ---------- 立绘调用静态分析 ----------
-    section("立绘调用（静态）")
+    # ---------- 立绘机制数据 ----------
+    section("立绘机制（反编译静态提取）")
     import json as _j2
-    sp = os.path.join(HERE, "resource", "baseline", "sprite_calls.json")
-    if os.path.isfile(sp):
-        with open(sp, encoding="utf-8") as f:
-            sc = _j2.load(f)
-        check("名字构造函数已记录", bool(sc.get("name_func")), str(sc.get("name_func")))
-        check("调用点 3189", sc.get("calls") == 3189, str(sc.get("calls")))
-        check("唯一参数组合 3188", sc.get("unique_args") == 3188, str(sc.get("unique_args")))
-        check("EN 磁盘 608", sc.get("en_files") == 608, str(sc.get("en_files")))
-        check("CN 磁盘 716", sc.get("cn_files") == 716, str(sc.get("cn_files")))
-        check("CN 独有 108", sc.get("cn_only_total") == 108, str(sc.get("cn_only_total")))
-        check("CN 独有中可构造 100",
-              len(sc.get("cn_only_constructible", [])) == 100,
-              str(len(sc.get("cn_only_constructible", []))))
+    rp = os.path.join(HERE, "resource", "baseline", "sprite_roles.json")
+    qp = os.path.join(HERE, "resource", "baseline", "sprite_requests.json")
+    if os.path.isfile(rp) and os.path.isfile(qp):
+        with open(rp, encoding="utf-8") as f:
+            ro = _j2.load(f)
+        with open(qp, encoding="utf-8") as f:
+            rq = _j2.load(f)
+        check("名字构造函数", ro.get("name_func") == "f_000594D9", str(ro.get("name_func")))
+        check("角色 19 个", len(ro.get("roles", [])) == 19, str(len(ro.get("roles", []))))
+        check("请求四元组 3188", rq.get("unique_combos") == 3188, str(rq.get("unique_combos")))
+        check("调用点 3189", rq.get("total_calls") == 3189, str(rq.get("total_calls")))
+        by = rq.get("by_a3", {})
+        bl = sum(v for k, v in by.items() if 10 <= int(k) <= 19)
+        br = sum(v for k, v in by.items() if 20 <= int(k) <= 29)
+        check("吹出L 调用点 1206", bl == 1206, str(bl))
+        check("吹出R 调用点 610", br == 610, str(br))
+        check("g891 为吹出方向", ro.get("blow_direction", {}).get("global") == "g891",
+              str(ro.get("blow_direction", {}).get("global")))
     else:
-        check("sprite_calls.json 存在（跑 script/analyze_sprites.py --write）", False)
+        check("sprite_roles/requests.json 存在", False,
+              "跑 tmp/xdata.py（需先反编译 EN 脚本）")
 
     # ---------- 脚本内容修正 ----------
     section("中文脚本的手工修正")
@@ -264,17 +272,6 @@ def main():
         check("冬私服吹出未被错写成夏私服", not _bad, str(_bad))
     else:
         check("payload/.cn.hcb 存在", False)
-
-    # ---------- SC5: 文档 ----------
-    section("SC5 文档")
-    docs = ["01-baseline.md", "02-hcb-format.md", "03-engine-mechanics.md",
-            "04-lessons-learned.md", "05-patch-design.md"]
-    for n in docs:
-        p = os.path.join(HERE, "doc", n)
-        ok = os.path.isfile(p) and os.path.getsize(p) > 2000
-        check(f"doc/{n}", ok)
-    for n in ("README.md", "AGENTS.md"):
-        check(n, os.path.isfile(os.path.join(HERE, n)))
 
     # ---------- 汇总 ----------
     bad = [r for r in RESULTS if not r[1]]

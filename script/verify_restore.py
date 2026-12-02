@@ -2,7 +2,7 @@
 
 三种用途：
   1. 实机实验后：确认没有实验残留（以 `.` 开头的 `.hcb`、`.hidden` 改名目录等）
-  2. 卸载后：确认关键文件已回到 `backup/original/` 的官方状态
+  2. 卸载后：确认关键文件已回到 `backup/cn/` 的官方状态
   3. 安装后：确认 `Memoria.exe` 就是补丁版（不算偏差），并报告素材层状态
 
 用法：python script/verify_restore.py
@@ -30,6 +30,19 @@ CRITICAL = [
 # 本补丁正式交付的前导点脚本，不应被当作残留
 LEGIT_DOT_HCB = {".cn.hcb"}
 
+# 反汇编 / 调试时产生的非游戏文件，不属于官方 depot。
+# 判定用后缀 + 前缀，因为 IDA 会为不同目标生成同名不同编号的文件。
+STRAY_SUFFIXES = (
+    (".id0", "IDA 数据库"),
+    (".id1", "IDA 数据库"),
+    (".id2", "IDA 数据库"),
+    (".nam", "IDA 名字表"),
+    (".til", "IDA 结构体表"),
+)
+STRAY_NAMES = {
+    "trigger64_probe.exe": "触发器调试产物",
+}
+
 
 # 实验残留的判定规则
 def stray_entries(root):
@@ -41,10 +54,20 @@ def stray_entries(root):
             # 其它前导点 .hcb 才是实验遗留。
             if name not in LEGIT_DOT_HCB:
                 out.append((name, "前导点 .hcb（非交付物，疑似实验遗留）"))
-        elif name.endswith(".hidden"):
+            continue
+        if name.endswith(".hidden"):
             out.append((name, "改名藏起来的目录/文件"))
-        elif name.endswith(".bak"):
+            continue
+        if name.endswith(".bak"):
             out.append((name, "备份残留"))
+            continue
+        if name in STRAY_NAMES:
+            out.append((name, STRAY_NAMES[name]))
+            continue
+        for suf, why in STRAY_SUFFIXES:
+            if name.lower().endswith(suf):
+                out.append((name, why))
+                break
     return out
 
 
@@ -103,10 +126,10 @@ def main():
         print("[ OK ] 无实验残留")
 
     # 素材层：apply_hd_assets.py --restore 可把被替换的立绘/CG 还原。
-    # backup/asset_restore/ 存在 = 素材层被改动过。
+    # backup/cn/ 存在 = 素材层被改动过。
     print()
     asset_dir = os.path.normpath(os.path.join(
-        os.path.dirname(os.path.abspath(__file__)), "..", "backup", "asset_restore"))
+        os.path.dirname(os.path.abspath(__file__)), "..", "backup", "cn"))
     if os.path.isdir(asset_dir):
         changed = 0
         total = 0
@@ -126,7 +149,7 @@ def main():
         else:
             print(f"[ OK ] 素材层（{total} 个文件）与官方备份一致")
     else:
-        print("[ OK ] 素材层未被改动（backup/asset_restore/ 不存在）")
+        print("[ OK ] 素材层未被改动（backup/cn/ 不存在）")
 
     print()
     if problems:

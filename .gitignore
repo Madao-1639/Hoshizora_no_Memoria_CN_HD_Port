@@ -13,6 +13,9 @@ asset/
 # 外部原件，本补丁只读使用，不跟踪
 resource/source/
 
+# 提取出的素材副本（原图 + 待添加清单），体积大，由脚本重建
+resource/assets/
+
 # Python
 __pycache__/
 *.pyc

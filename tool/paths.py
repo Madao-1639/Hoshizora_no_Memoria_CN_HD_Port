@@ -69,8 +69,12 @@ CN_PATCH = os.path.join(_EXTERNAL, "CN_patch")
 R18_PATCH = os.path.join(_EXTERNAL, "R18_patch")
 EXP = os.path.join(_EXTERNAL, "Exp")
 
-# 原始文件备份（改动游戏目录前先拷贝到这里）
-BACKUP = os.path.join(ROOT, "backup", "original")
+# 官方文件备份（两种语言各自独立，互不覆盖）
+#   backup/cn/  简中 depot 的官方原样
+#   backup/en/  英文 depot 的官方原样
+# 取用与比对统一走 tool/depot.py，不要直接拼路径。
+BACKUP_ROOT = os.path.join(ROOT, "backup")
+BACKUP = os.path.join(ROOT, "backup", "cn")      # 兼容旧引用：默认指简中
 
 # 参考实现的克隆位置（可选，只有需要查参考源码时才用到）
 ENGINES = os.environ.get("HOSHIMEMO_ENGINES") or _LOCAL.get("engines") or ""

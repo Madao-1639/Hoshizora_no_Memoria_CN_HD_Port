@@ -21,7 +21,7 @@
 ----
     python script/apply_hd_assets.py --plan      只报告，不改文件
     python script/apply_hd_assets.py --apply     执行替换（源：本机英文语言环境）
-    python script/apply_hd_assets.py --restore   从 backup/asset_restore 还原
+    python script/apply_hd_assets.py --restore   从 backup/cn 还原简中素材
 
     python script/apply_hd_assets.py --export    把 638 个 HD 素材导出到 payload/assets/
     python script/apply_hd_assets.py --apply-from-payload
@@ -49,7 +49,9 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(HERE, "tool"))
 import paths  # noqa: E402
 
-BACKUP = os.path.join(HERE, "backup", "asset_restore")
+# 素材层不做本地备份：简中原图可通过 Steam「验证游戏文件完整性」重下，
+# backup/cn/ 只保存 exe / hcb 等顶文件，不含 graph/ 与 graph_bs/。
+BACKUP = os.path.join(HERE, "backup", "cn")
 PAYLOAD = os.path.join(HERE, "payload", "assets")
 # 只有这两个目录需要处理（graph_vis.bin 等引擎内部容器不动）
 FOLDERS = ("graph_bs", "graph")
@@ -157,19 +159,14 @@ def report(plan):
 
 
 def do_backup(plan):
-    """把将被改动的简中原始文件备份到 backup/asset_restore/。"""
-    saved = 0
-    for p in plan:
-        if p["action"] != "replace":
-            continue
-        src = os.path.join(paths.GAME_DIR, p["folder"], p["name"])
-        dst = os.path.join(BACKUP, p["folder"], p["name"])
-        if os.path.exists(dst):
-            continue                       # 已备份过，不覆盖
-        os.makedirs(os.path.dirname(dst), exist_ok=True)
-        shutil.copy2(src, dst)
-        saved += 1
-    print(f"  已备份 {saved} 个原始文件到 backup/asset_restore/")
+    """素材层不做本地备份。
+
+    简中原图可从 Steam「验证游戏文件完整性」重下，因此不保留副本；
+    backup/cn/ 只放 exe / hcb 等顶文件（见 tool/depot.py）。
+    需要回到官方原貌时用 Steam 校验，不是 `--restore`。
+    """
+    n = sum(1 for p in plan if p["action"] == "replace")
+    print(f"  素材层不备份：待替换 {n} 个，还原靠 Steam 校验")
 
 
 def do_apply(plan):
@@ -187,7 +184,7 @@ def do_apply(plan):
 
 
 def do_restore(plan):
-    """从 backup/asset_restore/ 还原。
+    """从 backup/cn/ 还原简中原始素材（该目录通常不含素材，见 do_backup）。
 
     必须遍历备份目录本身，不能遍历 plan：
     文件被替换成英文版后，尺寸已与英文一致，`collect_plan` 会把它归到
@@ -205,7 +202,7 @@ def do_restore(plan):
             dst = os.path.join(paths.GAME_DIR, folder, name)
             shutil.copy2(src, dst)
             n += 1
-    print(f"  已从 backup/asset_restore/ 还原 {n} 个文件")
+    print(f"  已从 backup/cn/ 还原 {n} 个文件")
 
 
 def do_export(plan=None):
@@ -224,7 +221,7 @@ def do_export(plan=None):
             if folder == "graph" and not is_cg(name):
                 continue
             todo.append((folder, name))
-    print(f"  待导出 {len(todo)} 个（取自 backup/asset_restore/）")
+    print(f"  待导出 {len(todo)} 个（取自 backup/cn/）")
 
     n = 0
     tot = 0

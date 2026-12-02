@@ -23,7 +23,7 @@ msvcrt 从 Windows 95 起就有，ucrt 要 Win10 的 Universal CRT。
 
 对官方引擎的要求
 ----------------
-安装与校验都断言 ``HoshiMemo_HD.exe`` 与 ``backup/original/`` 逐字节一致。
+安装与校验都断言 ``HoshiMemo_HD.exe`` 与 ``backup/cn/`` 逐字节一致。
 期望哈希记录在 ``payload/METADATA.json`` 的 ``target`` 段，不在本文件硬编码。
 若 Steam 更新过引擎导致补丁点不再匹配，触发器会明确报错中止，不会改一半继续跑。
 
@@ -85,7 +85,7 @@ TARGET_SHA = META["target"]["sha256"]
 # 用来确认「谁会被选中」。
 SCRIPT_SLOTS = [".cn.hcb", "Hoshimemo_HD.hcb", "Memoria.hcb"]
 
-# 本补丁不应触碰的官方文件；校验方式是「与 backup/original 逐字节比对」，
+# 本补丁不应触碰的官方文件；校验方式是「与 backup/cn 逐字节比对」，
 # 不在脚本里写死哈希。
 OFFICIAL_FILES = [
     TARGET_EXE, "Hoshimemo_HD.hcb", "Memoria.hcb",
@@ -147,11 +147,11 @@ def cmd_status(game):
     print(f"目标引擎（本补丁依赖其原样存在）:")
     check_target_exe(game)
     print()
-    print("官方文件（不应被本补丁触碰，逐个与 backup/original 比对）:")
+    print("官方文件（不应被本补丁触碰，逐个与 backup/cn 比对）:")
     ok = True
     for name in OFFICIAL_FILES:
         p = os.path.join(game, name)
-        bak = os.path.join(HERE, "backup", "original", name)
+        bak = os.path.join(HERE, "backup", "cn", name)
         if not os.path.isfile(p):
             print(f"  [缺失] {name}")
             ok = False
@@ -234,7 +234,7 @@ def cmd_uninstall(game, with_assets=False):
             print(f"  跳过 {name}（不存在）")
     print()
     if with_assets:
-        print("还原素材层（从 backup/asset_restore/ 回拷官方原图）")
+        print("还原素材层（从 backup/cn/ 回拷简中原图）")
         _run_assets("--restore")
     print("卸载完成。")
     print(f"注意：{TARGET_EXE} 全程未被本补丁修改，卸载后它仍是官方原文件；")
@@ -273,7 +273,7 @@ def cmd_verify(game):
             print(f"  [失败] {name} 缺失")
             ok = False
             continue
-        bak = os.path.join(HERE, "backup", "original", name)
+        bak = os.path.join(HERE, "backup", "cn", name)
         if not os.path.isfile(bak):
             print(f"  [跳过] {name}（无备份可比）")
             continue

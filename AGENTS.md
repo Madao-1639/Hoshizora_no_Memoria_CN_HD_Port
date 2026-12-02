@@ -63,7 +63,9 @@
 ### 2. 目录与脚本组织
 
 ```
-tool/        长期复用的库（hcb 读写、反汇编、路径约定）+ 触发器 C 源码 trigger.c
+tool/        长期复用的库（hcb 读写、反汇编、路径约定、depot 基线）
+             + 触发器 C 源码 trigger.c
+             + hcb2lua/  hcb 反编译器的构建产物（见该目录 README）
 script/      项目流程脚本（生成/安装/校验/稳定性）
 payload/     补丁包内容（Memoria.exe 触发器 + .cn.hcb + METADATA.json）
 resource/    可复用的数据产物（基线差异清单、证据记录）
@@ -81,7 +83,6 @@ tmp/         解包、一次性脚本、实验产物（不进版本控制）
 | 脚本 | 作用 |
 |---|---|
 | `script/build_trigger.py` | 由官方 HD 引擎校验补丁点 + 编译 32 位触发器到 `payload/Memoria.exe`，并刷新 `METADATA.json`（`--apply` 默认 / `--check`）|
-| `script/install_i686_toolchain.py` | 把 i686 mingw-w64（msvcrt 版）装进 conda 环境（需管理员权限，只需一次）|
 | `script/patch_ctl.py` | 二进制层 install / uninstall / status / verify（`--with-assets` 连素材层一起）|
 | `script/apply_hd_assets.py` | 素材层：用英文语言环境的原生 HD 覆盖 SD（`--plan` / `--apply` / `--restore`）|
 | `script/selftest.py` | **一键复跑全部关键断言**，审计入口；rc=0 即全绿 |
@@ -90,7 +91,7 @@ tmp/         解包、一次性脚本、实验产物（不进版本控制）
 | `script/verify_doc_claims.py` | 复跑 doc/ 里引用的关键数字，防文档与实测脱节 |
 | `script/verify_assets_integrity.py` | 校验素材层产物：magic / 通道数 / zlib / `0x24` 必须为 0 |
 | `script/fix_script_spte.py` | 从 `resource/source/cn_script_orig.hcb` 生成 `payload/.cn.hcb`，并修正官方脚本「冬私服吹出」被写成夏私服的 2 处 selector |
-| `script/analyze_sprites.py` | **静态**反汇编立绘名字构造函数，求出脚本请求的参数组合与角色绑定表（`--write` 刷新 `resource/baseline/sprite_calls.json`）|
+| `script/analyze_sprites.py` | 用 `tool/hcb2lua/` 把 EN 脚本反编译成 Lua，静态提取立绘调用数据（`--write` 刷新 `resource/baseline/sprite_roles.json` / `sprite_requests.json`）|
 
 ### 2.1 本机配置不入库
 
@@ -131,9 +132,9 @@ tmp/         解包、一次性脚本、实验产物（不进版本控制）
 - **脚本容器**：`.hcb`（u32 code_size + 指令流 + header，详见 `doc/02-hcb-format.md`）
 - **图像容器**：`hzc1`（magic + u32 解压字节数 + 宽高 + zlib 流）
 - **补丁方式**：等长字节替换，零 DLL；改动施加在内存（触发器），不落盘改官方文件
-- **触发器工具链**：i686 mingw-w64（msvcrt 版），装在 conda 环境内 `mingw32/`
+- **触发器工具链**：i686 mingw-w64（msvcrt 版），装在 conda 环境内 `mingw/x86/`
 
-> 本机 conda 自带的 m2w64 只有 x86_64 目标，**不能**编 32 位目标：
+> 本项目需要真正的 i686 目标工具链。x86_64 的 `-m32` 不能替代：
 > `dlltool -m i386` 会产出错误的 amd64 哨兵成员，`ld` 直接拒绝整份归档。
 > 实数踩坑见 `doc/04-lessons-learned.md`。
 

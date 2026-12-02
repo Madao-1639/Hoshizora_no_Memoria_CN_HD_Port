@@ -1,307 +1,216 @@
-"""按引擎的执行方式求出脚本能构造的立绘名。
+"""从 EN 原生脚本提取立绘调用的静态数据（反编译法）。
 
-不靠正则猜模式 —— 实现一个针对「名字构造函数」的栈式解释器，
-按 .hcb 的指令语义（opcode 见 doc/02-hcb-format.md）真正执行，
-从而得到与引擎一致的拼接结果。
+为什么不用「解释器推演」
+------------------------
+旧版实现了一个精简的栈式解释器去跑名字构造函数，但要正确执行必须模拟
+完整的多帧调用链（参数由外层函数逐层转传，1500+ 个函数无静态可追溯的
+调用者）。实测其覆盖率仅 330/608，会把真实会被请求的文件判成「不请求」。
 
-解释器范围
-----------
-只覆盖名字构造函数用到的指令子集：
+正确做法：用 rfvp 的 `hcb2lua_decompiler` 把 `.hcb` 反编译成 Lua，
+直接从生成的代码里读常量——包装函数把前 4 个参数硬编码成字面量，
+构造函数里的分支也是字面量，无需推演。
 
-    0x0E pushstring   压入字符串常量
-    0x0C pushint8     压入 int8
-    0x0B pushint16    压入 int16
-    0x10 pushstack N  压入槽 N
-    0x16 copystack N  弹出并写入槽 N
-    0x0F pushglobal N 压入全局 N
-    0x1A add          弹出两值相加（字符串拼接 / 整数加法）
-    0x22 eq           相等比较
-    0x20 logand       逻辑与
-    0x26 lt           小于
-    0x07 jmpcond T    条件跳转（弹栈，真则跳）
-    0x06 jmp T        无条件跳转
-    0x02 call T       函数调用（名字构造函数内部无嵌套调用时忽略）
-
-变量取值
+前置条件
 --------
-构造名字时三个参数由调用方给定：s[242]=角色, s[243]=表情, s[244]=服装,
-s[246]=变体；s[1] 决定是否追加 `_表情`；g[891] 决定吹出方向。
-本脚本枚举这些取值的组合，逐个执行解释器，收集产出的字符串。
+`hcb2lua_decompiler` 需要自行构建（见 README 的 Rust 说明）。默认从
+环境变量 `HCB2LUA` 或 `<参考引擎>/rfvp/target/release/hcb2lua_decompiler.exe` 找。
+
+产物
+----
+    resource/baseline/sprite_roles.json     角色表、a3/a5 后缀表、g891 语义
+    resource/baseline/sprite_requests.json  3188 个 (角色,表情,服装,变体) 四元组
 
 用法
 ----
-    python script/analyze_sprites.py            # 报告
-    python script/analyze_sprites.py --write    # 刷新 resource/baseline/sprite_calls.json
+    python script/analyze_sprites.py            # 只报告
+    python script/analyze_sprites.py --write    # 刷新 resource/baseline/*.json
 """
 import collections
+import io
 import json
 import os
+import re
+import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(HERE, "tool"))
-import hcb  # noqa: E402
+sys.path.insert(0, os.path.join(HERE, 'tool'))
 import paths  # noqa: E402
 
-OUT = os.path.join(HERE, "resource", "baseline", "sprite_calls.json")
-EN = os.path.join(paths.GAME_DIR_EN, "graph_bs")
-CN = os.path.join(paths.GAME_DIR, "graph_bs")
+OUT_DIR = os.path.join(HERE, 'resource', 'baseline')
+DECOMP_LUA = os.path.join(HERE, 'tmp', 'decomp', 'en_hd.lua')
+SRC_HCB = os.path.join(paths.GAME_DIR_EN, 'Hoshimemo_HD.hcb')
 
 
-# `push_true` / `push_false` 在 VM 里是**独立于整数**的布尔值。
-# 不能用 1 / 0 表示：Python 里 `1 == True`，会把「表情 ID = 1」误判成
-# 「参数未给出（true）」，从而走错分支。这里用哨兵对象区分。
-class _Bool:
-    __slots__ = ("v",)
+def find_decompiler():
+    """定位 hcb2lua_decompiler.exe。
 
-    def __init__(self, v):
-        self.v = v
-
-    def __repr__(self):
-        return "TRUE" if self.v else "FALSE"
-
-
-TRUE, FALSE = _Bool(True), _Bool(False)
-
-
-def _truth(x):
-    """VM 真值判定：哨兵按自身，其它按 Python 真值。"""
-    if isinstance(x, _Bool):
-        return x.v
-    return bool(x)
-
-
-class Interp:
-    """名字构造函数的最小解释器。"""
-
-    def __init__(self, ops, index):
-        self.ops = ops
-        self.index = index          # 文件偏移 -> op 列表下标
-        self.slots = {}
-        self.globals = {}
-        self.stack = []
-        self.out = []               # 记录 syscall 前 s[0] 的值（最终名字）
-        self.steps = 0
-
-    def run(self, start, slots, globals_, max_steps=200000):
-        self.slots = dict(slots)
-        self.globals = dict(globals_)
-        self.stack = []
-        pc = start
-        while pc is not None and self.steps < max_steps:
-            self.steps += 1
-            op, a = self.ops[pc][1], self.ops[pc][2]
-            pc = self.step(pc, op, a)
-        return self.out
-
-    def step(self, pc, op, a):
-        nxt = pc + 1
-        if op == 0x08:                                  # push_true
-            self.stack.append(TRUE)
-        elif op == 0x09:                                # push_false
-            self.stack.append(FALSE)
-        elif op == 0x0E:                                  # pushstring
-            self.stack.append(a.split(b"\x00")[0].decode("cp932", "replace"))
-        elif op == 0x0C:                                # pushint8
-            self.stack.append(a[0])
-        elif op == 0x0B:                                # pushint16
-            v = int.from_bytes(a, "little")
-            self.stack.append(v - 65536 if v >= 32768 else v)
-        elif op == 0x10:                                # pushstack
-            self.stack.append(self.slots.get(a[0], 0) or 0)
-        elif op == 0x16:                                # copystack
-            v = self.stack.pop() if self.stack else 0
-            self.slots[a[0]] = v
-            if isinstance(v, str) and v.startswith("graph_bs/CHR_"):
-                self.out.append(v)
-        elif op == 0x0F:                                # pushglobal
-            self.stack.append(self.globals.get(int.from_bytes(a, "little"), 0) or 0)
-        elif op == 0x1A:                                # add
-            b = self.stack.pop() if self.stack else 0
-            x = self.stack.pop() if self.stack else 0
-            if isinstance(x, _Bool) or isinstance(b, _Bool):
-                self.stack.append(TRUE if (_truth(x) or _truth(b)) else FALSE)
-            elif isinstance(x, str) or isinstance(b, str):
-                self.stack.append(f"{x if x is not None else ''}"
-                                  f"{b if b is not None else ''}")
-            else:
-                self.stack.append((x or 0) + (b or 0))
-        elif op == 0x22:                                # eq
-            b = self.stack.pop() if self.stack else 0
-            x = self.stack.pop() if self.stack else 0
-            if isinstance(x, _Bool) or isinstance(b, _Bool):
-                same = isinstance(x, _Bool) and isinstance(b, _Bool) and x.v == b.v
-            else:
-                same = x == b
-            self.stack.append(TRUE if same else FALSE)
-        elif op == 0x23:                                # neq
-            b = self.stack.pop() if self.stack else 0
-            x = self.stack.pop() if self.stack else 0
-            if isinstance(x, _Bool) or isinstance(b, _Bool):
-                same = isinstance(x, _Bool) and isinstance(b, _Bool) and x.v == b.v
-            else:
-                same = x == b
-            self.stack.append(FALSE if same else TRUE)
-        elif op == 0x21:                                # logor
-            b = self.stack.pop() if self.stack else FALSE
-            x = self.stack.pop() if self.stack else FALSE
-            self.stack.append(TRUE if (_truth(x) or _truth(b)) else FALSE)
-        elif op == 0x24:                                # gt
-            b = self.stack.pop() if self.stack else 0
-            x = self.stack.pop() if self.stack else 0
-            self.stack.append(TRUE if (x or 0) > (b or 0) else FALSE)
-        elif op == 0x25:                                # le
-            b = self.stack.pop() if self.stack else 0
-            x = self.stack.pop() if self.stack else 0
-            self.stack.append(TRUE if (x or 0) <= (b or 0) else FALSE)
-        elif op == 0x27:                                # ge
-            b = self.stack.pop() if self.stack else 0
-            x = self.stack.pop() if self.stack else 0
-            self.stack.append(TRUE if (x or 0) >= (b or 0) else FALSE)
-        elif op == 0x20:                                # logand
-            b = self.stack.pop() if self.stack else 0
-            x = self.stack.pop() if self.stack else 0
-            self.stack.append(TRUE if (_truth(x) and _truth(b)) else FALSE)
-        elif op == 0x26:                                # lt
-            b = self.stack.pop() if self.stack else 0
-            x = self.stack.pop() if self.stack else 0
-            self.stack.append(TRUE if (x or 0) < (b or 0) else FALSE)
-        elif op == 0x07:                                # jmpcond：**条件为假时跳转**
-            t = int.from_bytes(a, "little")
-            cond = self.stack.pop() if self.stack else FALSE
-            if not _truth(cond):
-                nxt = self.index.get(t, nxt)
-        elif op == 0x06:                                # jmp
-            nxt = self.index.get(int.from_bytes(a, "little"), nxt)
-        elif op == 0x04 or op == 0x05:                  # ret
-            return None
-        elif op == 0x03:                                # syscall：记录待加载的名字
-            # 靠近 0x5d969/0x5d970 的两个 syscall 分别加载 s[0]（立绘本）
-            # 与 s[1]（同名 + "_表情" 的表情图）。
-            for slot in (0, 1):
-                name = self.slots.get(slot)
-                if isinstance(name, str) and name.startswith("graph_bs/CHR_"):
-                    self.out.append(name)
-        return nxt
+    查找顺序：
+      1. 环境变量 HCB2LUA
+      2. 本仓库 tool/hcb2lua/（随仓库分发，见该目录的 README）
+      3. 参考引擎的构建产物
+    """
+    env = os.environ.get('HCB2LUA')
+    if env and os.path.isfile(env):
+        return env
+    p = os.path.join(HERE, 'tool', 'hcb2lua', 'hcb2lua_decompiler.exe')
+    if os.path.isfile(p):
+        return p
+    if paths.ENGINES:
+        p = os.path.join(paths.ENGINES, 'rfvp', 'target', 'release',
+                         'hcb2lua_decompiler.exe')
+        if os.path.isfile(p):
+            return p
+    return None
 
 
-def build_index(ops):
-    return {off: i for i, (off, _, _) in enumerate(ops)}
+def decompile():
+    """反编译 EN 脚本到 tmp/decomp/en_hd.lua（已存在则复用）。"""
+    if os.path.isfile(DECOMP_LUA) and \
+            os.path.getmtime(DECOMP_LUA) > os.path.getmtime(SRC_HCB):
+        return DECOMP_LUA
+    exe = find_decompiler()
+    if exe is None:
+        raise SystemExit(
+            '找不到 hcb2lua_decompiler.exe。\n'
+            '  构建方式见 README「Rust 工具链」一节，或用环境变量 HCB2LUA 指定路径。')
+    os.makedirs(os.path.dirname(DECOMP_LUA), exist_ok=True)
+    print('反编译 %s ...' % SRC_HCB)
+    r = subprocess.run([exe, '-i', SRC_HCB, '-o', DECOMP_LUA],
+                       capture_output=True, text=True, errors='replace')
+    if r.returncode != 0 or not os.path.isfile(DECOMP_LUA):
+        raise SystemExit('反编译失败：%s\n%s' % (r.returncode, r.stderr[:500]))
+    return DECOMP_LUA
 
 
-def find_func(ops):
-    """名字构造函数起点：首个 graph_bs/CHR_ 之前的 initstack。"""
-    idx = next(i for i, (o, op, a) in enumerate(ops)
-               if op == 0x0E
-               and a.decode("cp932", "replace").rstrip("\x00").startswith("graph_bs/CHR_"))
-    fs = next(j for j in range(idx, 0, -1) if ops[j][1] == 0x01)
-    return fs
+def parse(lua_path):
+    text = io.open(lua_path, encoding='utf-8', errors='replace').read()
 
+    # 名字构造函数：首个含 graph_bs/CHR_ 的函数
+    i = text.find('graph_bs/CHR_')
+    s = text.rfind('\nfunction ', 0, i) + 1
+    name = re.match(r'function (\w+)', text[s:]).group(1)
+    e = text.find('\nfunction ', s + 10)
+    body = text[s:e if e > 0 else len(text)]
 
-def call_args(ops, func_off, push_set):
-    """调用点前 4 个常量参数：角色 / 表情 / 服装 / 变体。"""
-    out = []
-    for k, (o, op, a) in enumerate(ops):
-        if op != 0x02 or int.from_bytes(a, "little") != func_off:
-            continue
-        args, j = [], k - 1
-        while j >= 0 and ops[j][1] in push_set:
-            opk, ak = ops[j][1], ops[j][2]
-            if opk == 0x0C:
-                args.append(ak[0])
-            elif opk == 0x0B:
-                v = int.from_bytes(ak, "little")
-                args.append(v - 65536 if v >= 32768 else v)
-            elif opk == 0x0A:
-                args.append(int.from_bytes(ak, "little"))
-            else:
-                args.append(None)
-            j -= 1
-        args = list(reversed(args))
-        if len(args) == 13 and all(isinstance(v, int) for v in args[:4]):
-            out.append(tuple(args[:4]))
-    return out
+    # 角色段边界：每个 a0 = "graph_bs/CHR_xxx" 开启一段
+    bounds = [(m.start(), m.group(1))
+              for m in re.finditer(r'a0 = "graph_bs/CHR_([^"]*)"', body)]
+    bounds.append((len(body), None))
+    roles = [b[1] for b in bounds[:-1]]
+
+    # 后缀必须按角色段提取：同一个 a3 数值在不同角色下含义不同
+    SUF = re.compile(r'if a3 == (\d+) == 0 then.{0,300}?a0 = a0 \+ "([^"]+)"', re.S)
+    suf_by_role = {}
+    for k in range(len(bounds) - 1):
+        a, role = bounds[k]
+        b = bounds[k + 1][0]
+        d = {}
+        for m in SUF.finditer(body[a:b]):
+            d[int(m.group(1))] = m.group(2)     # 同段后者覆盖前者
+        suf_by_role[role] = d
+
+    # 自动检出段内 bug：a3 的 +10/+20 后缀去掉 _吹出L/R 后应与基础 a3 一致
+    bugs = []
+    for role, d in suf_by_role.items():
+        for v, sfx in d.items():
+            if v < 10:
+                continue
+            base = v - 10 if v < 20 else v - 20
+            if base not in d:
+                continue
+            norm = sfx.replace('_吹出L', '').replace('_吹出R', '')
+            norm = norm.replace('n乗り', '_乗り').replace('n飛び', '_飛び')
+            if norm != d[base]:
+                bugs.append({'role': role, 'a3': v,
+                             'base_a3': base,
+                             'base_suffix': d[base],
+                             'actual': sfx,
+                             'expected': d[base] + ('_吹出L' if v < 20 else '_吹出R')})
+
+    VAR = re.compile(r'if a5 == (-?\d+) == 0 then.{0,300}?a0 = a0 \+ "([^"\s]+)"', re.S)
+    variants = {int(m.group(1)): m.group(2) for m in VAR.finditer(body)}
+
+    # 吹出方向写入点：popglobal g891
+    gname = 'g891'
+    writes = collections.Counter()
+    for m in re.finditer(r'(\w+) = (\d+)\s*\n\s*__pc', body):
+        pass
+    # setter 在构造函数外，全局搜
+    setter_writes = []
+    for m in re.finditer(r'if (\w+) == (\d+) == 0 then\s*\n\s*__pc = \d+\s*\n\s*else\s*\n\s*__pc = \d+\s*\n\s*end\s*\n\s*elseif __pc == \d+ then\s*\n\s*(\w+) = (\d+)', text):
+        setter_writes.append(m.groups())
+
+    CALL = re.compile(
+        r'%s\(\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*,'
+        % re.escape(name))
+    quads = collections.Counter(tuple(int(m.group(i)) for i in range(1, 5))
+                                for m in CALL.finditer(text))
+    n_wrappers = len(CALL.findall(text))
+    return dict(name=name, roles=roles, suf_by_role=suf_by_role,
+                bugs=bugs, variants=variants, quads=quads, wrappers=n_wrappers)
 
 
 def main(argv):
-    h = hcb.Hcb.from_file(os.path.join(paths.GAME_DIR, "Hoshimemo_HD.hcb"))
-    ops = list(h.iter_ops())
-    index = build_index(ops)
-    fs = find_func(ops)
-    func_off = ops[fs][0]
-    PUSH = {0x0A, 0x0B, 0x0C, 0x08, 0x09, 0x0D, 0x0E, 0x0F, 0x10, 0x13, 0x14}
-    calls = call_args(ops, func_off, PUSH)
-    print(f"名字构造函数 {func_off:#x}（op 下标 {fs}）")
-    print(f"调用点 {len(calls)}  唯一参数组合 {len(set(calls))}")
+    lua = decompile()
+    d = parse(lua)
+    quads = d['quads']
+    bl = sum(n for q, n in quads.items() if 10 <= q[3] <= 19)
+    br = sum(n for q, n in quads.items() if 20 <= q[3] <= 29)
 
-    it = Interp(ops, index)
-    # 枚举：每个调用点的 (角色,表情,服装,变体) × 朝向(0/1/2) × 追加表情(0/1)
-    produced = set()
-    combos = 0
-    for role, emo, wear, var in set(calls):
-        for g891 in (0, 1, 2):
-            for sfx in (0, 1):
-                slots = {242: role, 243: emo, 244: wear, 246: var, 1: sfx,
-                         0: "", 2: "", 3: "", 4: "", 5: "",
-                         245: None, 247: None, 248: None, 249: None,
-                         250: None, 251: None, 252: None, 253: None, 254: None}
-                g = {891: g891}   # 其余全局按 0 处理
-                combos += 1
-                before = len(it.out)
-                it.steps = 0
-                it.run(fs + 1, slots, g)
-                for name in it.out[before:]:
-                    if name.startswith("graph_bs/CHR_"):
-                        produced.add(name)
+    print('名字构造函数: %s' % d['name'])
+    print('包装函数调用点: %d' % d['wrappers'])
+    print('唯一四元组: %d' % len(quads))
+    print('角色: %d 个' % len(d['roles']))
+    print('吹出L 调用点: %d   吹出R 调用点: %d' % (bl, br))
+    print('a5 变体: %r' % d['variants'])
+    if d['bugs']:
+        print()
+        print('检出段内后缀不一致（官方脚本 bug）%d 处:' % len(d['bugs']))
+        for b in d['bugs']:
+            print('   %-8s a3=%-3d 实际 %-24s 应为 %s'
+                  % (b['role'], b['a3'], b['actual'], b['expected']))
+    else:
+        print()
+        print('段内后缀一致，未检出 bug')
 
-    print(f"枚举组合 {combos}  产出名字 {len(produced)}")
-    # 去掉前缀，得到文件名
-    files = {n[len("graph_bs/"):] for n in produced}
-    en = set(os.listdir(EN)) - {"graph_bs.bin"}
-    cn = set(n for n in os.listdir(CN) if not n.upper().endswith(".BIN"))
-    print(f"\n解释器产出文件名 {len(files)}")
-    print(f"  EN 磁盘 {len(en)}，其中解释器能产出的: {len(en & files)}")
-    un = sorted(en - files)
-    print(f"  EN 有但解释器产不出: {len(un)}")
-    for n in un[:10]:
-        print(f"    {n}")
-    print(f"\nCN 独有 {len(cn - en)} 个（EN 是纯净 HD 包，这些是简中额外素材）")
+    if '--write' not in argv:
+        print('\n（加 --write 刷新 resource/baseline/*.json）')
+        return 0
 
-    # 角色 ID → 角色名：用解释器实测（跑一次最小参数，看拼出哪个角色）
-    id2role = {}
-    for a0 in sorted({c[0] for c in calls}):
-        probe = Interp(ops, index)
-        probe.out, probe.steps = [], 0
-        probe.run(fs + 1, {242: a0, 243: 1, 244: 1, 246: 1, 1: 0, 0: ""},
-                  {891: 0}, max_steps=8000)
-        ns = [n for n in probe.out if n.startswith("graph_bs/CHR_")]
-        id2role[a0] = ns[-1][len("graph_bs/CHR_"):].split("_")[0] if ns else "?"
-    print("角色映射:")
-    for a0 in sorted(id2role):
-        print(f"  {a0:2} → {id2role[a0]}")
-
-    extra = sorted(cn - en)
-    cons = sorted(set(extra) & files)
-    if "--write" in argv:
-        data = {
-            "name_func": hex(func_off),
-            "calls": len(calls),
-            "unique_args": len(set(calls)),
-            "arg_tuples": [list(t) for t in sorted(set(calls))],
-            "role_ids": {str(k): v for k, v in id2role.items()},
-            "constructible": len(files),
-            "en_files": len(en),
-            "cn_files": len(cn),
-            "en_not_constructible": un,
-            "cn_only_total": len(extra),
-            "cn_only_constructible": cons,
-            "cn_only_not_constructible": sorted(set(extra) - files),
-        }
-        with open(OUT, "w", encoding="utf-8") as f:
-            json.dump(data, f, ensure_ascii=False, indent=1)
-        print(f"\n已写出 {os.path.relpath(OUT, HERE)}")
+    os.makedirs(OUT_DIR, exist_ok=True)
+    meta = {
+        'source': os.path.basename(SRC_HCB),
+        'decompiler': 'rfvp/crates/hcb2lua_decompiler',
+        'name_func': d['name'],
+        'wrapper_calls': d['wrappers'],
+        'roles': ['CHR_' + r for r in d['roles']],
+        'suffix_by_role': {r: {str(k): v for k, v in sorted(dd.items())}
+                           for r, dd in d['suf_by_role'].items()},
+        'suffix_bugs': d['bugs'],
+        'variant_by_a5': {str(k): v for k, v in d['variants'].items()},
+        'blow_direction': {
+            'global': 'g891',
+            'values': {'0': '无偏移', '1': '+10 → _吹出L', '2': '+20 → _吹出R'},
+        },
+    }
+    req = {
+        'unique_combos': len(quads),
+        'total_calls': sum(quads.values()),
+        'blow_L': bl,
+        'blow_R': br,
+        'by_a3': {str(k): v for k, v in sorted(
+            collections.Counter(q[3] for q in quads.elements()).items())},
+        'combos': [{'role': a, 'emo': b, 'wear': c, 'a3': dd, 'calls': n}
+                   for (a, b, c, dd), n in sorted(quads.items())],
+    }
+    io.open(os.path.join(OUT_DIR, 'sprite_roles.json'), 'w',
+            encoding='utf-8').write(json.dumps(meta, ensure_ascii=False, indent=1))
+    io.open(os.path.join(OUT_DIR, 'sprite_requests.json'), 'w',
+            encoding='utf-8').write(json.dumps(req, ensure_ascii=False, indent=1))
+    print('\n已写入 resource/baseline/sprite_roles.json 与 sprite_requests.json')
     return 0
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     sys.exit(main(sys.argv[1:]))

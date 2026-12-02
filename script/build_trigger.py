@@ -2,7 +2,7 @@
 
 做法
 ----
-1. 由 `backup/original/HoshiMemo_HD.exe` 校验两处补丁点的原始字节。
+1. 由 `backup/cn/HoshiMemo_HD.exe` 校验两处补丁点的原始字节。
 2. 把「文件偏移」换算成「RVA」（相对 ImageBase）。这一步必须机器算，
    手算极易错：`.text` 的 `PointerToRawData=0x400` 与 `VirtualAddress=0x1000`
    差 0xC00，直接拿文件偏移当 RVA 会写到错误位置（实测踩过，见 tmp/ 记录）。
@@ -17,7 +17,7 @@ WOW64 PEB，直接用 `GetModuleHandleW(NULL)` 取自身基址。
 
 本机 conda 的 m2w64 工具链只有 x86_64 目标，其 32 位通路不可用
 （`dlltool -m i386` 产出错误的 amd64 哨兵成员，`ld -m i386pe` 拒绝整份归档）。
-因此需要独立的 i686 工具链，由 `script/install_i686_toolchain.py` 装进 conda 环境。
+因此需要独立的 i686 工具链，放在 conda 环境的 `mingw/x86/`。
 选 msvcrt 版而非 ucrt 版：msvcrt 从 Windows 95 起就有，ucrt 要 Win10 的
 Universal CRT，会抬高老系统的门槛。
 
@@ -27,9 +27,9 @@ Universal CRT，会抬高老系统的门槛。
     python script/build_trigger.py --check      # 只校验 payload 与 METADATA 是否一致
 
 编译器定位顺序：
-    环境变量 HOSHIMEMO_MINGW_BIN
-    → 工程根 paths.local.json 的 `mingw_bin`
-    → 常见 conda 环境下的 Library/mingw-w64/bin
+    环境变量 HOSHIMEMO_I686_GCC
+    → 工程根 paths.local.json 的 `i686_gcc`
+    → 常见 conda 环境下的 mingw/x86/bin
 """
 
 import hashlib
@@ -95,10 +95,8 @@ def find_i686_gcc():
     if local:
         cands.append(local)
     for envroot in _conda_env_roots():
-        # winlibs 布局：<env>/mingw32/bin/
-        cands.append(os.path.join(envroot, "mingw32", "bin", "i686-w64-mingw32-gcc.exe"))
-        # 标准 mingw-w64 布局
-        cands.append(os.path.join(envroot, "Library", "mingw-w64", "bin",
+        # winlibs 布局：<env>/mingw/x86/bin/
+        cands.append(os.path.join(envroot, "mingw", "x86", "bin",
                                   "i686-w64-mingw32-gcc.exe"))
     for c in cands:
         if c and os.path.isfile(c):
@@ -107,7 +105,7 @@ def find_i686_gcc():
         "找不到 i686 交叉编译器 i686-w64-mingw32-gcc.exe。\n"
         "  方式一：设环境变量 HOSHIMEMO_I686_GCC=<完整路径>\n"
         "  方式二：在 paths.local.json 里写 {\"i686_gcc\": \"<完整路径>\"}\n"
-        "  方式三：python script/install_i686_toolchain.py --zip <winlibs-i686-msvcrt.zip>\n"
+        "  方式三：把 winlibs i686-w64-mingw32(msvcrt) 解压到 <conda 环境>/mingw/x86/\n"
         "  本机取值见 AGENTS.local.md（不入库）"
     )
 
@@ -134,7 +132,7 @@ def collect_patches():
             raise RuntimeError(
                 f"补丁源不符：文件偏移 {off:#x} 期望 {expect:#02X}，实际 {cur:#02X}\n"
                 f"  源: {SRC_EXE}\n"
-                f"  该文件必须是官方 HD 引擎原样（backup/original/）"
+                f"  该文件必须是官方 HD 引擎原样（backup/cn/）"
             )
         va = e.va_of(off)
         if va is None:
@@ -155,7 +153,7 @@ def write_header(patches):
     lines = [
         "/* 由 script/build_trigger.py 自动生成，请勿手改。",
         " *",
-        " * 补丁点来自 backup/original/HoshiMemo_HD.exe 校验 + 文件偏移到 RVA 换算；",
+        " * 补丁点来自 backup/cn/HoshiMemo_HD.exe 校验 + 文件偏移到 RVA 换算；",
         " * 两处缺一不可，见 doc/03-engine-mechanics.md 3.2。",
         " */",
         "#ifndef TRIGGER_PATCHES_H",

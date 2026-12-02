@@ -1,6 +1,6 @@
 /* 由 script/build_trigger.py 自动生成，请勿手改。
  *
- * 补丁点来自 backup/original/HoshiMemo_HD.exe 校验 + 文件偏移到 RVA 换算；
+ * 补丁点来自 backup/cn/HoshiMemo_HD.exe 校验 + 文件偏移到 RVA 换算；
  * 两处缺一不可，见 doc/03-engine-mechanics.md 3.2。
  */
 #ifndef TRIGGER_PATCHES_H
