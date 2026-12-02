@@ -54,13 +54,33 @@ header 结构：
 | 0x10 / 0x16 | pushstack / copystack | i8 |
 | 0x19..0x27 | neg/add/sub/mul/div/mod/test/logand/logor/eq/neq/gt/le/lt/ge | 无 |
 
-`tool/hcb.py:OPCODES` 是完整表；`iter_ops()` 线性扫全表，
-`verify_roundtrip()` 用「opcode + 长度字节 + 内容」重编码，与 `data[4:code_size]` 比对。
+`tool/hcb.py:OPCODES` 是完整表；`iter_ops()` 线性扫全表， `verify_roundtrip()` 用「opcode + 长度字节 + 内容」重编码，与 `data[4:code_size]` 比对。
+
+## 2.1 第三方产物：附加代码区与 trampoline
+
+`.hcb` 允许在 header 之后追加**附加代码区**（`header_end < len(data)` 即成立）。 `payload/.cn.hcb` 就是这样：`code_size` = 4,616,534，文件长 4,787,586，多出 168,976 B，header 结束于 `0x467972`。
+
+附加区用于存放被**外移**的长字符串。原地与附加区的配对形式：
+
+```
+原位   : ... jmp <附加区>          # 0x06 + u32
+<垃圾> : <被搬走的旧字符串字节>    # 不再被引用，但也没清零
+附加区 : pushstring "<真内容>"
+         jmp <回原位后续>          # 0x06 + u32，目标 < code_size
+```
+
+全文件共 **4306 处**。后果：
+
+- 线性扫描会在原地残留的垃圾字节上撞到未知 opcode（首个在 `0x113f`）
+- 「未知就 `p += 1`」的容错扫描能跑完，但会把垃圾当成指令， `code_size - 4` 与覆盖字节数相差 **−40,719**（正常应为 0）
+
+正确的扫描必须**跟随 trampoline**：扫到 `jmp` 且目标落在附加区时，跟进去取 `pushstring`，再沿该处的 `jmp` 跳回原位。参考实现见 `tmp/verify_cn_coverage_once.py` 的 `scan()`；它把覆盖差做到 0 附近，剩余 49 字节是 code 区末尾的真实非指令尾巴。
+
+`tool/hcb.py` 的 `iter_ops()` 不处理这种结构，对 `.cn.hcb` 会抛异常。
 
 ## 3. 修改策略
 
-**只做等长替换**。原因：`jmp` / `jmpcond` / `call` 的参数都是**绝对文件偏移**，
-任何长度变化都要重定位，而重定位无法区分「偏移」与「恰好等于该值的整数」。
+**只做等长替换**。原因：`jmp` / `jmpcond` / `call` 的参数都是**绝对文件偏移**，任何长度变化都要重定位，而重定位无法区分「偏移」与「恰好等于该值的整数」。
 
 ```python
 # 等长替换（推荐）
@@ -70,8 +90,7 @@ assert len(new) <= old_len
 h.data[off+2 : off+2+len(new)] = new            # 剩余补空格 0x20 或 0x00 截断
 ```
 
-等长替换天然保持 code_size / entry / 所有跳转不变，**不需要重算任何偏移**。
-`Hcb.set_string()`（会改长度）因此显式抛出 `NotImplementedError`。
+等长替换天然保持 code_size / entry / 所有跳转不变，**不需要重算任何偏移**。 `Hcb.set_string()`（会改长度）因此显式抛出 `NotImplementedError`。
 
 ## 4. 两套脚本不兼容（关键）
 
@@ -88,9 +107,7 @@ sysimport 表是**位置相关**的：`syscall` 的参数是下标，不是名�
 （导入标签 'Movie' 的参数个数不符）
 ```
 
-⇒ **每个引擎必须加载与自身 sysimport 表匹配的脚本**，不能互换。
-第三方 `<第三方方案>/.Hoshimemo_HD.hcb` 的 imports 与 HD 完全一致（148 项、逐个相同），
-所以它只能给 HD 引擎用。
+⇒ **每个引擎必须加载与自身 sysimport 表匹配的脚本**，不能互换。第三方 `<第三方方案>/.Hoshimemo_HD.hcb` 的 imports 与 HD 完全一致（148 项、逐个相同），所以它只能给 HD 引擎用。
 
 ## 5. 文本编码
 
