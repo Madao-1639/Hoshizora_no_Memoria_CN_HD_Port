@@ -11,24 +11,43 @@
 | 简中 depot 的 `Memoria.exe` | 2009 SD 构建（548864 B，FileVersion 1.0.0.2） | PE 版本资源 + `TimeDateStamp 1236200155` |
 | 英文 depot 的 `Memoria.exe` | **与 `HoshiMemo_HD.exe` 字节完全相同**（625664 B，1.0.0.95） | 两文件 SHA-256 都是 `81a156e0…a687bb` |
 
-⇒ 官方本来是「默认启动项 = HD 引擎」，简中 depot 把它降级回了 SD 引擎，同时额外投放
-`Memoria.hcb` + `graph.bin`（SD 素材）。**这就是「两个版本混在一起」的 depot 层来源。**
+⇒ 官方本来是「默认启动项 = HD 引擎」，简中 depot 把它降级回了 SD 引擎，同时额外投放 `Memoria.hcb` + `graph.bin`（SD 素材）。**这就是「两个版本混在一起」的 depot 层来源。**
+
+### 1.1 Steam 如何跟踪一个「启动器 → 游戏」的两级进程
+
+补丁形态改成触发器后，Steam 看到的启动进程（`Memoria.exe`）会立即退出，真正的游戏是它的子进程（`HoshiMemo_HD.exe`）。Steam 会不会因此判定游戏已结束？
+
+**不会。Steam 的会话跟踪沿进程链跟到子进程。** `<Steam>/logs/console_log.txt` 原文：
+
+```
+Game process added  : AppID 715580 "...\Memoria.exe", ProcID 20172   ← 启动的是触发器
+Game process removed: AppID 715580 "...\Memoria.exe", ProcID 9068    ← 结束的是子进程
+GameOverlay: started 'gameoverlayui64.exe' for game process 9068
+```
+
+注意 `removed` 那一行的 PID 是 **9068（子进程）**，不是 20172（触发器）。路径字符串仍写 `Memoria.exe`（Steam 记的是它当初启动的那个），但 PID 跟着子进程。
+
+反向验证（可复跑）：
+| 操作 | Steam 日志反应 |
+|---|---|
+| `taskkill` 掉触发器（父） | **无任何反应**，Overlay 仍在游戏上 |
+| `taskkill` 掉 HD 引擎（子） | 出现 `Game process removed` |
+
+模块枚举也证实 Steam 向两个进程都注入了 overlay：触发器（64 位或 32 位）拿到 `gameoverlayrenderer64.dll` / `gameoverlayrenderer.dll`，引擎拿到 32 位那份。
+
+⇒ 触发器**不需要驻留**，放行后即可退出。
 
 ## 2. 脚本（`.hcb`）的选择规则
 
 ### 2.1 SD 引擎（`Memoria.exe`）
 
-**硬编码字面量 `Memoria.hcb`**（`.rdata` 文件偏移 `0x5ebc8`，VA `0x45ebc8`）。
-引用点：文件偏移 `0x29fb`、`0x37731`、`0x5c070`。
-其中 `0x4029f8` 是 `mov dword ptr [edi+0x18], 0x45ebc8`（初始化默认脚本名），
-`0x437730` 是 `push 0x45ebc8` 后调 `CreateFileA`。
+**硬编码字面量 `Memoria.hcb`**（`.rdata` 文件偏移 `0x5ebc8`，VA `0x45ebc8`）。引用点：文件偏移 `0x29fb`、`0x37731`、`0x5c070`。其中 `0x4029f8` 是 `mov dword ptr [edi+0x18], 0x45ebc8`（初始化默认脚本名）， `0x437730` 是 `push 0x45ebc8` 后调 `CreateFileA`。
 
 ⇒ SD 引擎**只认 `Memoria.hcb`**，改名无效。这是 SD 的规则，与 HD 无关。
 
 ### 2.2 HD 引擎（`HoshiMemo_HD.exe`）：`FindFirstFileA("*.hcb")` 取第一个
 
-HD 引擎的 `.rdata` 里**没有**任何具体脚本名（没有 `Hoshimemo_HD.hcb` 字面量），
-只有一个通配符：
+HD 引擎的 `.rdata` 里**没有**任何具体脚本名（没有 `Hoshimemo_HD.hcb` 字面量），只有一个通配符：
 | 项 | 值 |
 |---|---|
 | `*.hcb` 字面量 | 文件偏移 `0x5c5b4`，VA `0x45dbb4` |
@@ -36,13 +55,11 @@ HD 引擎的 `.rdata` 里**没有**任何具体脚本名（没有 `Hoshimemo_HD.
 | 目录扫描 API | `FindFirstFileA`（IAT RVA `0x5d0bc`） |
 | 是否循环 | **没有 `FindNextFileA`**（导入表里不存在） |
 
-⇒ **只取目录里第一个匹配 `*.hcb` 的文件，不遍历、不排序、不回退。**
-没有「指定文件名」，也没有「第二个候选」。
+⇒ **只取目录里第一个匹配 `*.hcb` 的文件，不遍历、不排序、不回退。** 没有「指定文件名」，也没有「第二个候选」。
 
 ### 2.3 优先级 = 文件系统的枚举顺序
 
-因为只取第一个，"谁算第一个" 由 NTFS 目录枚举顺序决定：**大小写不敏感的字典序**，
-其中 `.` = `0x2E`，排在所有字母之前。
+因为只取第一个，"谁算第一个" 由 NTFS 目录枚举顺序决定：**大小写不敏感的字典序**，其中 `.` = `0x2E`，排在所有字母之前。
 
 受控临时目录下的 `FindFirstFileA("*.hcb")` 返回顺序：
 ```
@@ -52,13 +69,11 @@ FindFirstFileA('*.hcb') -> '.cn.hcb'
 删掉 .cn.hcb 后          -> 'Hoshimemo_HD.hcb'   ← 保护一撤就退回英文脚本
 ```
 
-同一个调用在当前游戏目录（无前导点）返回 `Hoshimemo_HD.hcb`——
-注意**不是** `Memoria.hcb`（`H` = 0x48 < `M` = 0x4d）。
+同一个调用在当前游戏目录（无前导点）返回 `Hoshimemo_HD.hcb`—— 注意**不是** `Memoria.hcb`（`H` = 0x48 < `M` = 0x4d）。
 
 ### 2.4 本方案：前导点命名 `.cn.hcb`（已定稿）
 
-既定方案是**不做任何 exe 的 pattern 补丁**，只把中文脚本命名为以 `.` 开头的
-`.cn.hcb`，靠字典序抢占。
+既定方案是**不做任何 exe 的 pattern 补丁**，只把中文脚本命名为以 `.` 开头的 `.cn.hcb`，靠字典序抢占。
 
 官方 HD 引擎（未做任何字节改动）+ 只放 `.cn.hcb` 的实际结果：
 
@@ -68,8 +83,7 @@ FindFirstFileA('*.hcb') -> '.cn.hcb'
 菜单中文正常，进游戏正文中文正常
 ```
 
-因此 exe 补丁**只需 2 处**（编码相关），脚本选择不需要任何字节改动。
-详见 `doc/05-patch-design.md` §3。
+因此 exe 补丁**只需 2 处**（编码相关），脚本选择不需要任何字节改动。详见 `doc/05-patch-design.md` §3。
 
 > 取舍（已知代价）：`.` 开头的文件在资源管理器里默认不可见，用户不易确认/卸载，
 > 且部分清理工具会删除这类"不规范"文件。这是为换取「补丁面最小」付出的代价。
@@ -85,8 +99,7 @@ FindFirstFileA('*.hcb') -> '.cn.hcb'
 
 ### 3.2 解码由 exe 决定
 
-经完整追踪（见 §3.5），**文本解码不走 `MultiByteToWideChar`**，而是 exe 内部的
-`GetGlyphOutlineA` 逐字取轮廓路径，字符切分按 Shift-JIS 前导字节规则做。
+经完整追踪（见 §3.5），**文本解码不走 `MultiByteToWideChar`**，而是 exe 内部的 `GetGlyphOutlineA` 逐字取轮廓路径，字符切分按 Shift-JIS 前导字节规则做。
 
 因此真正需要改的代码页常量是**内部 getter 一处**（`0x4c4df`），配合字体 charset 一处（`0x2c62e`）：
 | 文件偏移 | 指令 | 作用 | 本补丁是否改 |
@@ -95,10 +108,7 @@ FindFirstFileA('*.hcb') -> '.cn.hcb'
 | `0x2c62e` | `push 0x80` → `push 0x86` | `CreateFontA` charset `SHIFTJIS` → `GB2312` | **改** |
 | `0x5b94d` | `push 0x3a4` | 文件名/路径转换的 `MultiByteToWideChar` 实参 | **刻意不改**（见下） |
 
-`0x5b94d` 必须保持 932：脚本里的资源名一律是 SJIS 字节（官方中文 SD 版也如此），
-改成 936 会让引擎按 GBK 解释这些字节，拼出磁盘上不存在的文件名 →
-转场报「打开 `graph_bs/CHR_夢_幼少` 失败」。官方中文 SD 的分工正是
-「内部 getter = 936（文本）/ 文件名转换 = 932」。
+`0x5b94d` 必须保持 932：脚本里的资源名一律是 SJIS 字节（官方中文 SD 版也如此），改成 936 会让引擎按 GBK 解释这些字节，拼出磁盘上不存在的文件名 → 转场报「打开 `graph_bs/CHR_夢_幼少` 失败」。官方中文 SD 的分工正是「内部 getter = 936（文本）/ 文件名转换 = 932」。
 
 #### 影响面边界（四个变体的 A/B）
 
@@ -112,12 +122,9 @@ FindFirstFileA('*.hcb') -> '.cn.hcb'
 
 ⇒ 两处**缺一不可**，且合起来即已充分 —— 编码侧没有第三处冗余常量。
 
-编码改动的作用面仅限「字节↔字符码」的解析与字体字符集，**不触及数值**：
-脚本里的坐标是 `pushint16`／`pushint32` 的二进制立即数，不经过任何代码页转换，
-因此坐标不可能被编码补丁破坏（立绘位置异常另有原因，见 §4.3）。
+编码改动的作用面仅限「字节↔字符码」的解析与字体字符集，**不触及数值**：脚本里的坐标是 `pushint16`／`pushint32` 的二进制立即数，不经过任何代码页转换，因此坐标不可能被编码补丁破坏（立绘位置异常另有原因，见 §4.3）。
 
-第二处是从 `<日版汉化参考>/Hoshimemo_HD_GBK.exe` 与原版逐字节 diff 得出的：
-那个能正常显示中文的 exe 把 `0x4c4de` 的 `mov eax,0x3a4` 换成了 `call [GetACP]`。
+第二处是从 `<日版汉化参考>/Hoshimemo_HD_GBK.exe` 与原版逐字节 diff 得出的：那个能正常显示中文的 exe 把 `0x4c4de` 的 `mov eax,0x3a4` 换成了 `call [GetACP]`。
 
 ```
 0x0045c541  push 0x100
@@ -130,19 +137,16 @@ FindFirstFileA('*.hcb') -> '.cn.hcb'
 ```
 
 ### 3.3 字体 charset
-`CreateFontA` 的 charset 参数是硬编码立即数。HD exe 有两处 `push 0x80`
-（0x80 = `SHIFTJIS_CHARSET`）：
+`CreateFontA` 的 charset 参数是硬编码立即数。HD exe 有两处 `push 0x80` （0x80 = `SHIFTJIS_CHARSET`）：
 | 文件偏移 | VA | 上下文 | 是否需要改 |
 |---|---|---|---|
 | `0x2c62e` | `0x42d22e` | 主文字字体参数序列 | **需要**（`0x80`→`0x86`）|
 | `0x43764` | `0x444364` | 另一次字体构造 | 不需要（实测改它无效）|
 
 ### 3.4 纯数据方案在 HD 上渲染中文失败
-用**未修改的原版 `HoshiMemo_HD.exe`** + 第三方中文脚本（`<第三方方案>/.Hoshimemo_HD.hcb`，
-以 `.Hoshimemo_HD.hcb` 投放抢占）启动：
+用**未修改的原版 `HoshiMemo_HD.exe`** + 第三方中文脚本（`<第三方方案>/.Hoshimemo_HD.hcb`，以 `.Hoshimemo_HD.hcb` 投放抢占）启动：
 - 能进 HD 主菜单，`client 1920×1080`，标题被改成 SJIS 乱码 `惎嬻偺儊儌儕傾`
-- 能进正文，但台词显示为 `ヒロヤホ㌢チスミケデサモケロウロオ。`
-  —— 典型的「GBK 字节按 CP932 解」结果
+- 能进正文，但台词显示为 `ヒロヤホ㌢チスミケデサモケロウロオ。` —— 典型的「GBK 字节按 CP932 解」结果
 
 ⇒ **仅靠数据文件不可能让 HD 引擎渲染中文**，必须改 exe 的代码页/charset 常量。
 
@@ -156,9 +160,7 @@ GGO ch=00a1  ch=00be  ch=00b9  ch=00dc  ch=00c8  ch=00c7  ch=00b7  …
 GGO ch=b0df  ch=b5c4  ch=b2a3  ch=c1a7  ch=d2bb  ch=d1f9  ch=d5e2 …   ← 标准 GBK 双字节
 ```
 
-`0xA1-0xDF` 在 Shift-JIS 里是**单字节半角片假名区**。GBK 汉字首字节大量落在这个区间
-（而 GBK 真实前导字节是 `0x81-0xFE`），于是被引擎当成单字节切开——
-两个无效字节拼不出字形，就成了满屏 `?`。
+`0xA1-0xDF` 在 Shift-JIS 里是**单字节半角片假名区**。GBK 汉字首字节大量落在这个区间（而 GBK 真实前导字节是 `0x81-0xFE`），于是被引擎当成单字节切开—— 两个无效字节拼不出字形，就成了满屏 `?`。
 
 ⇒ 这就是「有些汉字能显、其余全是 `?`」的真正原因（能显的是首字节不在 `0xA1-0xDF` 的字）。
 
@@ -171,8 +173,7 @@ GGO ch=b0df  ch=b5c4  ch=b2a3  ch=c1a7  ch=d2bb  ch=d1f9  ch=d5e2 …   ← 标�
 | `0x4c4df` | `0xa4` → `0xa8` | `?getSystemCP@@YAHH@Z` 在 `esi == -3` 时返回的代码页，932 → 936 |
 | `0x2c62e` | `0x80` → `0x86` | `CreateFontA` 的 charset，SJIS → GB2312 |
 
-`0x5b94d`（文件名代码页）**必须保持 932**：脚本资源名是 SJIS 字节，
-改成 936 会拼出不存在的文件名。详见 `doc/05-patch-design.md` §3。
+`0x5b94d`（文件名代码页）**必须保持 932**：脚本资源名是 SJIS 字节，改成 936 会拼出不存在的文件名。详见 `doc/05-patch-design.md` §3。
 
 字体不需要改：官方脚本用的 `M+ 1c` 自带简体字形，或系统 font fallback 已生效。
 
@@ -186,11 +187,9 @@ GGO ch=b0df  ch=b5c4  ch=b2a3  ch=c1a7  ch=d2bb  ch=d1f9  ch=d5e2 …   ← 标�
 | 用途 | 喂给 `_setmbcp`（CRT 多字节代码页）| 同 |
 | 路径转换代码页 | `push 0x3a4` @ `0x456792`（硬编码 CP932）| `push 0x3a4` @ `0x45c54c` |
 
-⇒ **官方中文版的做法与本补丁完全一致**：文本走 936，文件名/路径始终走 932。
-本补丁不是发明新机制，而是把这套官方已用的组合移植到 HD 引擎上。
+⇒ **官方中文版的做法与本补丁完全一致**：文本走 936，文件名/路径始终走 932。本补丁不是发明新机制，而是把这套官方已用的组合移植到 HD 引擎上。
 
-差异：CN SD 用 `lstrcmpA`（14 处调用），HD 用 `lstrcmpiA`（2 处）。对 SJIS
-数据实测两者逆序数相同，大小写敏感与否不影响结果。
+差异：CN SD 用 `lstrcmpA`（14 处调用），HD 用 `lstrcmpiA`（2 处）。对 SJIS 数据实测两者逆序数相同，大小写敏感与否不影响结果。
 
 
 ## 4. 资源查找：松散文件优先，失败后回退到 `.bin` 归档
@@ -252,8 +251,7 @@ GGO ch=b0df  ch=b5c4  ch=b2a3  ch=c1a7  ch=d2bb  ch=d1f9  ch=d5e2 …   ← 标�
 0x4422a6  [edi+8] → size   存 [this+0x1298]
 ```
 
-调用关系：`0x4422d0` → `0x441f60` → `0x434660`（按 offset/size 读取）。
-`0x4422d0` 是全引擎唯一的资源打开入口。
+调用关系：`0x4422d0` → `0x441f60` → `0x434660`（按 offset/size 读取）。 `0x4422d0` 是全引擎唯一的资源打开入口。
 
 ### 4.2 归档文件格式
 
@@ -268,8 +266,7 @@ names[filename_table_size]   紧跟条目表，NUL 分隔的 SJIS 名字
 data[]                       data_off 指向的数据，多为 hzc1
 ```
 
-例（`graph_bg.bin`）：`file_count=480`、`filename_table_size=5041`、
-首条 `BG001_000` 在 `data_off=0x2a39`、`data_size=3865020`。
+例（`graph_bg.bin`）：`file_count=480`、`filename_table_size=5041`、首条 `BG001_000` 在 `data_off=0x2a39`、`data_size=3865020`。
 
 ### 4.3 相关导入
 
@@ -282,8 +279,7 @@ data[]                       data_off 指向的数据，多为 hzc1
 | `0x45d070` | `KERNEL32!CreateFileW` | 另一路文件打开（存档等） |
 | `0x45d0bc` | `KERNEL32!FindFirstFileA` | 目录枚举，**无 `FindNextFileA`** |
 
-`0x45c558` 是 `mmioOpenW` 的包装：入参 SJIS 窄串 → `0x45c541`
-（`MultiByteToWideChar`，代码页 `0x3a4`）→ 宽字符 → `mmioOpenW`。
+`0x45c558` 是 `mmioOpenW` 的包装：入参 SJIS 窄串 → `0x45c541` （`MultiByteToWideChar`，代码页 `0x3a4`）→ 宽字符 → `mmioOpenW`。
 
 ### 4.4 引擎确实读 `.bin`
 
@@ -293,21 +289,17 @@ data[]                       data_off 指向的数据，多为 hzc1
 
 `bgm2` 是归档内目录名（脚本写 `bgm2/02`），该报错证明引擎从 `bgm2.bin` 取音频。
 
-`graph_bg.bin` 移除后背景仍正常，是因为 `graph.bin` 里也有同名 SD 版本
-（`BG001_000` 在两处都有：`graph.bin` 850×650，`graph_bg.bin` 2040×1560），
-`graph.bin` 仍能被归档回退命中。
+`graph_bg.bin` 移除后背景仍正常，是因为 `graph.bin` 里也有同名 SD 版本（`BG001_000` 在两处都有：`graph.bin` 850×650，`graph_bg.bin` 2040×1560）， `graph.bin` 仍能被归档回退命中。
 
 ### 4.5 归档名字表必须按 `lstrcmpiA` 有序，否则二分查找失效
 
 归档分支命中后按名字二分查找条目（`0x4421E6`）。
 
-**前提：名字表必须按 `lstrcmpiA` 升序排列。** 这个函数的比较规则是
-「当前 ANSI 代码页 + 大小写不敏感」的语言学排序，中文系统下即 CP936。
+**前提：名字表必须按 `lstrcmpiA` 升序排列。** 这个函数的比较规则是「当前 ANSI 代码页 + 大小写不敏感」的语言学排序，中文系统下即 CP936。
 
 #### 根因：归档在日文环境打包，任何非日文 locale 都失效
 
-`lstrcmpiA` 的编码取 `GetACP()`（系统 ANSI 代码页），**不受引擎内部任何代码页设置影响**。
-它把 SJIS 字节按当前代码页解读，同一个字节对在不同代码页里是不同字符：
+`lstrcmpiA` 的编码取 `GetACP()`（系统 ANSI 代码页），**不受引擎内部任何代码页设置影响**。它把 SJIS 字节按当前代码页解读，同一个字节对在不同代码页里是不同字符：
 
 | 字节 | CP932（日文）| CP936（中文）|
 |---|---|---|
@@ -334,19 +326,11 @@ data[]                       data_off 指向的数据，多为 hzc1
 | `graph_bg.bin` | 480 | 0 | 0 | 480 / 480 |
 | `graph_vis.bin` | 656 | 0 | 0 | 656 / 656 |
 
-⇒ `graph_bs.bin` 的排序是在**日文环境（CP932）**下做的。
-在中文（CP936）、西文（CP1252）等任何非日文 locale 下都必然失效。
-其余归档名字全 ASCII，任何代码页下排序相同，从不出问题。
+⇒ `graph_bs.bin` 的排序是在**日文环境（CP932）**下做的。在中文（CP936）、西文（CP1252）等任何非日文 locale 下都必然失效。其余归档名字全 ASCII，任何代码页下排序相同，从不出问题。
 
-**与本工程的编码补丁无关。** 补丁 `0x4c4df` 改的是
-`?getSystemCP@@YAHH@Z`，它的唯一用途是喂给 CRT 的 `_setmbcp`（MSVC
-多字节代码页）。而引擎里唯一的名字比较是 Win32 的
-`KERNEL32!lstrcmpiA`（调用点 `0x44203d` / `0x44220b`），
-它用 `GetACP()`，看不到 CRT 的 `__mbcinfo`。
+**与本工程的编码补丁无关。** 补丁 `0x4c4df` 改的是 `?getSystemCP@@YAHH@Z`，它的唯一用途是喂给 CRT 的 `_setmbcp`（MSVC 多字节代码页）。而引擎里唯一的名字比较是 Win32 的 `KERNEL32!lstrcmpiA`（调用点 `0x44203d` / `0x44220b`），它用 `GetACP()`，看不到 CRT 的 `__mbcinfo`。
 
-实机验证：用**官方原版 `HoshiMemo_HD.exe`（零补丁）** + 原生
-`graph_bs.bin` + 中文脚本，450 次点击后同样报
-`graph_bs/CHR_夢_幼少のオープンに失敗しました`。
+实机验证：用**官方原版 `HoshiMemo_HD.exe`（零补丁）** + 原生 `graph_bs.bin` + 中文脚本，450 次点击后同样报 `graph_bs/CHR_夢_幼少のオープンに失敗しました`。
 
 #### 为什么松散文件不受影响
 
@@ -365,15 +349,11 @@ data[]                       data_off 指向的数据，多为 hzc1
 0x45c57f  call mmioOpenW              ; 交给系统打开
 ```
 
-SJIS 字节始终按 CP932 正确解码成 `CHR_夢_幼少`，NTFS 是 Unicode 文件系统，
-精确匹配文件名，不涉及任何 locale 排序。所以裸目录从来没有这个问题。
+SJIS 字节始终按 CP932 正确解码成 `CHR_夢_幼少`，NTFS 是 Unicode 文件系统，精确匹配文件名，不涉及任何 locale 排序。所以裸目录从来没有这个问题。
 
-归档则必须先把「名字」映射到「第几个条目」，而 608 个条目只能二分，
-二分要求有序 —— 排序规则由 `lstrcmpiA` 决定，于是踩中代码页问题。
+归档则必须先把「名字」映射到「第几个条目」，而 608 个条目只能二分，二分要求有序 —— 排序规则由 `lstrcmpiA` 决定，于是踩中代码页问题。
 
-旁证：`0x44203d` 的线性查找（比较**归档名**如 `graph_bs.bin`）用的是同一个
-`lstrcmpiA`，却从不出错 —— 因为归档名全 ASCII，任何 locale 下排序相同。
-只有 `0x44220b`（比较**含日文的资源名**）才会失效。
+旁证：`0x44203d` 的线性查找（比较**归档名**如 `graph_bs.bin`）用的是同一个 `lstrcmpiA`，却从不出错 —— 因为归档名全 ASCII，任何 locale 下排序相同。只有 `0x44220b`（比较**含日文的资源名**）才会失效。
 
 #### 后果
 
@@ -382,15 +362,11 @@ SJIS 字节始终按 CP932 正确解码成 `CHR_夢_幼少`，NTFS 是 Unicode �
 | 原生 `graph_bs.bin` | **8 / 608（1.3%）** |
 | 按当前系统 `lstrcmpiA` 重排后 | **608 / 608（100%）** |
 
-报错现象：`graph_bs/CHR_夢_幼少のオープンに失敗しました`。
-此时归档已成功打开、索引已读入、归档已登记（`[this+0x1188]` 里能看到
-`graph_bs.bin`），只是二分查不到名字。
+报错现象：`graph_bs/CHR_夢_幼少のオープンに失敗しました`。此时归档已成功打开、索引已读入、归档已登记（`[this+0x1188]` 里能看到 `graph_bs.bin`），只是二分查不到名字。
 
 #### 修复
 
-`script/sort_pack_names.py`：用真实 `kernel32!lstrcmpiA` 作比较键，
-重写条目表的 `name_off` 与名字表内容，**数据区不动、文件大小不变**。
-重排后相邻项无「比较相等但字节不同」的情况，排序稳定。
+`script/sort_pack_names.py`：用真实 `kernel32!lstrcmpiA` 作比较键，重写条目表的 `name_off` 与名字表内容，**数据区不动、文件大小不变**。重排后相邻项无「比较相等但字节不同」的情况，排序稳定。
 
 全部 24 个归档（简中 + 英文）检查结果：只有 `graph_bs.bin` 需要重排。
 
@@ -406,9 +382,7 @@ HD 引擎按 HD 坐标绘制。喂给它 SD 尺寸的立绘时，立绘缩在屏
 | 中文脚本 | HD 尺寸 | 正常 |
 | 官方 HD（英文 depot）| HD 尺寸 | 正常 |
 
-关键对照：**用未经任何修改的官方 `HoshiMemo_HD.exe` + 官方 HD 脚本、
-但拿简中 depot 的 `graph_bs/` 当素材，异常一样出现**
-⇒ 这不是补丁引入的，也不受编码补丁影响，而是「HD 脚本坐标 × SD 尺寸立绘」不匹配。
+关键对照：**用未经任何修改的官方 `HoshiMemo_HD.exe` + 官方 HD 脚本、但拿简中 depot 的 `graph_bs/` 当素材，异常一样出现** ⇒ 这不是补丁引入的，也不受编码补丁影响，而是「HD 脚本坐标 × SD 尺寸立绘」不匹配。
 
 素材该取哪一份，见 `doc/05-patch-design.md` §1.2。
 

@@ -48,7 +48,7 @@ def stray_entries(root):
     return out
 
 
-# 补丁安装后 Memoria.exe 的预期值来自 payload/METADATA.json，不硬编码。
+# 补丁安装后 Memoria.exe（触发器）的预期值来自 payload/METADATA.json，不硬编码。
 import json as _json  # noqa: E402
 
 _META = _json.load(open(os.path.join(HERE, "payload", "METADATA.json"), encoding="utf-8"))
@@ -87,8 +87,8 @@ def main():
         if a == b:
             print(f"[ OK ] {name:20} {a[:16]}")
         elif name == "Memoria.exe" and a.startswith(PATCHED_MEMORIA):
-            # 本补丁有意替换的二进制，不算偏差
-            print(f"[ OK ] {name:20} {a[:16]}  （补丁版 HD 引擎，已安装）")
+            # 本补丁有意替换的二进制（32 位触发器），不算偏差
+            print(f"[ OK ] {name:20} {a[:16]}  （32 位触发器，已安装）")
         else:
             print(f"[FAIL] {name:20} 与官方不一致 live={a[:16]} ref={b[:16]}")
             problems.append(name)
@@ -132,7 +132,7 @@ def main():
     if problems:
         print(f"结论：存在 {len(problems)} 处偏差，需要还原")
         return 1
-    print("结论：没有实验残留；二进制层为已安装补丁状态（Memoria.exe）")
+    print(f"结论：没有实验残留；二进制层为已安装补丁状态（Memoria.exe 触发器）")
     return 0
 
 

@@ -18,7 +18,7 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(HERE, "tool"))
 import paths  # noqa: E402
 
-# 校验和一律读 payload/METADATA.json（由 patch_exe.py --apply 生成），
+# 校验和一律读 payload/METADATA.json（由 build_trigger.py 生成），
 # 不在代码里硬编码。
 import json as _json  # noqa: E402
 
@@ -28,7 +28,8 @@ OFFICIAL_FILES = [
     "HoshiMemo_HD.exe", "Hoshimemo_HD.hcb", "Memoria.hcb",
     "cursor1.ani", "cursor2.ani",
 ]
-SRC_HD = META["source_sha256"]
+TARGET_EXE = META["target"]["exe"]
+SRC_HD = META["target"]["sha256"]
 
 RESULTS = []
 
@@ -61,8 +62,23 @@ def main():
     payload = paths.PAYLOAD
     files = sorted(os.listdir(payload)) if os.path.isdir(payload) else []
     top = [f for f in files if f not in ("METADATA.json", "assets")]
-    check("payload 顶层恰好 2 个二进制（METADATA / assets 不计）",
+    check("payload 顶层恰好 2 个文件（METADATA / assets 不计）",
           sorted(top) == sorted(EXPECT), str(files))
+
+    # 触发器必须是 32 位（i386），与被改写的目标 exe 同架构
+    trig = os.path.join(payload, "Memoria.exe")
+    if os.path.isfile(trig):
+        with open(trig, "rb") as f:
+            hdr = f.read(0x40)
+        pe_off = int.from_bytes(hdr[0x3C:0x40], "little")
+        with open(trig, "rb") as f:
+            f.seek(pe_off)
+            pe_sig = f.read(6)
+        machine = int.from_bytes(pe_sig[4:6], "little")
+        check("Memoria.exe 是 i386 触发器（与目标同架构）",
+              machine == 0x014C, hex(machine))
+        check("payload 不含引擎副本（触发器远小于 625 KB）",
+              os.path.getsize(trig) < 200 * 1024, f"{os.path.getsize(trig)} B")
     dlls = [f for f in files if f.lower().endswith(".dll")]
     check("payload 零 DLL", not dlls, str(dlls))
 
@@ -130,19 +146,19 @@ def main():
               f"dll={has_dll} init={has_init}")
 
     # ---------- SC4: 补丁可复现 ----------
-    section("SC4 补丁可由官方 HD 引擎复现")
-    src = os.path.join(HERE, "backup", "original", "HoshiMemo_HD.exe")
+    section("SC4 触发器可由官方 HD 引擎复现")
+    src = os.path.join(HERE, "backup", "original", TARGET_EXE)
     if os.path.isfile(src):
-        check("补丁源是官方 HD 引擎", sha256(src) == SRC_HD, sha256(src)[:16])
+        check(f"补丁源是官方 {TARGET_EXE}", sha256(src) == SRC_HD, sha256(src)[:16])
     else:
-        check("补丁源存在", False, "backup/original/HoshiMemo_HD.exe 缺失")
-    r = subprocess.run([sys.executable, os.path.join(HERE, "script", "patch_exe.py"), "--apply"],
+        check("补丁源存在", False, f"backup/original/{TARGET_EXE} 缺失")
+
+    # 触发器不改官方 exe，因此这里复现的是：补丁点仍能从官方 exe 推导出来，
+    # 且 payload 与 METADATA 一致。--check 不重新编译，只做校验。
+    r = subprocess.run([sys.executable, os.path.join(HERE, "script", "build_trigger.py"), "--check"],
                        capture_output=True, text=True, encoding="utf-8", errors="replace")
-    got = ""
-    for line in r.stdout.splitlines():
-        if "SHA-256" in line and len(line.split()[-1]) == 64:
-            got = line.split()[-1]
-    check("patch_exe --apply 复现出同一 exe", got == EXPECT["Memoria.exe"], got[:16] if got else "无输出")
+    check("build_trigger --check 通过", r.returncode == 0,
+          (r.stdout or "").strip().splitlines()[-1] if r.stdout.strip() else "无输出")
 
     # ---------- SC4: hcb 往返 ----------
     section("SC4 hcb 解包→封包零改动往返")

@@ -1,24 +1,31 @@
-"""安装 / 卸载 / 校验 HoshiMemo HD 简体中文补丁（零 DLL 形态）。
+"""安装 / 卸载 / 校验 HoshiMemo HD 简体中文补丁（零 DLL 触发器形态）。
 
 补丁形态（详见 doc/05-patch-design.md）
 ----------------------------------------
-只往游戏目录放 2 个文件，不需要任何代理 DLL，也不需要分发系统 DLL：
+往游戏目录放 2 个文件，官方 exe 一个字节都不改：
 
-  Memoria.exe   打过 2 处等长字节补丁的官方 HD 引擎
-                （Steam 启动项 Memoria.exe 由此从 SD 变为 HD）
+  Memoria.exe   32 位触发器：以挂起方式启动官方 HoshiMemo_HD.exe，
+                在其入口代码执行前改写 2 处硬编码立即数，随后放行
   .cn.hcb       GBK 编码的简体中文脚本（前导点命名，字典序最前）
 
-素材层（638 个原生 HD 立绘/CG）随包分发在 payload/assets/，装到游戏目录的
-graph_bs/ 与 graph/ 松散位置。必须自带的原因是 Steam 同一 appid 同时只能装
-一种语言，用户装简中版就没有英文版文件。
+为什么是触发器而不是「存一份改过的引擎副本」
+------------------------------------------
+- 官方 HoshiMemo_HD.exe 保持逐字节原样，随时可直接启动玩原版
+- payload 只带一个 53 KB 的触发器，不必分发 625 KB 引擎副本
+- 改的是官方常量，改完引擎走完全正常的代码路径：无 hook、无 DLL 注入
+- Steam 验证完整性不会破坏本补丁（它只还原 Memoria.exe，我们本来就覆盖它）
 
-为什么是 Memoria.exe
+为什么触发器是 32 位
 --------------------
-- 英文 depot 的 Memoria.exe 与 HoshiMemo_HD.exe 字节完全相同，说明官方原本就让
-  Memoria.exe = HD 引擎；简中 depot 把它换成 2009 年 SD 构建才是异常。
-- Steam 按文件名启动，启动项不可改，所以要让 Steam 走 HD 只能换这个文件。
-- 两个 exe 都不含 steam_api.dll / SteamAPI_Init 导入，因此替换不涉及成就与
-  Steam 计数逻辑；云存档按 appid 同步 save/ 目录，与 exe 文件名无关。
+与目标 exe 同架构（官方 HD 引擎是 i386/PE32），不依赖任何 64 位组件，
+子系统版本 4.0（比游戏本身的 5.0 更宽松）。构建用 msvcrt 版工具链：
+msvcrt 从 Windows 95 起就有，ucrt 要 Win10 的 Universal CRT。
+
+对官方引擎的要求
+----------------
+安装与校验都断言 ``HoshiMemo_HD.exe`` 与 ``backup/original/`` 逐字节一致。
+期望哈希记录在 ``payload/METADATA.json`` 的 ``target`` 段，不在本文件硬编码。
+若 Steam 更新过引擎导致补丁点不再匹配，触发器会明确报错中止，不会改一半继续跑。
 
 脚本选择机制
 ------------
@@ -54,7 +61,7 @@ PAYLOAD = paths.PAYLOAD
 # 本机取值见不入库的 AGENTS.local.md。
 GAME_DIRS = [paths.GAME_DIR]
 
-# 校验和全部来自 payload/METADATA.json（由 patch_exe.py --apply 生成），
+# 校验和全部来自 payload/METADATA.json（由 build_trigger.py 生成），
 # 不在脚本里硬编码 —— 补丁一旦变化只需重新生成 METADATA。
 META_PATH = os.path.join(PAYLOAD, "METADATA.json")
 
@@ -70,21 +77,25 @@ META = load_meta()
 # payload 里的文件名就是目标文件名（Memoria.exe 会被覆盖）
 FILES = sorted(META["files"])
 
-# 目录内所有 *.hcb 都会参与 FindFirstFileA 的比较；这里列出本补丁关心的两个，
+# 目标引擎：本补丁依赖它存在且未被改动
+TARGET_EXE = META["target"]["exe"]
+TARGET_SHA = META["target"]["sha256"]
+
+# 目录内所有 *.hcb 都会参与 FindFirstFileA 的比较；这里列出本补丁关心的几个，
 # 用来确认「谁会被选中」。
 SCRIPT_SLOTS = [".cn.hcb", "Hoshimemo_HD.hcb", "Memoria.hcb"]
 
 # 本补丁不应触碰的官方文件；校验方式是「与 backup/original 逐字节比对」，
 # 不在脚本里写死哈希。
 OFFICIAL_FILES = [
-    "HoshiMemo_HD.exe", "Hoshimemo_HD.hcb", "Memoria.hcb",
+    TARGET_EXE, "Hoshimemo_HD.hcb", "Memoria.hcb",
     "cursor1.ani", "cursor2.ani",
 ]
 
 
 def find_game_dir():
     for d in GAME_DIRS:
-        if os.path.isdir(d) and os.path.isfile(os.path.join(d, "HoshiMemo_HD.exe")):
+        if os.path.isdir(d) and os.path.isfile(os.path.join(d, TARGET_EXE)):
             return d
     return None
 
@@ -97,17 +108,44 @@ def sha256(path):
     return h.hexdigest()
 
 
+def check_target_exe(game, verbose=True):
+    """官方 HD 引擎必须原样存在。返回 (ok, 说明)。"""
+    p = os.path.join(game, TARGET_EXE)
+    if not os.path.isfile(p):
+        if verbose:
+            print(f"  [失败] 缺少 {TARGET_EXE}")
+            print(f"         本补丁不携带引擎副本，需要游戏目录里的官方原文件。")
+            print(f"         请用 Steam「验证文件完整性」恢复后再安装。")
+        return False, "缺失"
+    got = sha256(p)
+    if got != TARGET_SHA:
+        if verbose:
+            print(f"  [失败] {TARGET_EXE} 与预期不符")
+            print(f"         期望 {TARGET_SHA[:16]}")
+            print(f"         实际 {got[:16]}")
+            print(f"         触发器要求的补丁点已经对不上，改一半继续跑只会得到乱码，")
+            print(f"         所以这里直接拒绝。请用 Steam 验证完整性恢复官方文件。")
+        return False, got[:16]
+    if verbose:
+        print(f"  [OK]   {TARGET_EXE:22} {got[:16]}")
+    return True, got[:16]
+
+
 def cmd_status(game):
     print(f"游戏目录: {game}")
     print()
+    print("补丁文件:")
     for name in FILES:
         dst = os.path.join(game, name)
         if not os.path.isfile(dst):
-            print(f"[缺失] {name}")
+            print(f"  [缺失] {name}")
             continue
         got = sha256(dst)
         want = META["files"][name]["sha256"]
-        print(f"[{'一致' if got == want else '不同'}] {name:22} {got[:16]}")
+        print(f"  [{'一致' if got == want else '不同'}] {name:22} {got[:16]}")
+    print()
+    print(f"目标引擎（本补丁依赖其原样存在）:")
+    check_target_exe(game)
     print()
     print("官方文件（不应被本补丁触碰，逐个与 backup/original 比对）:")
     ok = True
@@ -133,15 +171,15 @@ def cmd_install(game, with_assets=False):
     print(f"安装到: {game}")
     print()
 
-    # 记录原始 Memoria.exe，方便卸载时判断
-    mem = os.path.join(game, "Memoria.exe")
-    if os.path.isfile(mem):
-        got = sha256(mem)
-        if got == META["files"]["Memoria.exe"]["sha256"]:
-            print("  Memoria.exe 已是补丁版，将覆盖重写")
-        else:
-            print(f"  当前 Memoria.exe 校验和 {got[:16]}，将被替换为补丁版 HD 引擎")
+    print("第 1 步：确认官方 HD 引擎原样存在")
+    ok, _ = check_target_exe(game)
+    if not ok:
+        print()
+        print("安装中止：本补丁不携带引擎副本，必须在官方原文件上工作。")
+        return 1
+    print()
 
+    print("第 2 步：写入补丁文件")
     for name in FILES:
         src = os.path.join(PAYLOAD, name)
         dst = os.path.join(game, name)
@@ -149,7 +187,8 @@ def cmd_install(game, with_assets=False):
             print(f"  [错误] payload 缺少 {name}")
             return 1
         shutil.copyfile(src, dst)
-        print(f"  写入 {name:22} {os.path.getsize(dst):>9} B")
+        note = "（触发器，官方引擎不改）" if name == TARGET_EXE else ""
+        print(f"  写入 {name:22} {os.path.getsize(dst):>9} B{note}")
 
     print()
     if with_assets:
@@ -157,10 +196,10 @@ def cmd_install(game, with_assets=False):
         # 包里没有才退回读本机英文语言环境。
         has_payload = os.path.isdir(os.path.join(HERE, "payload", "assets"))
         if has_payload:
-            print("第 2 步：安装素材层（来自 payload/assets/，638 个原生 HD）")
+            print("第 3 步：安装素材层（来自 payload/assets/，638 个原生 HD）")
             rc = _run_assets("--apply-from-payload")
         else:
-            print("第 2 步：安装素材层（payload/assets/ 不存在，改读本机英文语言环境）")
+            print("第 3 步：安装素材层（payload/assets/ 不存在，改读本机英文语言环境）")
             rc = _run_assets("--apply")
         if rc != 0:
             print("  [失败] 素材层未应用；二进制层已就绪，游戏仍可进入（立绘会是 SD 尺寸）")
@@ -178,7 +217,7 @@ def cmd_install(game, with_assets=False):
 def _run_assets(flag):
     """调起 apply_hd_assets.py（避免把 200 行素材逻辑复制进本文件）。"""
     import subprocess
-    sys.stdout.flush()          # 否则子进程输出会插到本进程未刷新的缓冲之前
+    sys.stdout.flush()          # 否则子进程输出会插到本进程未刷新缓冲之前
     script = os.path.join(HERE, "script", "apply_hd_assets.py")
     return subprocess.call([sys.executable, script, flag])
 
@@ -198,13 +237,19 @@ def cmd_uninstall(game, with_assets=False):
         print("还原素材层（从 backup/asset_restore/ 回拷官方原图）")
         _run_assets("--restore")
     print("卸载完成。")
-    print("注意：Memoria.exe 已删除，需 Steam「验证文件完整性」把它恢复成简中 SD 构建。")
+    print(f"注意：{TARGET_EXE} 全程未被本补丁修改，卸载后它仍是官方原文件；")
+    print("      Memoria.exe 已删除，Steam「验证文件完整性」会把它恢复成简中 SD 构建。")
     return 0
 
 
 def cmd_verify(game):
     ok = True
     print(f"游戏目录: {game}")
+    print()
+    print("目标引擎原样存在（触发器依赖）:")
+    good, _ = check_target_exe(game)
+    ok = ok and good
+
     print()
     print("补丁文件:")
     for name in FILES:
@@ -247,8 +292,9 @@ def cmd_verify(game):
         print(f"  [{mark}] {s}")
     if present:
         print(f"  → 生效: {present[0]}")
-        if "patch.hcb" not in present:
-            print("  [注意] patch.hcb 缺失，回退到了备槽")
+        if present[0] != ".cn.hcb":
+            print("  [失败] .cn.hcb 缺失，被其它脚本抢先")
+            ok = False
     else:
         print("  [失败] 目录内没有中文脚本，游戏会加载官方脚本")
         ok = False
@@ -260,7 +306,7 @@ def cmd_verify(game):
     print()
     print("无 DLL 注入:")
     leftovers = [f for f in os.listdir(game)
-                 if f.lower() in ("d3dx9_31.dll", "d3dx9_31_orig.dll")]
+                 if f.lower() in ("d3dx9_31.dll", "d3dx9_31_orig.dll", "fvpkernel.dll")]
     if leftovers:
         for f in leftovers:
             print(f"  [失败] 发现遗留 DLL: {f}")
@@ -271,8 +317,9 @@ def cmd_verify(game):
     print()
     if ok:
         print("结论：补丁已正确安装 ——")
-        print(f"        二进制层：Memoria.exe 为 HD 引擎"
-              f"（{len(META['patches'])} 处等长补丁）；官方 exe/hcb/cursor 未改动")
+        print(f"        二进制层：Memoria.exe 为 32 位触发器，"
+              f"运行期改 {len(META['patches'])} 处立即数；")
+        print(f"                  {TARGET_EXE} 保持官方原样（{TARGET_SHA[:16]}）")
         print("        素材层：立绘已 HD，UI 保留简中原尺寸")
         return 0
     print("结论：校验失败")
@@ -321,43 +368,49 @@ def check_assets(game):
         ("graph", "sys_load_M", (556, 16)),
     ]
     for folder, name, want in UI_KEEP:
-        p = os.path.join(game, folder, name)
-        got = dims(p)
-        if got is None:
-            print(f"  [失败] {folder}/{name} 缺失或不是 hzc1")
-            ok = False
-            continue
+        got = dims(os.path.join(game, folder, name))
         if got == want:
-            print(f"  [OK]   {folder}/{name:16} {got[0]}x{got[1]}（UI 未被英文覆盖）")
+            print(f"  [OK]   UI {name:14} {got}")
         else:
-            print(f"  [失败] {folder}/{name:16} {got[0]}x{got[1]} != {want[0]}x{want[1]}（UI 被英文覆盖了）")
+            print(f"  [失败] UI {name:14} {got} != {want}（被英文素材覆盖？）")
             ok = False
     return ok
 
 
 def main(argv):
-    args = [a for a in argv[1:] if not a.startswith("--")]
-    flags = {a for a in argv[1:] if a.startswith("--")}
-    if len(args) != 1 or args[0] not in ("install", "uninstall", "status", "verify"):
+    if len(argv) < 2:
         print(__doc__)
         return 2
-    if flags - {"--with-assets"}:
-        print(f"未知参数: {sorted(flags - {'--with-assets'})}")
-        print(__doc__)
-        return 2
+    cmd = argv[1]
+    with_assets = "--with-assets" in argv
 
+    if cmd == "status":
+        game = find_game_dir()
+        if game is None:
+            print(f"找不到游戏目录（需要含 {TARGET_EXE}）：{GAME_DIRS}")
+            return 1
+        return cmd_status(game)
+
+    # 卸载时官方引擎可能已缺失，不强制要求它存在
     game = find_game_dir()
-    if not game:
-        print("找不到游戏目录，请检查 GAME_DIRS")
+    if game is None:
+        for d in GAME_DIRS:
+            if os.path.isdir(d):
+                game = d
+                break
+    if game is None:
+        print(f"找不到游戏目录：{GAME_DIRS}")
         return 1
 
-    cmd = args[0]
-    with_assets = "--with-assets" in flags
-    if cmd in ("install", "uninstall"):
-        return {"install": cmd_install, "uninstall": cmd_uninstall}[cmd](game, with_assets)
-    if with_assets:
-        print(f"--with-assets 只对 install / uninstall 有效，忽略。\n")
-    return {"status": cmd_status, "verify": cmd_verify}[cmd](game)
+    if cmd == "install":
+        return cmd_install(game, with_assets)
+    if cmd == "uninstall":
+        return cmd_uninstall(game, with_assets)
+    if cmd == "verify":
+        return cmd_verify(game)
+
+    print(__doc__)
+    return 2
 
 
 if __name__ == "__main__":

@@ -2,17 +2,12 @@
 
 ## 项目目的
 
-让 Steam 版《星空的记忆 -Wish upon a shooting star HD-》（appid 715580）的**简体中文语言环境**
-在 **HD 引擎 + 1920×1080** 下正常游玩：中文可读、UI 对齐、不再 800×600 裁切，
-并且**素材全部使用原生 HD**。
+让 Steam 版《星空的记忆 -Wish upon a shooting star HD-》（appid 715580）的**简体中文语言环境** 在 **HD 引擎 + 1920×1080** 下正常游玩：中文可读、UI 对齐、不再 800×600 裁切，并且**素材全部使用原生 HD**。
 
 交付分两层，彼此独立：
 
-- **二进制层（新增 2 个文件）**：`Memoria.exe` = 官方 HD 引擎 + **2 处**等长字节补丁；
-  `.cn.hcb` = GBK 中文脚本（前导点命名）。零 DLL、不分发系统 DLL、不改 Steam 启动项。
-  `HoshiMemo_HD.exe`、`Hoshimemo_HD.hcb`、`Memoria.hcb`、`cursor*.ani` 保持原样。
-- **素材层（不新增文件，只替换本机已有图像）**：用本机英文语言环境的原生 HD 素材
-  覆盖简中 depot 的 SD 素材，UI 图形（内嵌文字）不动。零放大，可完整还原。
+- **二进制层（新增 2 个文件，不改官方文件）**：`Memoria.exe` = **32 位触发器** （挂起启动官方 HD 引擎，运行期改 **2 处**立即数）；`.cn.hcb` = GBK 中文脚本（前导点命名）。零 DLL、不分发系统 DLL、不改 Steam 启动项、不改官方 exe 任何字节。 `HoshiMemo_HD.exe`、`Hoshimemo_HD.hcb`、`Memoria.hcb`、`cursor*.ani` 保持原样。
+- **素材层（不新增文件，只替换本机已有图像）**：用本机英文语言环境的原生 HD 素材覆盖简中 depot 的 SD 素材，UI 图形（内嵌文字）不动。零放大，可完整还原。
 
 详见 `doc/05-patch-design.md`。
 
@@ -20,9 +15,7 @@
 
 ## 技术背景（结论速查）
 
-细节与证据见 `doc/`：`01-baseline.md`（depot 与文件差异）、`02-hcb-format.md`（容器格式）、
-`03-engine-mechanics.md`（脚本选择/编码/素材）、`04-lessons-learned.md`（踩坑）、
-`05-patch-design.md`（补丁形态与验收）。
+细节与证据见 `doc/`：`01-baseline.md`（depot 与文件差异）、`02-hcb-format.md`（容器格式）、 `03-engine-mechanics.md`（脚本选择/编码/素材）、`04-lessons-learned.md`（踩坑）、 `05-patch-design.md`（补丁形态与验收）。
 
 | 项 | 结论 |
 |---|---|
@@ -32,7 +25,8 @@
 | HD 引擎选脚本 | `FindFirstFileA("*.hcb")` 取**字典序第一个**；**无 `FindNextFileA`**，不遍历、不回退 |
 | 脚本优先级 | 文件系统枚举顺序，`.` = 0x2E 排在所有字母前 ⇒ 前导点命名 `.cn.hcb` 必然命中 |
 | SD 引擎选脚本 | 硬编码字面量 `Memoria.hcb`（VA `0x45ebc8`），改名无效 |
-| 必须改的常量 | `0x4c4df`（代码页 932→936）+ `0x2c62e`（charset `0x80`→`0x86`）；缺一不可 |
+| 必须改的常量 | `0x4c4df`（代码页 932→936）+ `0x2c62e`（charset `0x80`→`0x86`）；缺一不可。
+  文件偏移→RVA 换算：`0x4d0df` / `0x2d22e`（触发器按 RVA 定位）|
 | 刻意不改 | `0x5b94d`（文件名转换代码页）必须保持 **932**，否则资源名拼错 |
 | 字体需换吗 | **不需要**。强制换字体后画面逐像素不变 |
 | UI 坐标需适配吗 | **不需要**。CN 脚本已是 HD 坐标基准 |
@@ -44,6 +38,10 @@
 | HD 立绘来源 | 只有英文语言环境；R18 补丁里 `CHR_` 为 0，无立绘 |
 | 素材如何分区 | 立绘 + CG **语言无关可混用**；UI（`menu_*`/`sys_*`/`fc_*_help`/`opt_*_pts`）内嵌文字**不动** |
 | 能否代理 DLL | 可代理导入项全是系统组件，需再分发系统 DLL ⇒ **不做** |
+| 触发器如何施加补丁 | 挂起子进程 → `NtQueryInformationProcess` 取 PEB → 改 2 个立即数 → 放行 |
+| 触发器为何 32 位 | 与目标同架构（官方 HD 引擎是 i386）；子系统 4.0，msvcrt 依赖 |
+| 触发器要驻留吗 | **不要**。Steam 沿进程链跟到子进程，`Game process removed` 报子进程 PID |
+| 官方 HD 引擎能否被改 | **不能**。触发器靠它的原始字节做补丁点校验，改过即报错中止 |
 
 ## 工程约定
 
@@ -59,26 +57,21 @@
 | 踩坑与返工教训 | `doc/04-lessons-learned.md` |
 | 补丁形态、字节改动表、验收方式 | `doc/05-patch-design.md` |
 
-**文档写法**：只写**当前成立的最新结论**与可复跑步骤；**不写过程叙述，不保留废弃方案**。
-过程证据放 `tmp/`（不提交），唯一例外是 `doc/04-lessons-learned.md`。
-**不保留截图证据**：客观断言用可复跑命令（`GetClientRect`、`GetWindowTextW`、
-`soak_test.py` 的记录、素材头部宽高），不用人眼判读的图片。
+**文档写法**：只写**当前成立的最新结论**与可复跑步骤；**不写过程叙述，不保留废弃方案**。过程证据放 `tmp/`（不提交），唯一例外是 `doc/04-lessons-learned.md`。 **不保留截图证据**：客观断言用可复跑命令（`GetClientRect`、`GetWindowTextW`、 `soak_test.py` 的记录、素材头部宽高），不用人眼判读的图片。
 
 ### 2. 目录与脚本组织
 
 ```
-tool/        长期复用的库（hcb 读写、反汇编、路径约定）
+tool/        长期复用的库（hcb 读写、反汇编、路径约定）+ 触发器 C 源码 trigger.c
 script/      项目流程脚本（生成/安装/校验/稳定性）
-payload/     补丁包内容（Memoria.exe + .cn.hcb + METADATA.json）
+payload/     补丁包内容（Memoria.exe 触发器 + .cn.hcb + METADATA.json）
 resource/    可复用的数据产物（基线差异清单、证据记录）
 doc/         自包含的技术文档
 backup/      改动游戏目录前的原始文件备份（不进版本控制）
 tmp/         解包、一次性脚本、实验产物（不进版本控制）
 ```
 
-- 路径统一走 `tool/paths.py`，不要硬编码盘符。解析顺序：
-  环境变量 `HOSHIMEMO_GAME_DIR` / `HOSHIMEMO_GAME_DIR_EN` / `HOSHIMEMO_ENGINES`
-  → 工程根的 `paths.local.json` → 报错并提示怎么配
+- 路径统一走 `tool/paths.py`，不要硬编码盘符。解析顺序：环境变量 `HOSHIMEMO_GAME_DIR` / `HOSHIMEMO_GAME_DIR_EN` / `HOSHIMEMO_ENGINES` → 工程根的 `paths.local.json` → 报错并提示怎么配
 - Python 脚本用 `python` 执行（禁止 `python3`），不写 shebang
 - **一次性/探测脚本用后移入 `tmp/`**，不留在 `script/`
 
@@ -86,7 +79,8 @@ tmp/         解包、一次性脚本、实验产物（不进版本控制）
 
 | 脚本 | 作用 |
 |---|---|
-| `script/patch_exe.py` | 由官方 HD 引擎生成 `payload/Memoria.exe` + 刷新 `METADATA.json`（`--apply` / `--check`）|
+| `script/build_trigger.py` | 由官方 HD 引擎校验补丁点 + 编译 32 位触发器到 `payload/Memoria.exe`，并刷新 `METADATA.json`（`--apply` 默认 / `--check`）|
+| `script/install_i686_toolchain.py` | 把 i686 mingw-w64（msvcrt 版）装进 conda 环境（需管理员权限，只需一次）|
 | `script/patch_ctl.py` | 二进制层 install / uninstall / status / verify（`--with-assets` 连素材层一起）|
 | `script/apply_hd_assets.py` | 素材层：用英文语言环境的原生 HD 覆盖 SD（`--plan` / `--apply` / `--restore`）|
 | `script/selftest.py` | **一键复跑全部关键断言**，审计入口；rc=0 即全绿 |
@@ -99,23 +93,17 @@ tmp/         解包、一次性脚本、实验产物（不进版本控制）
 
 ### 2.1 本机配置不入库
 
-受控文件（`README.md`、`AGENTS.md`、`doc/`、脚本注释与示例）里，凡涉及本机取值
-一律用占位符：`<游戏目录>` / `<英文语言环境>` / `<第三方方案>` / `<日版汉化参考>` /
-`<R18 补丁>` / `<参考仓库>` / `<环境名>`。
+受控文件（`README.md`、`AGENTS.md`、`doc/`、脚本注释与示例）里，凡涉及本机取值一律用占位符：`<游戏目录>` / `<英文语言环境>` / `<第三方方案>` / `<日版汉化参考>` / `<R18 补丁>` / `<参考仓库>` / `<环境名>`。
 
-实际取值（绝对路径、conda 环境名、包版本）只记在**不入库**的 `AGENTS.local.md`
-与 `paths.local.json`（`*.local.*` 已 gitignore）。
+实际取值（绝对路径、conda 环境名、包版本）只记在**不入库**的 `AGENTS.local.md` 与 `paths.local.json`（`*.local.*` 已 gitignore）。
 
-项目外的参考资产（第三方方案、R18 补丁、攻略资料）**放在补丁目录之外**，
-只读引用，不纳入版本控制，也不复制进来。
+项目外的参考资产（第三方方案、R18 补丁、攻略资料）**放在补丁目录之外**，只读引用，不纳入版本控制，也不复制进来。
 
 需要反汇编时从 `tool/disasm.py` 导入，不要直接 `from capstone import …`。
 
 ### 3. 校验和来源
 
-**不在脚本或文档里硬编码哈希。** `payload/METADATA.json` 由 `patch_exe.py --apply`
-生成并随 payload 分发，记录：补丁源哈希、每处补丁的偏移与原值/新值、payload 内每个文件的
-大小与 SHA-256。安装与校验脚本一律从它读取。
+**不在脚本或文档里硬编码哈希。** `payload/METADATA.json` 由 `build_trigger.py` 生成并随 payload 分发，记录：触发器哈希、**目标 exe 的期望哈希**、每处补丁的 RVA/文件偏移与原值/新值、payload 内每个文件的大小与 SHA-256。安装与校验脚本一律从它读取。
 
 ### 4. 实验安全规则
 
@@ -125,8 +113,7 @@ tmp/         解包、一次性脚本、实验产物（不进版本控制）
 4. 实验后立即还原，并逐个比对 SHA-256
 5. 临时投放的文件必须显式删除并复查目录
 6. 素材层改动会自动备份到 `backup/asset_restore/`，`--restore` 可完整还原
-7. **测量前先做对照实验**：任何"引擎读了什么"的观测（如 atime）都要先证明
-   观测手段本身不产生假阳性
+7. **测量前先做对照实验**：任何"引擎读了什么"的观测（如 atime）都要先证明观测手段本身不产生假阳性
 
 ### 5. 改字节的规则
 
@@ -138,11 +125,16 @@ tmp/         解包、一次性脚本、实验产物（不进版本控制）
 
 ## 技术栈
 
-- **语言**：Python
+- **语言**：Python（构建/校验脚本）+ C（触发器，约 300 行）
 - **编码**：Shift-JIS（脚本内资源名）、GBK（中文脚本正文）、UTF-8（文档）
 - **脚本容器**：`.hcb`（u32 code_size + 指令流 + header，详见 `doc/02-hcb-format.md`）
 - **图像容器**：`hzc1`（magic + u32 解压字节数 + 宽高 + zlib 流）
-- **补丁方式**：等长字节替换，零 DLL
+- **补丁方式**：等长字节替换，零 DLL；改动施加在内存（触发器），不落盘改官方文件
+- **触发器工具链**：i686 mingw-w64（msvcrt 版），装在 conda 环境内 `mingw32/`
+
+> 本机 conda 自带的 m2w64 只有 x86_64 目标，**不能**编 32 位目标：
+> `dlltool -m i386` 会产出错误的 amd64 哨兵成员，`ld` 直接拒绝整份归档。
+> 实数踩坑见 `doc/04-lessons-learned.md`。
 
 ## 参考文档
 
@@ -151,4 +143,4 @@ tmp/         解包、一次性脚本、实验产物（不进版本控制）
 | 引擎知识 | [akerou/fvp](https://github.com/akerou/fvp)、[xmoezzz/rfvp](https://github.com/xmoezzz/rfvp) |
 | 工程结构 / 文档体系 | `../../If_My_Heart_Had_Wings_Flight_Diary/If_My_Heart_Had_Wings_Flight_Diary_Content_Restoration_Patch/` |
 | hook 型补丁架构 | `../../MashiroiroSymphonyFHD/` |
-| DLL 注入型补丁架构（已评估放弃） | `../../Aoi_Tori/` |
+| 触发器架构参考（同为启动器，但它走 DLL 注入） | `../../Aoi_Tori/` |
