@@ -6,7 +6,7 @@
 
 交付分两层，彼此独立：
 
-- **二进制层（新增 2 个文件，不改官方文件）**：`Memoria.exe` = **32 位触发器** （挂起启动官方 HD 引擎，运行期改 **2 处**立即数）；`.cn.hcb` = GBK 中文脚本（前导点命名）。零 DLL、不分发系统 DLL、不改 Steam 启动项、不改官方 exe 任何字节。 `HoshiMemo_HD.exe`、`Hoshimemo_HD.hcb`、`Memoria.hcb`、`cursor*.ani` 保持原样。
+- **二进制层（新增 2 个文件，不改官方文件）**：`Memoria.exe` = **32 位触发器** （挂起启动官方 HD 引擎，运行期改 **3 处**立即数）；`.cn.hcb` = GBK 中文脚本（前导点命名）。零 DLL、不分发系统 DLL、不改 Steam 启动项、不改官方 exe 任何字节。 `HoshiMemo_HD.exe`、`Hoshimemo_HD.hcb`、`Memoria.hcb`、`cursor*.ani` 保持原样。
 - **素材层（不新增文件，只替换本机已有图像）**：用本机英文语言环境的原生 HD 素材覆盖简中 depot 的 SD 素材，UI 图形（内嵌文字）不动。零放大，可完整还原。
 
 详见 `doc/05-patch-design.md`。
@@ -25,7 +25,8 @@
 | HD 引擎选脚本 | `FindFirstFileA("*.hcb")` 取**字典序第一个**；**无 `FindNextFileA`**，不遍历、不回退 |
 | 脚本优先级 | 文件系统枚举顺序，`.` = 0x2E 排在所有字母前 ⇒ 前导点命名 `.cn.hcb` 必然命中 |
 | SD 引擎选脚本 | 硬编码字面量 `Memoria.hcb`（VA `0x45ebc8`），改名无效 |
-| 必须改的常量 | `0x4c4df`（代码页 932→936）+ `0x2c62e`（charset `0x80`→`0x86`）；缺一不可。
+| 必须改的常量 | `0x4c4df`（代码页 932→936）+ `0x2c62e`（`CreateFontA` charset `0x80`→`0x86`）；缺一不可。
+| 字体枚举 | `0x43764`（`EnumFontFamiliesExA` 的 `lfCharSet` `0x80`→`0x86`）只影响字体选择器可见字体数（61→117），不影响渲染 |
   文件偏移→RVA 换算：`0x4d0df` / `0x2d22e`（触发器按 RVA 定位）|
 | 刻意不改 | `0x5b94d`（文件名转换代码页）必须保持 **932**，否则资源名拼错 |
 | 字体需换吗 | **不需要**。强制换字体后画面逐像素不变 |

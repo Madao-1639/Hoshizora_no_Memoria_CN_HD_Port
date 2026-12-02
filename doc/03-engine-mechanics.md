@@ -137,11 +137,57 @@ FindFirstFileA('*.hcb') -> '.cn.hcb'
 ```
 
 ### 3.3 字体 charset
-`CreateFontA` 的 charset 参数是硬编码立即数。HD exe 有两处 `push 0x80` （0x80 = `SHIFTJIS_CHARSET`）：
-| 文件偏移 | VA | 上下文 | 是否需要改 |
+
+引擎里与字体字符集相关的硬编码立即数有**两处**，但它们的作用面完全不同，不可混为一谈。
+
+#### 事实：两个 API 各只有一个调用点
+
+| API | IAT | 调用点数 | 调用点 |
 |---|---|---|---|
-| `0x2c62e` | `0x42d22e` | 主文字字体参数序列 | **需要**（`0x80`→`0x86`）|
-| `0x43764` | `0x444364` | 另一次字体构造 | 不需要（实测改它无效）|
+| `GDI32!CreateFontA` | `0x45d014` | **1** | `0x42d24d` |
+| `GDI32!EnumFontFamiliesExA` | `0x45d040` | **1** | `0x443c0d` |
+
+后者包在 `0x443bc0` 里，而 `0x443bc0` 本身也只有一个调用点（`0x44436a`）。
+
+#### 两处 `push 0x80` 的真实身份
+
+| 文件偏移 | VA | 立即数所在位置 | 所属 API | 作用面 |
+|---|---|---|---|---|
+| `0x2c62e` | `0x42d22e` | `push` 的立即数 | `CreateFontA` 的 `lfCharSet` | **文本渲染**（必须改）|
+| `0x43764` | `0x444364` | `push` 的立即数 | `EnumFontFamiliesExA` 的 `lfCharSet` | **仅字体枚举** |
+
+两处都是 `68 80 00 00 00` = `push 0x80`，操作码 `0x68` 在 VA 前一字节（`0x42d22d` / `0x444363`），立即数在**操作码后一字节**——这与 `AGENTS.md` 里「改字节的规则」那条一致。
+
+`0x444363` 处的真实指令流：
+
+```asm
+0x00444363  68 80 00 00 00   push 0x80          ; ← 立即数在 0x444364
+0x00444368  8b cf            mov  ecx, edi
+0x0044436a  e8 51 f8 ff ff   call 0x443bc0      ; EnumFontFamiliesExA 包装
+```
+
+而 `0x443bc0` 函数体确认它就是字体枚举：
+
+```asm
+0x00443bd4  call dword ptr [0x45d210]   ; USER32!GetDC
+0x00443be5  call 0x447b70               ; 初始化 LOGFONTA
+0x00443bff  mov  byte ptr [esp+0x33], cl    ; lfCharSet 来自参数
+0x00443c0d  call dword ptr [0x45d040]   ; GDI32!EnumFontFamiliesExA
+0x00443c16  call dword ptr [0x45d1fc]   ; USER32!ReleaseDC
+```
+
+#### 为什么第二处也要改
+
+它**不影响文本渲染**（`GetGlyphOutlineA` 直接用字符码取轮廓，不看 charset），但不改的话，设置菜单的字体选择器里看不到中文字体。客观对比（`EnumFontFamiliesExA` 直接调用，可复跑）：
+
+| `lfCharSet` | 枚举到的字体数 | 典型中文字体 |
+|---|---|---|
+| `0x80` `SHIFTJIS_CHARSET` | 61 | 只有 微软雅黑 / 宋体 / 新宋体 |
+| `0x86` `GB2312_CHARSET` | **117** | + 楷体 / 黑体 / 仿宋 / 幼圆 / 华文全系 / 苹方 / 等线 |
+
+`0x86` 相对 `0x80` **新增 62 个字体族**，只少掉 6 个 `Yu Gothic` 日文字体字重。
+
+因此最终补丁集是 **3 处**，不是 2 处。
 
 ### 3.4 纯数据方案在 HD 上渲染中文失败
 用**未修改的原版 `HoshiMemo_HD.exe`** + 第三方中文脚本（`<第三方方案>/.Hoshimemo_HD.hcb`，以 `.Hoshimemo_HD.hcb` 投放抢占）启动：
@@ -166,16 +212,19 @@ GGO ch=b0df  ch=b5c4  ch=b2a3  ch=c1a7  ch=d2bb  ch=d1f9  ch=d5e2 …   ← 标�
 
 ### 3.6 最终补丁集
 
-编码只需 2 处常量：
+共 **3 处**常量，全部等长替换：
 
-| 偏移 | 原值 → 新值 | 作用 |
-|---|---|---|
-| `0x4c4df` | `0xa4` → `0xa8` | `?getSystemCP@@YAHH@Z` 在 `esi == -3` 时返回的代码页，932 → 936 |
-| `0x2c62e` | `0x80` → `0x86` | `CreateFontA` 的 charset，SJIS → GB2312 |
+| 文件偏移 | RVA | 原值 → 新值 | 作用 |
+|---|---|---|---|
+| `0x4c4df` | `0x4d0df` | `0xa4` → `0xa8` | `?getSystemCP@@YAHH@Z` 在 `esi == -3` 时返回的代码页，932 → 936 |
+| `0x2c62e` | `0x2d22e` | `0x80` → `0x86` | `CreateFontA` 的 charset，SJIS → GB2312（文本渲染）|
+| `0x43764` | `0x44364` | `0x80` → `0x86` | `EnumFontFamiliesExA` 的 `lfCharSet`（字体枚举）|
+
+前两处缺一不可（§3.2 的 A/B/C/D 四变体实验）；第三处只影响字体选择器能看到多少中文字体，不影响文本渲染。
 
 `0x5b94d`（文件名代码页）**必须保持 932**：脚本资源名是 SJIS 字节，改成 936 会拼出不存在的文件名。详见 `doc/05-patch-design.md` §3。
 
-字体不需要改：官方脚本用的 `M+ 1c` 自带简体字形，或系统 font fallback 已生效。
+字体文件不需要替换：系统字体 fallback 已足够，强制换字体后画面逐像素不变。
 
 #### 官方中文 SD 版用的就是这两处
 

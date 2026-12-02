@@ -29,12 +29,21 @@
       "patch": "86",
       "section": ".text",
       "desc": "CreateFontA charset -> GB2312"
+    },
+    {
+      "rva": "0x44364",
+      "file_offset": "0x43764",
+      "va": "0x444364",
+      "expect": "80",
+      "patch": "86",
+      "section": ".text",
+      "desc": "EnumFontFamiliesExA lfCharSet -> GB2312"
     }
   ],
   "files": {
     "Memoria.exe": {
       "size": 53248,
-      "sha256": "35a0edc1f813b2c41ae5a6e90d17a950168e083dfea0c20aec2e7f1d8edd8f22"
+      "sha256": "2c3e7a922064b1a3e1becc8002d5a44144c5e642c95ef98e2beecd7ab9493196"
     },
     ".cn.hcb": {
       "size": 4787586,

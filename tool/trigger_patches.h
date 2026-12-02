@@ -21,6 +21,7 @@ typedef struct {
 static const TriggerPatch PATCH_TABLE[] = {
     {0x4D0DFUL, 0xA4, 0xA8, "codepage getter 932->936"},   /* 文件 0x4C4DF */
     {0x2D22EUL, 0x80, 0x86, "CreateFontA charset -> GB2312"},   /* 文件 0x2C62E */
+    {0x44364UL, 0x80, 0x86, "EnumFontFamiliesExA lfCharSet -> GB2312"},   /* 文件 0x43764 */
 };
 
 #define NPATCH ((int)(sizeof(PATCH_TABLE) / sizeof(PATCH_TABLE[0])))

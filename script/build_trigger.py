@@ -56,13 +56,16 @@ TRIGGER_NAME = "HoshiMemo HD CN Trigger"
 TRIGGER_VERSION = "1.0"
 
 # 补丁点：文件偏移 + 期望原值 + 新值。
-# 两处缺一不可（doc/03-engine-mechanics.md 3.2）。
+# 三处：前两处缺一不可（doc/03-engine-mechanics.md 3.2）；
+# 第三处只影响字体枚举，不影响文本渲染，但不改的话字体选择器里看不到中文字体。
 # 刻意不含 0x5b94d（文件名转换代码页必须保持 932）。
 PATCH_POINTS = [
     (0x4C4DF, 0xA4, 0xA8,
      "codepage getter 932->936"),
     (0x2C62E, 0x80, 0x86,
      "CreateFontA charset -> GB2312"),
+    (0x43764, 0x80, 0x86,
+     "EnumFontFamiliesExA lfCharSet -> GB2312"),
 ]
 
 

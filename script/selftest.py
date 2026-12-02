@@ -65,6 +65,11 @@ def main():
     check("payload 顶层恰好 2 个文件（METADATA / assets 不计）",
           sorted(top) == sorted(EXPECT), str(files))
 
+    # 三处补丁点必须是当前定稿的那三处（防止误删/误加）
+    want_rva = ["0x4D0DF", "0x2D22E", "0x44364"]
+    got_rva = [p["rva"] for p in META["patches"]]
+    check("补丁点恰为 3 处且 RVA 正确", got_rva == want_rva, str(got_rva))
+
     # 触发器必须是 32 位（i386），与被改写的目标 exe 同架构
     trig = os.path.join(payload, "Memoria.exe")
     if os.path.isfile(trig):
