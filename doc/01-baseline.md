@@ -51,7 +51,6 @@ assert open(p + r"\Memoria.exe", "rb").read() == open(p + r"\HoshiMemo_HD.exe", 
 ## 3. 语言切换带来的文件差异
 
 `script/scan_lang_diff.py` 对两个目录做全量顶层对比（含 SHA-256），结论：
-
 | 状态 | 文件 |
 |---|---|
 | **仅简中版有** | `Memoria.hcb`(3.87 MB)、`graph.bin`(618 MB) |
@@ -60,7 +59,6 @@ assert open(p + r"\Memoria.exe", "rb").read() == open(p + r"\HoshiMemo_HD.exe", 
 | **同名内容相同** | `HoshiMemo_HD.exe`、`Hoshimemo_HD.hcb`(8.61 MB)、`graph_bg.bin`、`graph_vis1.bin`、`graph_vis2.bin`、`se*.bin`、`cursor*.ani`、`FontFix.exe`、`fontfix/` |
 
 要点：
-
 1. **简中 depot 只多给两个文件**：`Memoria.hcb`（SD 版脚本）和 `graph.bin`
    （SD 时代的图像容器：实测 1509 张 `hzc1`，宽 17~1180，**宽 ≥1900 的 0 张**）。
    其余大体积差异都是**同一格式的不同内容**（`graph_vis.bin`/`bgm.bin`/`voice*.bin` 是
@@ -81,14 +79,12 @@ assert open(p + r"\Memoria.exe", "rb").read() == open(p + r"\HoshiMemo_HD.exe", 
 | `Hoshimemo_HD.exe` | 无 Steam 入口，只能手动启动 | — | 1920×1080 |
 
 因此：
-
 - 走默认启动项 → SD 引擎 + 简中脚本 + **同时存在的 HD 尺寸界面图** ⇒ 800×600 窗口里渲染大画面，左上角裁切。
 - 手动开 `HoshiMemo_HD.exe` → HD 引擎 + 英文脚本（简中环境）或 SD 派生中文脚本 ⇒ 中文 UI 按旧坐标系摆放，错位。
 
 ## 5. `.hcb` 的选择机制（重要）
 
 两个 exe 都**不硬编码**脚本文件名：
-
 - `Memoria.exe`：`.rdata` 里有字面量 `Memoria.hcb`（`0x5ebc8`），同时也有 `*.hcb`（`0x57d04`）。
 - `HoshiMemo_HD.exe`：**没有** `Memoria.hcb` 字面量，只有 `*.hcb`（`0x5c5b4`，
   VA `0x45dbb4`），被 `0x382f1` 处的代码引用，配合 `FindFirstFileA` 使用。
@@ -122,10 +118,56 @@ d.find(va.to_bytes(4, "little"))                 # -> 0x382f1
 中文脚本用前导点命名 `.cn.hcb` 抢占 `FindFirstFileA("*.hcb")` 的第一个结果
 （`.` = 0x2E 排在字母前），机制见 `03-engine-mechanics.md` §2。
 
-## 7. 备份
+## 7. `<R18 补丁>/` 的内容
+
+该目录只有两个文件。
+
+### 7.1 `graph.bin`（617 MB）：与简中版字节级相同
+
+| 项 | 数量 |
+|---|---|
+| 归档条目 | 1511（去重内容 1467）|
+| 简中 `graph.bin` 条目 | 1520（去重 1464）|
+| **内容与简中版相同** | **1464 / 1464（100%）** |
+| R18 独有 | **3** |
+
+那 3 个独有条目都是 580×440 的 2×2 宣传图集（CG 拼图 + `MEMORIA` 标题 Logo），
+不是游戏内立绘，脚本不会请求。
+
+⇒ 不提供任何 HD 素材，也不含简中缺失的文件。
+
+### 7.2 `Memoria.hcb`（5,596,734 B）：英文 SD 脚本
+
+| 项 | 值 |
+|---|---|
+| `code_size` | 5,594,706 |
+| imports | **144**（SD 表，缺 `PrimSetSnow` / `Snow` / `SnowStart` / `SnowStop`）|
+| 全角空格字节 | 0x81 0x40（SJIS）|
+| 角色名 | `Mea` / `Mare` / `Komomo`（罗马字）|
+| GBK 中文串 | **0 条** |
+
+⇒ 是**英文 SD 构建**，不是 R18 汉化版。在 HD 引擎下无法运行
+（sysimport 表不匹配，见 §5）。
+
+### 7.3 与 `.cn.hcb` 的剧情关系
+
+`.cn.hcb` 本身**已含成人内容**（第三方基于 HD 引擎做的完整汉化），
+露骨文本约 88~137 条（`私处` / `精液` / `射精` / `乳房` 等）。
+R18 那份英文脚本的露骨程度反而更低，`breasts` 多出现在搞笑语境。
+
+开场逐句对应（同一段剧情）：
+```
+.cn.hcb : 我曾经喜欢过她。
+          尽管如今那份回忆已经如同隔着一层污迹斑斑的玻璃一样这里那里的模糊不清了。
+R18     : A non-romantic sort of love, yet all the same a love so true.
+          Admittedly, though, the memories I have of the time we spent together ~are now blurred…
+```
+
+⇒ `.cn.hcb` 是内容更完整的 R18 汉化版，本目录对本补丁无增量价值。
+
+## 8. 备份
 
 改动游戏目录前的关键文件备份在 `backup/original/`（不纳入版本控制）：
-
 | 文件 | SHA-256 |
 |---|---|
 | `Memoria.exe` | `9188e65775b8ce3b4cfa703cec771e10b3e9b142e405d6875d6d40edf3dbf177` |

@@ -60,10 +60,30 @@ def main():
     section("SC3 payload 最小文件集")
     payload = paths.PAYLOAD
     files = sorted(os.listdir(payload)) if os.path.isdir(payload) else []
-    check("payload 恰好 2 个文件（METADATA 不计）",
-          sorted(f for f in files if f != "METADATA.json") == sorted(EXPECT), str(files))
+    top = [f for f in files if f not in ("METADATA.json", "assets")]
+    check("payload 顶层恰好 2 个二进制（METADATA / assets 不计）",
+          sorted(top) == sorted(EXPECT), str(files))
     dlls = [f for f in files if f.lower().endswith(".dll")]
     check("payload 零 DLL", not dlls, str(dlls))
+
+    # ---------- SC3b: 素材层（可选，进了包才校验） ----------
+    assets = os.path.join(payload, "assets")
+    if os.path.isdir(assets):
+        n_bs = len(os.listdir(os.path.join(assets, "graph_bs"))) if os.path.isdir(os.path.join(assets, "graph_bs")) else 0
+        n_cg = len(os.listdir(os.path.join(assets, "graph"))) if os.path.isdir(os.path.join(assets, "graph")) else 0
+        check("payload/assets 立绘 608 个", n_bs == 608, f"实际 {n_bs}")
+        check("payload/assets graph 30 个", n_cg == 30, f"实际 {n_cg}")
+        bad = []
+        for folder in ("graph_bs", "graph"):
+            d = os.path.join(assets, folder)
+            if not os.path.isdir(d):
+                continue
+            for name in os.listdir(d):
+                fp = os.path.join(d, name)
+                with open(fp, "rb") as f:
+                    if f.read(4) != b"hzc1":
+                        bad.append(f"{folder}/{name}")
+        check("payload/assets 全部是合法 hzc1（未重压缩）", not bad, str(bad[:3]))
     for n, want in EXPECT.items():
         p = os.path.join(payload, n)
         got = sha256(p) if os.path.isfile(p) else ""

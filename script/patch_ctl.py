@@ -8,6 +8,10 @@
                 （Steam 启动项 Memoria.exe 由此从 SD 变为 HD）
   .cn.hcb       GBK 编码的简体中文脚本（前导点命名，字典序最前）
 
+素材层（638 个原生 HD 立绘/CG）随包分发在 payload/assets/，装到游戏目录的
+graph_bs/ 与 graph/ 松散位置。必须自带的原因是 Steam 同一 appid 同时只能装
+一种语言，用户装简中版就没有英文版文件。
+
 为什么是 Memoria.exe
 --------------------
 - 英文 depot 的 Memoria.exe 与 HoshiMemo_HD.exe 字节完全相同，说明官方原本就让
@@ -28,7 +32,7 @@ NTFS 按大小写不敏感字典序枚举，`.` = 0x2E 排在所有字母之前�
 用法
 ----
     python script/patch_ctl.py install                  # 只装二进制层（2 个文件）
-    python script/patch_ctl.py install --with-assets    # 二进制层 + 素材层（一步复现截图状态）
+    python script/patch_ctl.py install --with-assets    # 二进制层 + 素材层（从 payload/assets 装）
     python script/patch_ctl.py uninstall                # 删二进制层
     python script/patch_ctl.py uninstall --with-assets  # 删二进制层 + 还原素材
     python script/patch_ctl.py status
@@ -149,14 +153,21 @@ def cmd_install(game, with_assets=False):
 
     print()
     if with_assets:
-        print("第 2 步：应用素材层（用本机英文 depot 的 HD 立绘/CG 覆盖 SD 版）")
-        rc = _run_assets("--apply")
+        # 优先用补丁包自带的素材（用户只有简中版时的常规路径），
+        # 包里没有才退回读本机英文语言环境。
+        has_payload = os.path.isdir(os.path.join(HERE, "payload", "assets"))
+        if has_payload:
+            print("第 2 步：安装素材层（来自 payload/assets/，638 个原生 HD）")
+            rc = _run_assets("--apply-from-payload")
+        else:
+            print("第 2 步：安装素材层（payload/assets/ 不存在，改读本机英文语言环境）")
+            rc = _run_assets("--apply")
         if rc != 0:
             print("  [失败] 素材层未应用；二进制层已就绪，游戏仍可进入（立绘会是 SD 尺寸）")
             return rc
     else:
         print("提示：以上为二进制层（2 个文件）。若立绘仍是 SD 尺寸、缩在左上角，")
-        print("      再跑 python script/apply_hd_assets.py --apply 应用素材层，")
+        print("      再跑 python script/apply_hd_assets.py --apply-from-payload 应用素材层，")
         print("      或直接用 python script/patch_ctl.py install --with-assets 一步到位。")
         print()
     print("安装完成。Steam 以简体中文直接启动即可（启动项无需改动）。")
