@@ -29,7 +29,7 @@
 用法
 ----
     python script/fix_script_spte.py --check    # 只报告
-    python script/fix_script_spte.py --apply    # 生成 payload/.cn.hcb
+    python script/fix_script_spte.py --apply    # 生成 payload/scn.hcb
 """
 import hashlib
 import os
@@ -41,7 +41,8 @@ sys.path.insert(0, os.path.join(HERE, "tool"))
 import paths  # noqa: E402
 
 SRC = os.path.join(HERE, "resource", "source", "cn_script_orig.hcb")
-OUT = os.path.join(paths.PAYLOAD, ".cn.hcb")
+SCRIPT_NAME = "scn.hcb"
+OUT = os.path.join(paths.PAYLOAD, SCRIPT_NAME)
 
 # 服装 ID = 4（冬私服）的吹出 selector，却写成了夏私服 —— 需要修正的两处
 WRONG = {"_夏私服_吹出L": "_冬私服_吹出L",

@@ -11,7 +11,7 @@
 | 文件 | 大小 | 性质 |
 |---|---|---|
 | `Memoria.exe` | 53248 B | **32 位触发器**：挂起启动官方 HD 引擎，运行期改 3 处立即数 |
-| `.cn.hcb` | 4787586 B | GBK 简体中文脚本（第三方 CN 脚本 + 2 处 selector 拼写修正，见 `doc/03` §4.9.4） |
+| `scn.hcb` | 4787586 B | GBK 简体中文脚本（第三方 CN 脚本 + 2 处 selector 拼写修正，见 `doc/03` §4.9.4） |
 
 另有 `payload/assets/`（638 个 HD 素材，见 §1.2）与 `payload/METADATA.json`（校验元数据）。
 
@@ -19,7 +19,7 @@
 
 - `HoshiMemo_HD.exe`、`Hoshimemo_HD.hcb`、`Memoria.hcb`、`cursor*.ani` 全部保持原样（`script/selftest.py` 断言其 SHA-256 未变）。 `HoshiMemo_HD.exe` 尤其重要：触发器要靠它启动，且要靠它的原始字节做补丁点校验。
 - 安装 = 复制这 2 个文件；卸载 = 删除这 2 个文件，或 Steam「验证文件完整性」。
-- **脚本用前导点命名 `.cn.hcb`**，靠 `FindFirstFileA("*.hcb")` 的字典序抢先（`.` = 0x2E 排在所有字母前），因此**不需要改 exe 的脚本选择逻辑**。机制与实验见 `doc/03` §2。
+- **脚本选择靠改写 pattern**：触发器把 exe 里的 `*.hcb` 原地改写成 `scn.hcb`（8 字节等长），因此经触发器只匹配中文脚本；直启官方 exe 时 pattern 仍是 `*.hcb`，取到 `Hoshimemo_HD.hcb`（英文）。机制与实验见 `doc/03` §2。
 
 #### 为什么是触发器，而不是存一份改过的引擎副本
 
@@ -191,7 +191,7 @@ GameOverlay: started 'gameoverlayui64.exe' for game process 9068
 ### 1.4 交付形态的边界
 
 - **字节补丁共 3 处**：`0x4c4df`（代码页 932→936）、`0x2c62e`（`CreateFontA` charset）、`0x43764`（`EnumFontFamiliesExA` 的 `lfCharSet`，只管字体枚举、不影响渲染）。`0x5b94d`（文件名转换代码页）保持 **932**，因为脚本里的资源名是 SJIS 字节。
-- **脚本选择靠前导点命名**，不改 exe：`.cn.hcb` 在 `FindFirstFileA("*.hcb")` 的第一个结果位（见 `doc/03` §2）。
+- **脚本选择靠改写 pattern**：`*.hcb` → `scn.hcb`，直启时仍为 `*.hcb`（见 `doc/03` §2）。
 - **二进制层是触发器**：`Memoria.exe` 在运行期改写子进程内存，官方 `HoshiMemo_HD.exe` 逐字节不动。
 - **素材层不新增文件**：只覆盖简中 depot 已有的图像；UI 图形不动。
 - **校验值以 `payload/METADATA.json` 为准**，不在文档里硬编码。
@@ -233,7 +233,7 @@ GameOverlay: started 'gameoverlayui64.exe' for game process 9068
 A/B 四变体实验（详见 `doc/03` §3.2）证明两处缺一不可：
 | 变体 | 改动 | 结果 |
 |---|---|---|
-| R | 只换脚本（前导点） | CP932 乱码 |
+| R | 只换脚本 | CP932 乱码 |
 | A | 只改 charset `0x86` | 乱码 |
 | B | 只改 getter `0x3a8` | 乱码 |
 | **C** | **charset + getter** | **中文正常** |
@@ -266,10 +266,10 @@ python script/patch_ctl.py uninstall --with-assets  # 卸载并还原素材
 校验和**不在任何脚本或文档里硬编码**：`payload/METADATA.json` 记录补丁源哈希、每处补丁的偏移与原值/新值、payload 内每个文件的大小与 SHA-256， `patch_ctl.py` 与 `selftest.py` 一律从它读取。官方文件未改动的判定是「与 `backup/cn/` 逐字节比对」。
 
 `patch_ctl.py verify` 断言：
-1. `Memoria.exe`（触发器）与 `.cn.hcb` 校验和符合 METADATA
+1. `Memoria.exe`（触发器）与 `scn.hcb` 校验和符合 METADATA
 2. **官方 `HoshiMemo_HD.exe` 原样存在，且哈希符合 METADATA 的 `target`** —— 触发器靠它的原始字节做补丁点校验，被改过就必须拒绝
 3. 官方文件（`HoshiMemo_HD.exe` / `Hoshimemo_HD.hcb` / `Memoria.hcb` / `cursor*.ani`）与 `backup/cn/` 一致
-4. 脚本选择：`.cn.hcb` 是字典序第一个
+4. 脚本选择：`scn.hcb` 是字典序第一个
 5. UI 素材仍是简中原尺寸（`fc_load_help` 75×17、`menu_bg` 339×108、`sys_load_M` 556×16）
 6. 游戏目录内没有本补丁引入的 DLL
 
@@ -379,12 +379,12 @@ python script/patch_ctl.py uninstall --with-assets  # 卸载并还原素材
 | **依赖官方 HD 引擎存在** | 触发器不携带引擎副本。`HoshiMemo_HD.exe` 若缺失或被改，安装与启动都会明确报错。这是「不改官方文件」的代价。 |
 | **窗口置顶** | HD 引擎固有行为（官方 `HoshiMemo_HD.exe` 未打补丁也是 `WS_EX_TOPMOST`，exstyle `0x8`），非本补丁引入。 |
 | **Backlog 等 UI 上的日文标签** | 引擎内绘制、未本地化的日文原文，不影响阅读。 |
-| **脚本线性解析** | `.cn.hcb` 在 `0x113f` 处有非标准结构（4306 处 trampoline，长句外移到 header 之后的附加区），`tool/hcb.py` 的线性扫描会失败；扫描必须跟随 trampoline，改字节只能用字节模式定位（`script/fix_script_spte.py` 即按 selector 字节形态搜索）。见 `doc/02-hcb-format.md` §2.1。 |
-| **R18 内容** | 不在本次范围。`.cn.hcb` 已覆盖 R18 版全部剧情场景（场景级等价，H 场景 13 个文件逐条 0 差异），见 `doc/01-baseline.md` §7.3。 |
+| **脚本线性解析** | `scn.hcb` 在 `0x113f` 处有非标准结构（4306 处 trampoline，长句外移到 header 之后的附加区），`tool/hcb.py` 的线性扫描会失败；扫描必须跟随 trampoline，改字节只能用字节模式定位（`script/fix_script_spte.py` 即按 selector 字节形态搜索）。见 `doc/02-hcb-format.md` §2.1。 |
+| **R18 内容** | 不在本次范围。`scn.hcb` 已覆盖 R18 版全部剧情场景（场景级等价，H 场景 13 个文件逐条 0 差异），见 `doc/01-baseline.md` §7.3。 |
 | **Steam 验证完整性** | 会把 `Memoria.exe` 还原成官方 SD 构建，需重新 `install`。素材层若被还原，用 `install --with-assets` 一步补齐。`HoshiMemo_HD.exe` 不受影响（本就未改）。 |
 | **补丁包体积** | `payload/assets/` 含 638 个原生 HD 素材，约 637 MB。已在 `.gitignore` 中忽略，只有 `METADATA.json` 入库。 |
 | **`.bin` 归档不可用** | 引擎确实支持 `.bin` 归档回退（§4 已证），但 `graph_bs.bin` 打不开（`doc/03` §4.5）。因此 608 张立绘只能以松散文件提供，无法靠归档省掉体积。 |
-| **`.cn.hcb` 在资源管理器不可见** | 前导点命名是为「补丁面最小」付出的代价；卸载即删该文件。 |
+| **`scn.hcb` 与触发器必须同时存在** | 少了触发器，引擎按 `*.hcb` 走英文原版；少了 `scn.hcb`，触发器启动后报脚本缺失。卸载即删这两个文件。 |
 | **杀软误报可能** | 触发器会 `WriteProcessMemory` 到子进程，这是注入行为的通用特征；虽不落盘任何 DLL，仍可能被启发式判为可疑。行为可由日志（`%TEMP%\HoshiMemoTrigger.log`）完整审计：只写 2 个字节。 |
 
 ## 6. 修复前后对比
@@ -402,7 +402,7 @@ python script/patch_ctl.py uninstall --with-assets  # 卸载并还原素材
 本仓库**不保存截图证据**，只保留能复跑的验证步骤。三个状态的定义与复现：
 | 状态 | 构造方法 | 期望观察 |
 |---|---|---|
-| 修复前：SD 裁切 | 把 `Memoria.exe` 换回 `backup/cn/Memoria.exe`，并移走 `.cn.hcb` | 客户区 800×600（`GetClientRect`），HD 标题图只显示左上角 |
+| 修复前：SD 裁切 | 把 `Memoria.exe` 换回 `backup/cn/Memoria.exe`，并移走 `scn.hcb` | 客户区 800×600（`GetClientRect`），HD 标题图只显示左上角 |
 | 修复前：HD 中文错位 | 保留补丁，跑 `script/apply_hd_assets.py --restore` 把素材退回 SD | 客户区 1920×1080，立绘缩在左上角、比例异常 |
 | 修复后 | `script/patch_ctl.py install` + `script/apply_hd_assets.py --apply` | 客户区 1920×1080，中文可读，立绘位置比例正常 |
 

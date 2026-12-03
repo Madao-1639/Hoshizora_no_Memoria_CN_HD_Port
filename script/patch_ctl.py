@@ -5,8 +5,8 @@
 往游戏目录放 2 个文件，官方 exe 一个字节都不改：
 
   Memoria.exe   32 位触发器：以挂起方式启动官方 HoshiMemo_HD.exe，
-                在其入口代码执行前改写 2 处硬编码立即数，随后放行
-  .cn.hcb       GBK 编码的简体中文脚本（前导点命名，字典序最前）
+                在其入口代码执行前改写 4 处硬编码区段，随后放行
+  scn.hcb       GBK 编码的简体中文脚本
 
 为什么是触发器而不是「存一份改过的引擎副本」
 ------------------------------------------
@@ -29,9 +29,11 @@ msvcrt 从 Windows 95 起就有，ucrt 要 Win10 的 Universal CRT。
 
 脚本选择机制
 ------------
-引擎调 FindFirstFileA("*.hcb")，且**没有** FindNextFileA —— 只取第一个匹配结果。
-NTFS 按大小写不敏感字典序枚举，`.` = 0x2E 排在所有字母之前，
-所以前导点命名的 `.cn.hcb` 必然先被命中，不需要改 exe。
+引擎调 FindFirstFileA，且**没有** FindNextFileA —— 只取第一个匹配结果。
+
+触发器把 exe 里的模式串 `*.hcb` 原地改写成 `scn.hcb`（8 字节等长），
+于是经触发器启动时只匹配中文脚本。直启官方 exe 时模式串仍是 `*.hcb`，
+而 `scn.hcb` 排在 `Hoshimemo_HD.hcb` 之后（`s` > `H`），故走英文原版。
 见 doc/03-engine-mechanics.md §2。
 
 卸载 = 删掉这 2 个文件，或 Steam「验证文件完整性」自动还原 Memoria.exe。
@@ -83,7 +85,7 @@ TARGET_SHA = META["target"]["sha256"]
 
 # 目录内所有 *.hcb 都会参与 FindFirstFileA 的比较；这里列出本补丁关心的几个，
 # 用来确认「谁会被选中」。
-SCRIPT_SLOTS = [".cn.hcb", "Hoshimemo_HD.hcb", "Memoria.hcb"]
+SCRIPT_SLOTS = ["scn.hcb", "Hoshimemo_HD.hcb", "Memoria.hcb"]
 
 # 本补丁不应触碰的官方文件；校验方式是「与 backup/cn 逐字节比对」，
 # 不在脚本里写死哈希。
@@ -284,7 +286,7 @@ def cmd_verify(game):
             ok = False
 
     print()
-    print("脚本选择（引擎对 *.hcb 取字典序第一个，. 排在最前）:")
+    print("脚本选择（触发器把 *.hcb 改写成 scn.hcb；直启时取 *.hcb 第一个）:")
     present = [s for s in SCRIPT_SLOTS if os.path.isfile(os.path.join(game, s))]
     for s in SCRIPT_SLOTS:
         exists = s in present
@@ -292,8 +294,8 @@ def cmd_verify(game):
         print(f"  [{mark}] {s}")
     if present:
         print(f"  → 生效: {present[0]}")
-        if present[0] != ".cn.hcb":
-            print("  [失败] .cn.hcb 缺失，被其它脚本抢先")
+        if present[0] != "scn.hcb":
+            print("  [失败] scn.hcb 缺失，被其它脚本抢先")
             ok = False
     else:
         print("  [失败] 目录内没有中文脚本，游戏会加载官方脚本")

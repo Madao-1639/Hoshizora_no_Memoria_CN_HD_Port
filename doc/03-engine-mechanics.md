@@ -59,33 +59,53 @@ HD 引擎的 `.rdata` 里**没有**任何具体脚本名（没有 `Hoshimemo_HD.
 
 ### 2.3 优先级 = 文件系统的枚举顺序
 
-因为只取第一个，"谁算第一个" 由 NTFS 目录枚举顺序决定：**大小写不敏感的字典序**，其中 `.` = `0x2E`，排在所有字母之前。
+因为只取第一个，「谁算第一个」由 NTFS 目录枚举顺序决定：**大小写不敏感的字典序**。
 
-受控临时目录下的 `FindFirstFileA("*.hcb")` 返回顺序：
-```
-目录内：.cn.hcb  A.hcb  Hoshimemo_HD.hcb  Memoria.hcb  patch.hcb  zzz.hcb
-
-FindFirstFileA('*.hcb') -> '.cn.hcb'
-删掉 .cn.hcb 后          -> 'Hoshimemo_HD.hcb'   ← 保护一撤就退回英文脚本
-```
-
-同一个调用在当前游戏目录（无前导点）返回 `Hoshimemo_HD.hcb`—— 注意**不是** `Memoria.hcb`（`H` = 0x48 < `M` = 0x4d）。
-
-### 2.4 本方案：前导点命名 `.cn.hcb`
-
-既定方案是**不做任何 exe 的 pattern 补丁**，只把中文脚本命名为以 `.` 开头的 `.cn.hcb`，靠字典序抢占。
-
-官方 HD 引擎（未做任何字节改动）+ 只放 `.cn.hcb` 的实际结果：
+当前游戏目录的实测顺序（`python tool/winsort.py <游戏目录>`）：
 
 ```
-窗口标题 '星空的记忆-Wish upon a shooting star- HD Edition'
-客户区   1920×1080
-菜单中文正常，进游戏正文中文正常
+ 0  Hoshimemo_HD.hcb
+ 1  Memoria.hcb
+ 2  scn.hcb
+
+FindFirstFileA('*.hcb') -> 'Hoshimemo_HD.hcb'
 ```
 
-因此 exe 补丁**只需 2 处**（编码相关），脚本选择不需要任何字节改动。详见 `doc/05-patch-design.md` §3。
+注意第一个是 **`Hoshimemo_HD.hcb`（官方英文 HD 脚本）**，不是 `Memoria.hcb`（`H` = 0x48 < `M` = 0x4d）。
 
-> 取舍（已知代价）：`.` 开头的文件在资源管理器里默认不可见，用户不易确认/卸载，且部分清理工具会删除这类"不规范"文件。这是为换取「补丁面最小」付出的代价。
+这个顺序是本方案的基础：直启官方 exe 时拿到英文脚本；中文脚本 `scn.hcb`（`s` = 0x73）排在它之后，不会抢先。
+
+### 2.4 本方案：把 `*.hcb` 改写成 `scn.hcb`
+
+触发器在目标进程入口前把 `.rdata` 里的模式串原地改写 8 字节：
+
+```
+0x5DBB4  RVA，文件 0x5C5B4，节 .rdata
+  原值  "*.hcb\0\0\0"    2A 2E 68 63 62 00 00 00
+  新值  "scn.hcb\0"      73 63 6E 2E 68 63 62 00
+```
+
+两串等长，不需要扩节，也不需要重定位。改写后两种启动路径自然分流：
+
+| 启动方式 | 引擎看到的 pattern | 加载的脚本 | 结果 |
+|---|---|---|---|
+| 经 `Memoria.exe`（触发器）| `scn.hcb` | `scn.hcb` | 中文正文 + 中文 UI |
+| 直启 `HoshiMemo_HD.exe`（官方原样）| `*.hcb` | `Hoshimemo_HD.hcb` | **英文正文** + 中文 UI |
+
+实测（窗口标题取自 `GetWindowTextW`，客户区取自 `GetClientRect`）：
+
+```
+经触发器  → title='星空的记忆-Wish upon a shooting star- HD Edition'          client=1920x1080
+直启官方  → title='Hoshizora no Memoria -Wish upon a shooting star- HD Edition'  client=1920x1080
+```
+
+不用前导点命名的理由：
+
+1. 前导点的优先级依赖目录里没有别的 `.hcb`；第三方补丁丢进一个 `Aaa.hcb` 就会顶掉中文脚本。改 pattern 后是精确匹配，无关文件进不来。
+2. 直启即英文原版，不需要用户手动删除或改名中文脚本。
+3. `scn.hcb` 是普通文件名，资源管理器可见，卸载时不会漏。
+
+exe 补丁共 **4 处**（3 处编码 + 1 处目录模式），全部等长字节替换，官方 `HoshiMemo_HD.exe` 落盘字节不变。详见 `doc/05-patch-design.md` §3。
 
 ## 3. 文本编码（中文乱码的根因）
 

@@ -18,6 +18,7 @@
       "va": "0x44D0DF",
       "expect": "a4",
       "patch": "a8",
+      "len": 1,
       "section": ".text",
       "desc": "codepage getter 932->936"
     },
@@ -27,6 +28,7 @@
       "va": "0x42D22E",
       "expect": "80",
       "patch": "86",
+      "len": 1,
       "section": ".text",
       "desc": "CreateFontA charset -> GB2312"
     },
@@ -36,16 +38,27 @@
       "va": "0x444364",
       "expect": "80",
       "patch": "86",
+      "len": 1,
       "section": ".text",
       "desc": "EnumFontFamiliesExA lfCharSet -> GB2312"
+    },
+    {
+      "rva": "0x5DBB4",
+      "file_offset": "0x5C5B4",
+      "va": "0x45DBB4",
+      "expect": "2a2e686362000000",
+      "patch": "73636e2e68636200",
+      "len": 8,
+      "section": ".rdata",
+      "desc": "script pattern *.hcb -> scn.hcb"
     }
   ],
   "files": {
     "Memoria.exe": {
-      "size": 53248,
-      "sha256": "610bd565d480ee3165bd2cf18771f3fc0bba140f449d88119e5d487734d58018"
+      "size": 53760,
+      "sha256": "7677289ad8e4e8d5be3217e9498c49871cc013f6f891808a792d6c72eb63d5fc"
     },
-    ".cn.hcb": {
+    "scn.hcb": {
       "size": 4787586,
       "sha256": "e50180d920bf028915aab8b28782afe2f84afaa80875436d6d8a6adc2eda782b"
     }

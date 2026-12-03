@@ -26,7 +26,7 @@ TAGS = {"CN": "cn", "EN": "en"}
 
 # 与本补丁无关、但会被工具产生或测试改动的顶文件；比对时忽略
 IGNORE_TOP = {
-    ".cn.hcb",
+    "scn.hcb",
     "trigger64_probe.exe",
     "FontFix.pdb",
 }

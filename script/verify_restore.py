@@ -27,9 +27,6 @@ CRITICAL = [
     "cursor2.ani",
 ]
 
-# 本补丁正式交付的前导点脚本，不应被当作残留
-LEGIT_DOT_HCB = {".cn.hcb"}
-
 # 反汇编 / 调试时产生的非游戏文件，不属于官方 depot。
 # 判定用后缀 + 前缀，因为 IDA 会为不同目标生成同名不同编号的文件。
 STRAY_SUFFIXES = (
@@ -50,10 +47,8 @@ def stray_entries(root):
     for name in sorted(os.listdir(root)):
         full = os.path.join(root, name)
         if name.startswith(".") and name.lower().endswith(".hcb"):
-            # .cn.hcb 是本补丁的正式交付脚本（前导点抢占脚本选择），不算残留；
-            # 其它前导点 .hcb 才是实验遗留。
-            if name not in LEGIT_DOT_HCB:
-                out.append((name, "前导点 .hcb（非交付物，疑似实验遗留）"))
+            # 本补丁不再用前导点命名，出现前导点 .hcb 一律视为实验遗留。
+            out.append((name, "前导点 .hcb（非交付物，疑似实验遗留）"))
             continue
         if name.endswith(".hidden"):
             out.append((name, "改名藏起来的目录/文件"))

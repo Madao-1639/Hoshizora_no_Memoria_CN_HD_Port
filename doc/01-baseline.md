@@ -101,7 +101,7 @@ d.find(va.to_bytes(4, "little"))                 # -> 0x382f1
 | `Hoshimemo_HD.exe` | 625 KB | 官方 HD exe 的**替换 exe**（改 `0x43764`：`0x80`→`0x86`，即 CreateFontA 的 charset 从 SJIS 改成 GBK） |
 | `.Hoshimemo_HD.hcb` | 4.79 MB | 前导点命名的脚本，**HD 坐标基准**（sysimport 表与官方 HD 逐项相同，见 §5）|
 
-**本方案与它的区别**：不使用启动器、不替换 `HoshiMemo_HD.exe`、不依赖注入 DLL。只替换 `Memoria.exe`（官方 HD 引擎 + 2 处编码补丁），中文脚本用前导点命名 `.cn.hcb` 抢占 `FindFirstFileA("*.hcb")` 的第一个结果（`.` = 0x2E 排在字母前），机制见 `03-engine-mechanics.md` §2。
+**本方案与它的区别**：不使用启动器、不替换 `HoshiMemo_HD.exe`、不依赖注入 DLL。只保留 `Memoria.exe`（32 位触发器，运行期改官方 HD 引擎的 4 处等长区段），中文脚本 `scn.hcb` 由触发器把 exe 里的 `*.hcb` 改写为确切名后命中；直启官方 exe 仍走 `Hoshimemo_HD.hcb`（英文），机制见 `03-engine-mechanics.md` §2。
 
 ## 7. `<R18 补丁>/` 的内容
 
@@ -140,23 +140,23 @@ d.find(va.to_bytes(4, "little"))                 # -> 0x382f1
 
 ⇒ 是**英文 SD 构建**，不是 R18 汉化版。在 HD 引擎下无法运行（sysimport 表不匹配，见 §5）。
 
-### 7.3 与 `.cn.hcb` 的剧情关系：场景级等价
+### 7.3 与 `scn.hcb` 的剧情关系：场景级等价
 
-`.cn.hcb` 覆盖 R18 版**全部剧情场景**，两者是同一剧本的不同语言版本。
+`scn.hcb` 覆盖 R18 版**全部剧情场景**，两者是同一剧本的不同语言版本。
 
 **函数级对齐**（以 `initstack` 切函数，按 `syscall` 名字序列做 `difflib` 锚点）：
 
 | 对比 | 函数数 | 配对数 | 相似度 |
 |---|---|---|---|
-| `.cn.hcb` vs R18 | 4982 / 4895 | 4661 | 0.944 |
-| `.cn.hcb` vs EN HD | 4982 / 4983 | 4980 | **0.9995** |
+| `scn.hcb` vs R18 | 4982 / 4895 | 4661 | 0.944 |
+| `scn.hcb` vs EN HD | 4982 / 4983 | 4980 | **0.9995** |
 | R18 vs EN HD | 4895 / 4983 | 4622 | 0.936 |
 
-⇒ `.cn.hcb` 与 EN HD 是**逐函数同构**的不同语言版本（差 2 个函数）； R18 是另一条构建路线，与 CN 有 234/321 个未配对函数，但那些全是 **资源名表**（`MARE_e01a`、`BG061_000`、`opt_sheet1` 等）与 **UI 提示文案** （`Opens the save interface.`），不含剧情正文。
+⇒ `scn.hcb` 与 EN HD 是**逐函数同构**的不同语言版本（差 2 个函数）； R18 是另一条构建路线，与 CN 有 234/321 个未配对函数，但那些全是 **资源名表**（`MARE_e01a`、`BG061_000`、`opt_sheet1` 等）与 **UI 提示文案** （`Opens the save interface.`），不含剧情正文。
 
 **主线大文件的 `pushstring` 条数逐一对齐**（条数是语言无关量，不受中英文长度影响）：
 
-| `.cn.hcb` | 条数 | R18 | 条数 | 差 |
+| `scn.hcb` | 条数 | R18 | 条数 | 差 |
 |---|---|---|---|---|
 | 4953 | 8148 | 4866 | 8156 | −8 |
 | 4955 | 7517 | 4868 | 7519 | −2 |
@@ -173,7 +173,7 @@ d.find(va.to_bytes(4, "little"))                 # -> 0x382f1
 
 **H 场景文件条数全部一致**（13/13 逐条相同，0 差异）：
 
-| `.cn.hcb` | 条数 | R18 | 条数 |
+| `scn.hcb` | 条数 | R18 | 条数 |
 |---|---|---|---|
 | 4969 | 346 | 4882 | 346 |
 | 4970 | 258 | 4883 | 258 |
@@ -196,11 +196,11 @@ CN  : 洋……君…… / 梦抬头看着我，瞳孔在颤抖着。/ 不可以
 R18 : You...kun... / Yume looks up at me with trembling eyes. / We can't be doing this... / ...Well, I still want to.
 ```
 
-⇒ `.cn.hcb` **达标**，可直接作为「含 R18 内容、剧情完整」的依据。 `<R18 补丁>/Memoria.hcb` 对本补丁无增量价值（且 144 imports，HD 引擎下无法运行）。
+⇒ `scn.hcb` **达标**，可直接作为「含 R18 内容、剧情完整」的依据。 `<R18 补丁>/Memoria.hcb` 对本补丁无增量价值（且 144 imports，HD 引擎下无法运行）。
 
-### 7.4 `.cn.hcb` 的容器结构：附加区 trampoline
+### 7.4 `scn.hcb` 的容器结构：附加区 trampoline
 
-`.cn.hcb`（4,787,586 B）比 `code_size`（4,616,534）多出 168,976 B。 header 结束于 `0x467972`，其后是**附加代码区**：长句被迁出原位，原地留 `jmp <附加区>`，附加区为 `pushstring … ; jmp <回原位后续>`。
+`scn.hcb`（4,787,586 B）比 `code_size`（4,616,534）多出 168,976 B。 header 结束于 `0x467972`，其后是**附加代码区**：长句被迁出原位，原地留 `jmp <附加区>`，附加区为 `pushstring … ; jmp <回原位后续>`。
 
 全文件共 **4306 处** trampoline。原地被搬空的旧字符串成为垃圾字节，线性扫描会在那里撞上未知 opcode（首个在 `0x113f`）。
 
@@ -250,7 +250,7 @@ It is demanding that I hurry and give it my semen.
 
 ### 对补丁的影响
 
-「以含 R18 内容的脚本为剧情完备依据」这一目标，**不能靠英文 HD 脚本达成**，已由 `.cn.hcb` 达成——它覆盖 R18 版全部剧情场景，逐条核对见 §7.3。补丁直接使用 `.cn.hcb`，无需从 EN HD 或 R18 脚本补充剧情文本。
+「以含 R18 内容的脚本为剧情完备依据」这一目标，**不能靠英文 HD 脚本达成**，已由 `scn.hcb` 达成——它覆盖 R18 版全部剧情场景，逐条核对见 §7.3。补丁直接使用 `scn.hcb`，无需从 EN HD 或 R18 脚本补充剧情文本。
 
 ## 9. 备份
 

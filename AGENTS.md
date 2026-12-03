@@ -6,7 +6,7 @@
 
 交付分两层，彼此独立：
 
-- **二进制层（新增 2 个文件，不改官方文件）**：`Memoria.exe` = **32 位触发器** （挂起启动官方 HD 引擎，运行期改 **3 处**立即数）；`.cn.hcb` = GBK 中文脚本（前导点命名）。零 DLL、不分发系统 DLL、不改 Steam 启动项、不改官方 exe 任何字节。 `HoshiMemo_HD.exe`、`Hoshimemo_HD.hcb`、`Memoria.hcb`、`cursor*.ani` 保持原样。
+- **二进制层（新增 2 个文件，不改官方文件）**：`Memoria.exe` = **32 位触发器** （挂起启动官方 HD 引擎，运行期改 **4 处**等长区段）；`scn.hcb` = GBK 中文脚本。零 DLL、不分发系统 DLL、不改 Steam 启动项、不改官方 exe 任何字节。 `HoshiMemo_HD.exe`、`Hoshimemo_HD.hcb`、`Memoria.hcb`、`cursor*.ani` 保持原样。
 - **素材层（不新增文件，只替换本机已有图像）**：用本机英文语言环境的原生 HD 素材覆盖简中 depot 的 SD 素材，UI 图形（内嵌文字）不动。零放大，可完整还原。
 
 详见 `doc/05-patch-design.md`。
@@ -23,7 +23,7 @@
 | 简中 depot 的 `Memoria.exe` | 2009 SD 构建（548864 B） |
 | 英文 depot 的 `Memoria.exe` | 与 `HoshiMemo_HD.exe` **字节完全相同** ⇒ 官方默认本该是 HD |
 | HD 引擎选脚本 | `FindFirstFileA("*.hcb")` 取**字典序第一个**；**无 `FindNextFileA`**，不遍历、不回退 |
-| 脚本优先级 | 文件系统枚举顺序，`.` = 0x2E 排在所有字母前 ⇒ 前导点命名 `.cn.hcb` 必然命中 |
+| 脚本选择 | 触发器把 `*.hcb` 改写成 `scn.hcb`（8 字节等长）⇒ 经触发器读中文，直启 `HoshiMemo_HD.exe` 仍取 `*.hcb` 第一个 `Hoshimemo_HD.hcb`（英文） |
 | SD 引擎选脚本 | 硬编码字面量 `Memoria.hcb`（VA `0x45ebc8`），改名无效 |
 | 必须改的常量 | `0x4c4df`（代码页 932→936）+ `0x2c62e`（`CreateFontA` charset `0x80`→`0x86`）；缺一不可。
 | 字体枚举 | `0x43764`（`EnumFontFamiliesExA` 的 `lfCharSet` `0x80`→`0x86`）只影响字体选择器可见字体数（61→117），不影响渲染 |
@@ -67,7 +67,7 @@ tool/        长期复用的库（hcb 读写、反汇编、路径约定、depot 
              + 触发器 C 源码 trigger.c
              + hcb2lua/  hcb 反编译器的构建产物（见该目录 README）
 script/      项目流程脚本（生成/安装/校验/稳定性）
-payload/     补丁包内容（Memoria.exe 触发器 + .cn.hcb + METADATA.json）
+payload/     补丁包内容（Memoria.exe 触发器 + scn.hcb + METADATA.json）
 resource/    可复用的数据产物（基线差异清单、证据记录）
 doc/         自包含的技术文档
 backup/      改动游戏目录前的原始文件备份（不进版本控制）
@@ -90,7 +90,7 @@ tmp/         解包、一次性脚本、实验产物（不进版本控制）
 | `script/verify_restore.py` | 区分官方原始 / 已安装补丁 / 有实验残留 |
 | `script/verify_doc_claims.py` | 复跑 doc/ 里引用的关键数字，防文档与实测脱节 |
 | `script/verify_assets_integrity.py` | 校验素材层产物：magic / 通道数 / zlib / `0x24` 必须为 0 |
-| `script/fix_script_spte.py` | 从 `resource/source/cn_script_orig.hcb` 生成 `payload/.cn.hcb`，并修正官方脚本「冬私服吹出」被写成夏私服的 2 处 selector |
+| `script/fix_script_spte.py` | 从 `resource/source/cn_script_orig.hcb` 生成 `payload/scn.hcb`，并修正官方脚本「冬私服吹出」被写成夏私服的 2 处 selector |
 | `script/analyze_sprites.py` | 用 `tool/hcb2lua/` 把 EN 脚本反编译成 Lua，静态提取立绘调用数据（`--write` 刷新 `resource/baseline/sprite_roles.json` / `sprite_requests.json`）|
 
 ### 2.1 本机配置不入库

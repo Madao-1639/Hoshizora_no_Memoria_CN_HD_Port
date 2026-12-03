@@ -24,6 +24,9 @@ import paths  # noqa: E402
 # 不在代码里硬编码。
 import json as _json  # noqa: E402
 
+# 中文脚本文件名（触发器把 *.hcb 改写成这个确切名字）
+SCRIPT_NAME = "scn.hcb"
+
 META = _json.load(open(os.path.join(HERE, "payload", "METADATA.json"), encoding="utf-8"))
 EXPECT = {n: v["sha256"] for n, v in META["files"].items()}
 OFFICIAL_FILES = [
@@ -67,10 +70,10 @@ def main():
     check("payload 顶层恰好 2 个文件（METADATA / assets 不计）",
           sorted(top) == sorted(EXPECT), str(files))
 
-    # 三处补丁点必须是当前定稿的那三处（防止误删/误加）
-    want_rva = ["0x4D0DF", "0x2D22E", "0x44364"]
+    # 补丁点集合必须是当前定稿的那几处（防止误删/误加）
+    want_rva = ["0x4D0DF", "0x2D22E", "0x44364", "0x5DBB4"]
     got_rva = [p["rva"] for p in META["patches"]]
-    check("补丁点恰为 3 处且 RVA 正确", got_rva == want_rva, str(got_rva))
+    check("补丁点集合与 RVA 均正确", got_rva == want_rva, str(got_rva))
 
     # 触发器必须是 32 位（i386），与被改写的目标 exe 同架构
     trig = os.path.join(payload, "Memoria.exe")
@@ -131,9 +134,13 @@ def main():
         p = os.path.join(game, n)
         got = sha256(p) if os.path.isfile(p) else ""
         check(f"游戏目录/{n}", got == want, got[:16])
-    slots = [s for s in (".cn.hcb", "Hoshimemo_HD.hcb", "Memoria.hcb")
-             if os.path.isfile(os.path.join(game, s))]
-    check("前导点脚本 .cn.hcb 被优先选中", slots[:1] == [".cn.hcb"], str(slots))
+    # 中文脚本必须存在，且排在 Hoshimemo_HD.hcb 之后：
+    # 直启官方 exe 时引擎取 *.hcb 的第一个，因此仍走英文原版。
+    _scripts = sorted((f for f in os.listdir(game) if f.lower().endswith(".hcb")),
+                      key=lambda s: s.upper())
+    check("中文脚本 scn.hcb 已安装", "scn.hcb" in _scripts, str(_scripts))
+    check("直启时英文脚本排在中文脚本之前",
+          _scripts[:1] != ["scn.hcb"], str(_scripts))
     leftover = [f for f in os.listdir(game)
                 if f.lower() in ("d3dx9_31.dll", "d3dx9_31_orig.dll", "fvpkernel.dll")]
     check("无本补丁引入的 DLL", not leftover, str(leftover))
@@ -251,7 +258,7 @@ def main():
 
     # ---------- 脚本内容修正 ----------
     section("中文脚本的手工修正")
-    cn_path = os.path.join(HERE, "payload", ".cn.hcb")
+    cn_path = os.path.join(HERE, "payload", SCRIPT_NAME)
     if os.path.isfile(cn_path):
         import re as _re
         _d = open(cn_path, "rb").read()

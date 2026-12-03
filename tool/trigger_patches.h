@@ -13,15 +13,17 @@
 
 typedef struct {
     unsigned long rva;      /* 相对 ImageBase */
-    unsigned char expect;   /* 原始字节，不匹配即中止 */
-    unsigned char patch;    /* 替换字节（等长） */
+    const unsigned char *expect;  /* 原始字节，不匹配即中止 */
+    const unsigned char *patch;   /* 替换字节（与 expect 等长） */
+    int len;                /* 字节数 */
     const char   *desc;
 } TriggerPatch;
 
 static const TriggerPatch PATCH_TABLE[] = {
-    {0x4D0DFUL, 0xA4, 0xA8, "codepage getter 932->936"},   /* 文件 0x4C4DF */
-    {0x2D22EUL, 0x80, 0x86, "CreateFontA charset -> GB2312"},   /* 文件 0x2C62E */
-    {0x44364UL, 0x80, 0x86, "EnumFontFamiliesExA lfCharSet -> GB2312"},   /* 文件 0x43764 */
+    {0x4D0DFUL, (const unsigned char *)"\xa4", (const unsigned char *)"\xa8", 1, "codepage getter 932->936"},   /* 文件 0x4C4DF */
+    {0x2D22EUL, (const unsigned char *)"\x80", (const unsigned char *)"\x86", 1, "CreateFontA charset -> GB2312"},   /* 文件 0x2C62E */
+    {0x44364UL, (const unsigned char *)"\x80", (const unsigned char *)"\x86", 1, "EnumFontFamiliesExA lfCharSet -> GB2312"},   /* 文件 0x43764 */
+    {0x5DBB4UL, (const unsigned char *)"*.hcb\x00\x00\x00", (const unsigned char *)"scn.hcb\x00", 8, "script pattern *.hcb -> scn.hcb"},   /* 文件 0x5C5B4 */
 };
 
 #define NPATCH ((int)(sizeof(PATCH_TABLE) / sizeof(PATCH_TABLE[0])))

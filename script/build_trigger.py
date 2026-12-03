@@ -55,17 +55,27 @@ CACHE = os.path.join(paths.TMP, "build")
 TRIGGER_NAME = "HoshiMemo HD CN Trigger"
 TRIGGER_VERSION = "1.0"
 
+# 中文脚本在游戏目录里的文件名。
+# 不能带前导点：触发器把 `*.hcb` 改写成这个确切名字后，引擎精确匹配它。
+# 必须排在 `Hoshimemo_HD.hcb` 之后（`s` > `H`），直启官方 exe 时才不会抢先把中文脚本喂给英文引擎。
+SCRIPT_NAME = "scn.hcb"
+
 # 补丁点：文件偏移 + 期望原值 + 新值。
 # 三处：前两处缺一不可（doc/03-engine-mechanics.md 3.2）；
 # 第三处只影响字体枚举，不影响文本渲染，但不改的话字体选择器里看不到中文字体。
 # 刻意不含 0x5b94d（文件名转换代码页必须保持 932）。
 PATCH_POINTS = [
-    (0x4C4DF, 0xA4, 0xA8,
+    (0x4C4DF, b"\xA4", b"\xA8",
      "codepage getter 932->936"),
-    (0x2C62E, 0x80, 0x86,
+    (0x2C62E, b"\x80", b"\x86",
      "CreateFontA charset -> GB2312"),
-    (0x43764, 0x80, 0x86,
+    (0x43764, b"\x80", b"\x86",
      "EnumFontFamiliesExA lfCharSet -> GB2312"),
+    # 目录模式：通配符 -> 精确名。两串等长 8 字节（"*.hcb" + 3 个 NUL），
+    # 原地改写不扩节。改后直启官方 exe 仍取 *.hcb 的第一个（Hoshimemo_HD.hcb
+    # 排在 scn.hcb 之前），经触发器则只匹配 scn.hcb。见 doc/03 §2.2 / §2.4。
+    (0x5C5B4, b"*.hcb\x00\x00\x00", b"scn.hcb\x00",
+     "script pattern *.hcb -> scn.hcb"),
 ]
 
 
@@ -121,16 +131,35 @@ def _conda_env_roots():
     return roots
 
 
+def c_escape(bs):
+    """把字节串转成 C 字符串字面量内容（不含两侧引号）。"""
+    out = []
+    for b in bs:
+        if b == 0x5C:
+            out.append("\\\\")
+        elif b == 0x22:
+            out.append('\\"')
+        elif 0x20 <= b < 0x7F:
+            out.append(chr(b))
+        else:
+            out.append("\\x%02x" % b)
+    return "".join(out)
+
+
 def collect_patches():
     """校验源 exe 并换算 RVA，返回补丁表。"""
     e = pe.Exe(SRC_EXE)
     data = e.data
     out = []
     for off, expect, patch, desc in PATCH_POINTS:
-        cur = data[off]
+        if len(expect) != len(patch):
+            raise RuntimeError(
+                f"补丁点 {off:#x} 长度不等：expect {len(expect)} B / patch {len(patch)} B"
+            )
+        cur = bytes(data[off:off + len(expect)])
         if cur != expect:
             raise RuntimeError(
-                f"补丁源不符：文件偏移 {off:#x} 期望 {expect:#02X}，实际 {cur:#02X}\n"
+                f"补丁源不符：文件偏移 {off:#x} 期望 {expect.hex()}，实际 {cur.hex()}\n"
                 f"  源: {SRC_EXE}\n"
                 f"  该文件必须是官方 HD 引擎原样（backup/cn/）"
             )
@@ -143,6 +172,9 @@ def collect_patches():
             "va": va,
             "expect": expect,
             "patch": patch,
+            "len": len(expect),
+            "expect_c": c_escape(expect),
+            "patch_c": c_escape(patch),
             "desc": desc,
             "section": e.section_of(va),
         })
@@ -166,8 +198,9 @@ def write_header(patches):
         "",
         "typedef struct {",
         "    unsigned long rva;      /* 相对 ImageBase */",
-        "    unsigned char expect;   /* 原始字节，不匹配即中止 */",
-        "    unsigned char patch;    /* 替换字节（等长） */",
+        "    const unsigned char *expect;  /* 原始字节，不匹配即中止 */",
+        "    const unsigned char *patch;   /* 替换字节（与 expect 等长） */",
+        "    int len;                /* 字节数 */",
         "    const char   *desc;",
         "} TriggerPatch;",
         "",
@@ -175,7 +208,8 @@ def write_header(patches):
     ]
     for p in patches:
         lines.append(
-            f'    {{0x{p["rva"]:X}UL, 0x{p["expect"]:02X}, 0x{p["patch"]:02X}, '
+            f'    {{0x{p["rva"]:X}UL, (const unsigned char *)"{p["expect_c"]}", '
+            f'(const unsigned char *)"{p["patch_c"]}", {p["len"]}, '
             f'"{p["desc"]}"}},   /* 文件 0x{p["file_offset"]:X} */'
         )
     lines += [
@@ -232,8 +266,9 @@ def write_meta(patches, src_sha, trigger_sha, trigger_size):
                 "rva": f"0x{p['rva']:X}",
                 "file_offset": f"0x{p['file_offset']:X}",
                 "va": f"0x{p['va']:X}",
-                "expect": f"{p['expect']:02x}",
-                "patch": f"{p['patch']:02x}",
+                "expect": p["expect"].hex(),
+                "patch": p["patch"].hex(),
+                "len": p["len"],
                 "section": p["section"],
                 "desc": p["desc"],
             }
@@ -243,7 +278,7 @@ def write_meta(patches, src_sha, trigger_sha, trigger_size):
             "Memoria.exe": {"size": trigger_size, "sha256": trigger_sha},
         },
     }
-    scripts = ".cn.hcb"
+    scripts = SCRIPT_NAME
     if os.path.isfile(os.path.join(paths.PAYLOAD, scripts)):
         meta["files"][scripts] = {
             "size": os.path.getsize(os.path.join(paths.PAYLOAD, scripts)),
@@ -282,8 +317,8 @@ def check():
         return 1
     for p, m in zip(patches, meta["patches"]):
         good = (f"0x{p['rva']:X}" == m["rva"]
-                and f"{p['expect']:02x}" == m["expect"]
-                and f"{p['patch']:02x}" == m["patch"])
+                and p["expect"].hex() == m["expect"]
+                and p["patch"].hex() == m["patch"])
         print(f"  [{'OK' if good else '失败'}] RVA {m['rva']:>8} "
               f"文件 {m['file_offset']:>8}  {m['expect']}->{m['patch']}  {m['desc']}")
         ok = ok and good
@@ -316,7 +351,7 @@ def main(argv):
     for p in patches:
         print(f"  文件 0x{p['file_offset']:06X}  VA 0x{p['va']:06X}  "
               f"RVA 0x{p['rva']:06X}  {p['section']:6} "
-              f"{p['expect']:02X}→{p['patch']:02X}  {p['desc']}")
+              f"{p['expect'].hex()}→{p['patch'].hex()}  {p['desc']}")
     print()
 
     write_header(patches)

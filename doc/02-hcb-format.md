@@ -85,7 +85,7 @@ pushint16 5802    600
 
 ## 2.1 第三方产物：附加代码区与 trampoline
 
-`.hcb` 允许在 header 之后追加**附加代码区**（`header_end < len(data)` 即成立）。 `payload/.cn.hcb` 就是这样：`code_size` = 4,616,534，文件长 4,787,586，多出 168,976 B，header 结束于 `0x467972`。
+`.hcb` 允许在 header 之后追加**附加代码区**（`header_end < len(data)` 即成立）。 `payload/scn.hcb` 就是这样：`code_size` = 4,616,534，文件长 4,787,586，多出 168,976 B，header 结束于 `0x467972`。
 
 附加区用于存放被**外移**的长字符串。原地与附加区的配对形式：
 
@@ -103,7 +103,7 @@ pushint16 5802    600
 
 正确的扫描必须**跟随 trampoline**：扫到 `jmp` 且目标落在附加区时，跟进去取 `pushstring`，再沿该处的 `jmp` 跳回原位。参考实现见 `tmp/verify_cn_coverage_once.py` 的 `scan()`；它把覆盖差做到 0 附近，剩余 49 字节是 code 区末尾的真实非指令尾巴。
 
-`tool/hcb.py` 的 `iter_ops()` 不处理这种结构，对 `.cn.hcb` 会抛异常。
+`tool/hcb.py` 的 `iter_ops()` 不处理这种结构，对 `scn.hcb` 会抛异常。
 
 ## 3. 修改策略
 

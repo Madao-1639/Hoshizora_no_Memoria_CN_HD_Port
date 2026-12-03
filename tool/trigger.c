@@ -13,7 +13,13 @@
  * 两处改动（RVA 相对 ImageBase，由构建脚本从文件偏移换算后写入头文件）
  *   0x4D0DF  文件 0x4C4DF  mov eax,0x3a4 -> 0x3a8   内部代码页 getter 932 -> 936
  *   0x2D22E  文件 0x2C62E  push 0x80  -> 0x86       CreateFontA charset -> GB2312
- *   两处缺一不可，见 doc/03-engine-mechanics.md 3.2；刻意不动的 0x5b94d 也在那一节。
+ *   前两处缺一不可，见 doc/03-engine-mechanics.md 3.2；刻意不动的 0x5b94d 也在那一节。
+ *
+ * 第四处（目录模式）
+ *   0x5DBB4  文件 0x5C5B4  "*.hcb\0\0\0" -> "scn.hcb\0"   8 字节等长替换
+ *   引擎靠 FindFirstFileA 取第一个匹配，且无 FindNextFileA。改成确切名后只命中 scn.hcb；
+ *   直启官方 exe 时仍是 *.hcb，而 scn.hcb 排在 Hoshimemo_HD.hcb 之后，
+ *   故直启走英文原版。见 doc/03 §2.4。
  *
  * 为什么是 32 位
  *   与目标 exe 同架构：不需要跨架构读 WOW64 PEB，也不依赖任何 64 位系统组件。
@@ -52,8 +58,7 @@
 static char g_log[LOG_MAX];
 static int  g_loglen;
 
-static void tlog(const char *fmt, ...)
-{
+static void tlog(const char *fmt, ...){
     va_list ap;
     int room = LOG_MAX - g_loglen - 1;
     if (room <= 0) {
@@ -65,6 +70,23 @@ static void tlog(const char *fmt, ...)
     if (g_loglen < 0) {
         g_loglen = 0;
     }
+}
+
+/* 把最多 8 字节转成十六进制字符串，仅供日志。
+ * 用轮转 buffer，允许一次 tlog 里出现多个 hexpeek 调用。 */
+static const char *hexpeek(const BYTE *b, int len)
+{
+    static char buf[4][24];
+    static int  slot;
+    char *o = buf[slot];
+    int i, n = len > 8 ? 8 : len;
+
+    slot = (slot + 1) & 3;
+    o[0] = 0;
+    for (i = 0; i < n; i++) {
+        wsprintfA(o + i * 2, "%02X", b[i]);
+    }
+    return o;
 }
 
 /* 日志落盘，便于事后排查；同时输出到调试器。失败不影响主流程。 */
@@ -171,43 +193,57 @@ static int apply_patches(HANDLE proc, ULONG_PTR base)
     for (i = 0; i < NPATCH; i++) {
         const TriggerPatch *p = &PATCH_TABLE[i];
         BYTE *addr = (BYTE *)(base + p->rva);
-        BYTE  before = 0, after = 0;
+        BYTE before[32], after[32];
         DWORD oldprot = 0, tmp = 0;
         SIZE_T n = 0;
         BOOL w;
+        int match = 1, j;
 
-        if (!ReadProcessMemory(proc, addr, &before, 1, &n) || n != 1) {
+        if (p->len <= 0 || p->len > (int)sizeof(before)) {
+            tlog("FAIL   %08lX %-40s bad len=%d\r\n",
+                 (unsigned long)p->rva, p->desc, p->len);
+            ok = 0;
+            continue;
+        }
+        if (!ReadProcessMemory(proc, addr, before, (SIZE_T)p->len, &n) || n != (SIZE_T)p->len) {
             tlog("FAIL   %08lX %-40s read failed (err=%lu)\r\n",
                  (unsigned long)p->rva, p->desc, GetLastError());
             ok = 0;
             continue;
         }
-        if (before != p->expect) {
+        for (j = 0; j < p->len; j++) {
+            if (before[j] != p->expect[j]) {
+                match = 0;
+            }
+        }
+        if (!match) {
             /* 版本不符或已被改过：直接放弃，不做部分修改 */
-            tlog("FAIL   %08lX %-40s expect=%02X actual=%02X\r\n",
-                 (unsigned long)p->rva, p->desc, p->expect, before);
+            tlog("FAIL   %08lX %-40s expect=%s actual=%s\r\n",
+                 (unsigned long)p->rva, p->desc,
+                 hexpeek(p->expect, p->len), hexpeek(before, p->len));
             ok = 0;
             continue;
         }
 
-        if (!VirtualProtectEx(proc, addr, 1, PAGE_EXECUTE_READWRITE, &oldprot)) {
+        if (!VirtualProtectEx(proc, addr, (SIZE_T)p->len, PAGE_EXECUTE_READWRITE, &oldprot)) {
             tlog("FAIL   %08lX %-40s VirtualProtectEx failed (err=%lu)\r\n",
                  (unsigned long)p->rva, p->desc, GetLastError());
             ok = 0;
             continue;
         }
-        w = WriteProcessMemory(proc, addr, &p->patch, 1, &n);
-        VirtualProtectEx(proc, addr, 1, oldprot, &tmp);
-        ReadProcessMemory(proc, addr, &after, 1, &n);
+        w = WriteProcessMemory(proc, addr, p->patch, (SIZE_T)p->len, &n);
+        VirtualProtectEx(proc, addr, (SIZE_T)p->len, oldprot, &tmp);
+        ReadProcessMemory(proc, addr, after, (SIZE_T)p->len, &n);
 
-        if (!w || after != p->patch) {
-            tlog("FAIL   %08lX %-40s write=%d after=%02X (err=%lu)\r\n",
-                 (unsigned long)p->rva, p->desc, w, after, GetLastError());
+        if (!w || n != (SIZE_T)p->len || memcmp(after, p->patch, (size_t)p->len) != 0) {
+            tlog("FAIL   %08lX %-40s write=%d err=%lu\r\n",
+                 (unsigned long)p->rva, p->desc, w, GetLastError());
             ok = 0;
             continue;
         }
-        tlog("OK     %08lX %-40s %02X -> %02X\r\n",
-             (unsigned long)p->rva, p->desc, before, after);
+        tlog("OK     %08lX %-40s %s -> %s\r\n",
+             (unsigned long)p->rva, p->desc,
+             hexpeek(p->expect, p->len), hexpeek(p->patch, p->len));
     }
     return ok;
 }
