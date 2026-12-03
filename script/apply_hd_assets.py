@@ -1,44 +1,51 @@
-"""用英文语言环境的原生 HD 素材，补足简中 depot 的 SD 素材。
+"""按 asset_source_map.json 安装 / 导出 / 还原素材层。
 
-原则
-----
-**只保证完备性，不做画质加工。**
-
-- 英文语言环境里**有同名文件** → 直接复制其原生 HD 版本
-- 英文语言环境里**没有** → **不动**（保持简中原文件）
-- 内嵌文字的 UI 图形 → **不动**（跨语言替换会变成英文）
-
-不做像素放大：放大品是插值出来的假细节，信息量不增反降，
-既不是「原生 HD」，也谈不上质量更高。英文版没有的素材，
-说明它在本作里不需要——英文版能完整通关即为证。
-
-判据来源
+数据来源
 --------
-「哪些名字会被脚本请求」由 `script/analyze_sprites.py` 静态求出
-（反汇编 `.hcb` 的立绘名构造函数），结论见 `doc/03` §4.4。
+``resource/baseline/asset_source_map.json`` 是唯一清单。它按**基线**分两个
+独立命名空间（``CN`` = 简中 depot、``EN`` = 英文 depot），两条基线的轴不同：
+
+- ``CN``：基线是简中 depot。把 SD 图换成 HD、把英文/日文 UI 换成中文重绘。
+- ``EN``：基线是英文 depot。只补它缺的东西。
+
+每项记录：``name`` / ``family`` / ``source`` / ``sha256`` / ``size`` / ``target``。
+``source`` 决定去谁那里取：
+
+=================  ==========================================================
+``scheme1``        第三方方案一的松散文件（文件名是 GBK 变形，需反解成 SJIS）
+``scheme1-loose``  同上；单独标出是因为它压在归档条目之上（本地化重绘）
+``en``             英文语言环境。``graph_vis`` 走归档条目（用 ``offset``），
+                   其余走松散文件
+``cn``             ``resource/assets/<family>/<name>``——已修好的素材
+                   （官方归档条目损坏，见 doc/03）
+=================  ==========================================================
+
+为什么不再用启发式
+------------------
+旧版本靠 ``CG_PREFIXES`` 白名单猜「哪些是语言无关的 CG」，把
+``eyecatch_*`` / ``a_sndt_*``（内嵌日期与曲名的文字图）判成 CG，放行后
+英文版盖掉了中文。现在判据全部固化在表里，脚本不再猜。
+
+装到哪里
+--------
+一律写成**松散文件** ``<游戏目录>/<family>/<name>``。引擎先试松散文件、
+失败才回退归档（doc/03 §4.0），所以松散文件天然压过同名归档条目。
+``graph_vis`` 与 ``graph_bg`` 本来只有归档，靠这条规则生效。
 
 用法
 ----
-    python script/apply_hd_assets.py --plan      只报告，不改文件
-    python script/apply_hd_assets.py --apply     执行替换（源：本机英文语言环境）
-    python script/apply_hd_assets.py --restore   从 backup/cn 还原简中素材
+    python script/apply_hd_assets.py --plan --baseline cn
+    python script/apply_hd_assets.py --export --baseline cn
+    python script/apply_hd_assets.py --apply-from-payload --baseline cn
+    python script/apply_hd_assets.py --apply --baseline cn
+    python script/apply_hd_assets.py --restore --baseline cn
 
-    python script/apply_hd_assets.py --export    把 638 个 HD 素材导出到 payload/assets/
-    python script/apply_hd_assets.py --apply-from-payload
-                                                 从 payload/assets/ 安装（无需英文版）
-
-素材来源有两种，靠目录是否存在决定，不靠命令行开关猜：
-
-- 本机装有英文语言环境 → 直接从那里复制（`--apply`）
-- 只有中文版 → 用补丁包自带的 `payload/assets/`（`--apply-from-payload`）
-
-为什么必须自带素材：Steam 同一 appid 同时只能装一种语言，装中文版就没有英文版
-文件，「从本机英文版读」对大多数用户不成立。
-
-**zlib 不重压缩**：素材一律逐字节复制。hzc1 内部是 zlib，重打包会改变帧数与
-通道推断，引发新的读取 bug。
+``--apply`` 直接读本机（方案一 + 英文语言环境），供开发时用。
+``--apply-from-payload`` 读 ``payload/assets/<baseline>/``，供分发时用。
+``--restore`` 从 ``backup/asset_restore/<baseline>/`` 逐字节回拷。
 """
 
+import hashlib
 import json
 import os
 import shutil
@@ -49,258 +56,311 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(HERE, "tool"))
 import paths  # noqa: E402
 
-# 素材层不做本地备份：简中原图可通过 Steam「验证游戏文件完整性」重下，
-# backup/cn/ 只保存 exe / hcb 等顶文件，不含 graph/ 与 graph_bs/。
-BACKUP = os.path.join(HERE, "backup", "cn")
+MAP = os.path.join(HERE, "resource", "baseline", "asset_source_map.json")
+ASSETS = os.path.join(HERE, "resource", "assets")
 PAYLOAD = os.path.join(HERE, "payload", "assets")
-# 只有这两个目录需要处理（graph_vis.bin 等引擎内部容器不动）
-FOLDERS = ("graph_bs", "graph")
-# graph/ 里只有这些前缀是「语言无关的 CG」，其余是内嵌文字的 UI，不能跨语言混用
-CG_PREFIXES = ("cut_", "a_cg_", "a_snd_", "a_bu_", "eyecatch", "a_mem_", "a_sndt_")
+BACKUP = os.path.join(HERE, "backup", "asset_restore")
+
+SCHEME1_HINTS = (
+    os.path.join(HERE, "..", "Exp", "【方案一】星空的记忆steam官中bug修复包"),
+)
 
 
-def dims(path):
+def scheme1_dir():
+    v = os.environ.get("HOSHIMEMO_SCHEME1")
+    if v and os.path.isdir(v):
+        return v
+    for p in SCHEME1_HINTS:
+        if os.path.isdir(p):
+            return os.path.abspath(p)
+    return None
+
+
+def canon(name):
+    """方案一的文件名是 GBK 变形，反解成 SJIS 原名。"""
     try:
-        with open(path, "rb") as f:
-            h = f.read(0x18)
-    except OSError:
-        return None
-    if h[:4] != b"hzc1":
-        return None
-    return struct.unpack_from("<HH", h, 0x14)
+        return name.encode("gbk").decode("cp932")
+    except Exception:
+        return name
 
 
-def is_cg(name):
-    return name.startswith(CG_PREFIXES)
+def sha256(data):
+    return hashlib.sha256(data).hexdigest()
 
 
-def same_file(a, b):
-    """两个文件是否逐字节相同。"""
-    if not (os.path.isfile(a) and os.path.isfile(b)):
-        return False
-    if os.path.getsize(a) != os.path.getsize(b):
-        return False
-    with open(a, "rb") as f1, open(b, "rb") as f2:
-        return f1.read() == f2.read()
+def read_arc_entry(arc_path, name, offset=None):
+    """从 .bin 归档里取一个条目的原始字节。"""
+    with open(arc_path, "rb") as f:
+        d = f.read()
+    cnt, namesz = struct.unpack_from("<II", d, 0)
+    blob = d[8 + cnt * 12: 8 + cnt * 12 + namesz]
+    for i in range(cnt):
+        no, do, ds = struct.unpack_from("<III", d, 8 + i * 12)
+        if offset is not None and do == offset:
+            return d[do:do + ds]
+        if offset is None:
+            e = blob.find(b"\x00", no)
+            if blob[no:e].decode("cp932", "replace") == name:
+                return d[do:do + ds]
+    return None
 
 
-def collect_plan(src_base=None):
-    """生成处理计划。
+def resolve(rec, baseline):
+    """按 source 取出一项的原始字节。返回 (bytes, 说明) 或 (None, 失败原因)。"""
+    fam = rec["family"]
+    name = rec["name"]
+    src = rec["source"]
 
-    src_base 决定「HD 源在哪」：
-      None / paths.GAME_DIR_EN  -> 本机英文语言环境
-      PAYLOAD                   -> 补丁包自带的 payload/assets/
+    if src == "cn":
+        p = os.path.join(ASSETS, fam, name)
+        if not os.path.isfile(p):
+            return None, "resource/assets/%s/%s 不存在" % (fam, name)
+        with open(p, "rb") as f:
+            return f.read(), "resource/assets"
 
-    清单（哪些文件要装）永远以**源目录**为准：源里有、简中目录也有同名文件，
-    就是待替换项。不能拿英文目录是否存在当先决条件——用户只有中文版时英文目录不存在，
-    那样 plan 会全空，--apply-from-payload 就什么也不做。
-    """
-    cn_base = paths.GAME_DIR
-    src_base = src_base or paths.GAME_DIR_EN
-    # 源清单：优先用源目录里实际存在的文件
-    manifest = set()
-    for folder in FOLDERS:
-        d = os.path.join(src_base, folder)
-        if not os.path.isdir(d):
-            continue
-        for name in os.listdir(d):
-            if os.path.isfile(os.path.join(d, name)):
-                manifest.add((folder, name))
+    if src in ("scheme1", "scheme1-loose"):
+        base = scheme1_dir()
+        if base is None:
+            return None, "找不到方案一目录（设 HOSHIMEMO_SCHEME1 或放到工程根 ../Exp/）"
+        cands = [name]
+        try:
+            cands.append(name.encode("cp932").decode("gbk"))
+        except Exception:
+            pass
+        for c in cands:
+            p = os.path.join(base, fam, c)
+            if os.path.isfile(p):
+                with open(p, "rb") as f:
+                    return f.read(), "方案一/%s" % fam
+        if rec.get("offset") is not None:
+            b = read_arc_entry(os.path.join(base, fam + ".bin"), name, rec["offset"])
+            if b is not None:
+                return b, "方案一/%s.bin" % fam
+        return None, "方案一里找不到 %s/%s" % (fam, name)
 
-    plan = []
-    for folder in FOLDERS:
-        cn_dir = os.path.join(cn_base, folder)
-        src_dir = os.path.join(src_base, folder)
-        if not os.path.isdir(cn_dir):
-            continue
-        for name in sorted(os.listdir(cn_dir)):
-            if folder == "graph" and not is_cg(name):
-                continue                      # UI 素材：语言相关，不动
-            cnp = os.path.join(cn_dir, name)
-            cd = dims(cnp)
-            if cd is None:
-                continue                      # 不是 hzc1，不处理
-            if (folder, name) not in manifest:
-                # 源里没有同名文件 => 没有原生 HD => 保持简中原样。
-                plan.append({"folder": folder, "name": name,
-                             "action": "keep_cn", "cn_dims": cd})
-                continue
-            src_p = os.path.join(src_dir, name)
-            ed = dims(src_p)
-            if ed is None:
-                plan.append({"folder": folder, "name": name,
-                             "action": "keep_cn", "cn_dims": cd})
-                continue
-            # 判据用「与源逐字节相同」，不能用「尺寸相同」
-            # 尺寸相同不等于内容相同（同尺寸不同画面完全可能），
-            # 而且装过后尺寸必然和源一致，用尺寸判会永远跳过。
-            if same_file(cnp, src_p):
-                plan.append({"folder": folder, "name": name,
-                             "action": "same", "cn_dims": cd, "en_dims": ed})
-                continue
-            plan.append({"folder": folder, "name": name,
-                         "action": "replace", "cn_dims": cd, "en_dims": ed})
-    return plan
+    if src == "en":
+        base = paths.GAME_DIR_EN
+        if fam == "graph_vis":
+            b = read_arc_entry(os.path.join(base, fam + ".bin"), name, rec.get("offset"))
+            if b is None:
+                return None, "英文 %s.bin 里找不到 %s" % (fam, name)
+            return b, "英文/%s.bin" % fam
+        p = os.path.join(base, fam, name)
+        if not os.path.isfile(p):
+            return None, "英文 %s/%s 不存在" % (fam, name)
+        with open(p, "rb") as f:
+            return f.read(), "英文/%s" % fam
+
+    return None, "未知 source: %s" % src
 
 
-def report(plan):
-    names = {
-        "replace": "待替换（源有原生 HD，且简中当前与源不同）",
-        "same": "与源逐字节相同，无需处理",
-        "keep_cn": "源无同名，保持简中原样",
-    }
-    for action in ("replace", "same", "keep_cn"):
-        sub = [p for p in plan if p["action"] == action]
-        if sub:
-            print(f"  {len(sub):4} 个  {names[action]}")
-    tot = sum(os.path.getsize(os.path.join(paths.GAME_DIR_EN, p["folder"], p["name"]))
-              for p in plan if p["action"] == "replace")
-    print(f"  需从英文语言环境读取约 {tot / 1048576:.0f} MB")
+def load_map(baseline):
+    if not os.path.isfile(MAP):
+        raise SystemExit("找不到清单 %s" % MAP)
+    with open(MAP, encoding="utf-8") as f:
+        m = json.load(f)
+    tag = baseline.upper()
+    if tag not in m:
+        raise SystemExit("清单里没有基线 %s（有 %s）" % (tag, list(m)))
+    rows = []
+    for fam in sorted(m[tag]):
+        for r in m[tag][fam]:
+            rows.append(r)
+    return rows
 
 
-def do_backup(plan):
-    """素材层不做本地备份。
-
-    简中原图可从 Steam「验证游戏文件完整性」重下，因此不保留副本；
-    backup/cn/ 只放 exe / hcb 等顶文件（见 tool/depot.py）。
-    需要回到官方原貌时用 Steam 校验，不是 `--restore`。
-    """
-    n = sum(1 for p in plan if p["action"] == "replace")
-    print(f"  素材层不备份：待替换 {n} 个，还原靠 Steam 校验")
-
-
-def do_apply(plan):
-    done = 0
-    for p in plan:
-        if p["action"] != "replace":
-            continue
-        cn_p = os.path.join(paths.GAME_DIR, p["folder"], p["name"])
-        en_p = os.path.join(paths.GAME_DIR_EN, p["folder"], p["name"])
-        shutil.copy2(en_p, cn_p)
-        done += 1
-        if done % 100 == 0:
-            print(f"  ... 已替换 {done}", flush=True)
-    print(f"  替换 {done} 个（原生 HD 复制，无放大）")
-
-
-def do_restore(plan):
-    """从 backup/cn/ 还原简中原始素材（该目录通常不含素材，见 do_backup）。
-
-    必须遍历备份目录本身，不能遍历 plan：
-    文件被替换成英文版后，尺寸已与英文一致，`collect_plan` 会把它归到
-    `same`，那样就不在「待还原」里了，会漏还原。
-    """
-    n = 0
-    for folder in FOLDERS:
-        d = os.path.join(BACKUP, folder)
-        if not os.path.isdir(d):
-            continue
-        for name in os.listdir(d):
-            src = os.path.join(d, name)
-            if not os.path.isfile(src):
-                continue
-            dst = os.path.join(paths.GAME_DIR, folder, name)
-            shutil.copy2(src, dst)
-            n += 1
-    print(f"  已从 backup/cn/ 还原 {n} 个文件")
-
-
-def do_export(plan=None):
-    """把待替换的 HD 素材逐字节复制到 payload/assets/（不重压缩）。
-
-    清单不能取自 plan：素材已经装好后，plan 会把它们归为 `same`（与源相同），
-    导出会变成 0 个。正确的清单是「简中目录里有、且在备份里出现过」的那些文件——
-    备份记录了所有被动过的文件，就是上一轮实际替换集合。
-    """
-    todo = []
-    for folder in FOLDERS:
-        bd = os.path.join(BACKUP, folder)
-        if not os.path.isdir(bd):
-            continue
-        for name in os.listdir(bd):
-            if folder == "graph" and not is_cg(name):
-                continue
-            todo.append((folder, name))
-    print(f"  待导出 {len(todo)} 个（取自 backup/cn/）")
-
-    n = 0
+def do_export(baseline):
+    rows = load_map(baseline)
+    out_root = os.path.join(PAYLOAD, baseline)
+    ok = 0
     tot = 0
+    bad = []
     miss = []
-    for folder, name in sorted(todo):
-        src = os.path.join(paths.GAME_DIR_EN, folder, name)
-        if not os.path.isfile(src):
-            miss.append(f"{folder}/{name}")
+    for rec in rows:
+        data, why = resolve(rec, baseline)
+        if data is None:
+            miss.append((rec["family"], rec["name"], why))
             continue
-        dst = os.path.join(PAYLOAD, folder, name)
+        want = rec.get("sha256")
+        if want and sha256(data) != want:
+            bad.append((rec["family"], rec["name"], why))
+            continue
+        dst = os.path.join(out_root, rec["family"], rec["name"])
         os.makedirs(os.path.dirname(dst), exist_ok=True)
-        if not (os.path.isfile(dst) and same_file(dst, src)):
-            shutil.copy2(src, dst)
-        n += 1
-        tot += os.path.getsize(src)
-        if n % 100 == 0:
-            print(f"  ... 已导出 {n}", flush=True)
-    print(f"  已导出 {n} 个到 payload/assets/（{tot / 1048576:.1f} MB，逐字节复制）")
+        cur = None
+        if os.path.isfile(dst):
+            with open(dst, "rb") as f:
+                cur = sha256(f.read())
+        if cur != want:
+            with open(dst, "wb") as f:
+                f.write(data)
+        ok += 1
+        tot += len(data)
+        if ok % 100 == 0:
+            print("  ... 已导出 %d/%d" % (ok, len(rows)), flush=True)
+    print("  已导出 %d/%d 项到 payload/assets/%s/（%.1f MB，逐字节复制）"
+          % (ok, len(rows), baseline, tot / 1048576.0))
+    if bad:
+        print("  [警告] %d 项哈希与清单不符（素材版本漂移）：" % len(bad))
+        for fam, name, why in bad[:5]:
+            print("     %s/%s  <- %s" % (fam, name, why))
     if miss:
-        # 这些不是错误：它们就是「英文语言环境没有同名文件」的那批，
-        # 按完备性原则应保持简中原样、不纳入补丁包。
-        print(f"  {len(miss)} 个无英文源，按原则不入包（保持简中原样）：{miss[:3]} ...")
+        print("  [失败] %d 项取不到源：" % len(miss))
+        for fam, name, why in miss[:5]:
+            print("     %s/%s: %s" % (fam, name, why))
+        return 1
     return 0
 
 
-def do_apply_from_payload(plan):
-    """从 payload/assets/ 安装，不需要英文语言环境。"""
-    if not os.path.isdir(PAYLOAD):
-        print(f"  错误：{os.path.relpath(PAYLOAD, HERE)} 不存在，先跑 --export")
+def _install_one(rec, src, baseline="cn"):
+    """把一项写到游戏目录的松散路径，覆盖前先留底。
+
+    备份按**当前基线**分目录：CN 与 EN 两个包的替换集合不同，
+    混在一个目录里会互相覆盖，还原时张冠李戴。
+    """
+    fam = rec["family"]
+    dst = os.path.join(paths.GAME_DIR, fam, rec["name"])
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    bak = os.path.join(BACKUP, baseline, fam, rec["name"])
+    if not rec.get("creates_new") and os.path.isfile(dst) and not os.path.isfile(bak):
+        os.makedirs(os.path.dirname(bak), exist_ok=True)
+        shutil.copy2(dst, bak)
+    shutil.copy2(src, dst)
+
+
+def do_apply_from_payload(baseline):
+    src_root = os.path.join(PAYLOAD, baseline)
+    if not os.path.isdir(src_root):
+        print("  错误：payload/assets/%s/ 不存在，先跑 --export" % baseline)
         return 1
+    rows = load_map(baseline)
     done = 0
-    missing = []
-    for p in plan:
-        if p["action"] != "replace":
-            continue
-        src = os.path.join(PAYLOAD, p["folder"], p["name"])
+    miss = 0
+    for rec in rows:
+        src = os.path.join(src_root, rec["family"], rec["name"])
         if not os.path.isfile(src):
-            missing.append(f"{p['folder']}/{p['name']}")
+            miss += 1
             continue
-        dst = os.path.join(paths.GAME_DIR, p["folder"], p["name"])
-        shutil.copy2(src, dst)
+        _install_one(rec, src, baseline)
         done += 1
         if done % 100 == 0:
-            print(f"  ... 已安装 {done}", flush=True)
-    print(f"  从 payload 安装 {done} 个（逐字节复制）")
-    if missing:
-        print(f"  警告：payload 缺 {len(missing)} 个，例如 {missing[:3]}")
+            print("  ... 已安装 %d/%d" % (done, len(rows)), flush=True)
+    print("  从 payload 安装 %d/%d 项（逐字节复制）" % (done, len(rows)))
+    if miss:
+        print("  [失败] payload 缺 %d 项" % miss)
         return 1
+    return 0
+
+
+def do_apply(baseline):
+    rows = load_map(baseline)
+    tmpdir = os.path.join(BACKUP, baseline, "_tmp")
+    done = 0
+    for rec in rows:
+        data, why = resolve(rec, baseline)
+        if data is None:
+            print("  [失败] %s/%s: %s" % (rec["family"], rec["name"], why))
+            return 1
+        want = rec.get("sha256")
+        if want and sha256(data) != want:
+            print("  [失败] %s/%s 哈希与清单不符（%s）"
+                  % (rec["family"], rec["name"], why))
+            return 1
+        os.makedirs(tmpdir, exist_ok=True)
+        tmp = os.path.join(tmpdir, "one.bin")
+        with open(tmp, "wb") as f:
+            f.write(data)
+        _install_one(rec, tmp, baseline)
+        done += 1
+        if done % 100 == 0:
+            print("  ... 已安装 %d/%d" % (done, len(rows)), flush=True)
+    if os.path.isdir(tmpdir):
+        shutil.rmtree(tmpdir, ignore_errors=True)
+    print("  安装 %d/%d 项" % (done, len(rows)))
+    return 0
+
+
+def do_restore(baseline):
+    """从 backup/asset_restore/<baseline>/ 逐字节回拷。
+
+    不能遍历清单：装过之后内容已与目标一致，清单会把它归到「无需处理」，
+    那样就漏还原了。备份目录才是「改过哪些」的事实来源。
+    装前不存在的（新增项）备份里没有，直接删掉。
+    """
+    root = os.path.join(BACKUP, baseline)
+    rows = load_map(baseline)
+    restored = 0
+    if os.path.isdir(root):
+        for fam in os.listdir(root):
+            d = os.path.join(root, fam)
+            if not os.path.isdir(d) or fam == "_tmp":
+                continue
+            for name in os.listdir(d):
+                src = os.path.join(d, name)
+                if not os.path.isfile(src):
+                    continue
+                dst = os.path.join(paths.GAME_DIR, fam, name)
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+                shutil.copy2(src, dst)
+                restored += 1
+    removed = 0
+    for rec in rows:
+        if not rec.get("creates_new"):
+            continue
+        dst = os.path.join(paths.GAME_DIR, rec["family"], rec["name"])
+        bak = os.path.join(root, rec["family"], rec["name"])
+        if os.path.isfile(dst) and not os.path.isfile(bak):
+            os.unlink(dst)
+            removed += 1
+    print("  还原 %d 项，删除新增 %d 项" % (restored, removed))
+    if restored == 0 and removed == 0:
+        print("  备份目录为空。素材层要回到官方原貌，用 Steam「验证文件完整性」。")
+    return 0
+
+
+def report(baseline):
+    rows = load_map(baseline)
+    by = {}
+    for r in rows:
+        k = r["family"]
+        by.setdefault(k, [0, 0])
+        by[k][0] += 1
+        by[k][1] += r.get("size", 0)
+    print("=== 基线 %s 素材计划（清单 %s）==="
+          % (baseline.upper(), os.path.relpath(MAP, HERE)))
+    for k in sorted(by):
+        n, b = by[k]
+        print("  %-14s %4d 项 %9.1f MB" % (k, n, b / 1048576.0))
+    tot = sum(r.get("size", 0) for r in rows)
+    print("  %-14s %4d 项 %9.1f MB" % ("合计", len(rows), tot / 1048576.0))
+    srcs = {}
+    for r in rows:
+        srcs[r["source"]] = srcs.get(r["source"], 0) + 1
+    print("  来源：%s" % srcs)
     return 0
 
 
 def main(argv):
-    from_payload = "--apply-from-payload" in argv
-    plan = collect_plan(PAYLOAD if from_payload else None)
-    print("=== 素材替换计划（目标目录：<游戏目录>）===")
-    report(plan)
+    baseline = "cn"
+    for i, a in enumerate(argv):
+        if a == "--baseline" and i + 1 < len(argv):
+            baseline = argv[i + 1].lower()
+    if baseline not in ("cn", "en"):
+        print("未知基线 %s（只支持 cn / en）" % baseline)
+        return 2
 
     if "--restore" in argv:
-        do_restore(plan)
-        return 0
+        return do_restore(baseline)
+    report(baseline)
     if "--export" in argv:
-        return do_export()
+        return do_export(baseline)
     if "--apply-from-payload" in argv:
-        do_backup(plan)
-        return do_apply_from_payload(plan)
+        return do_apply_from_payload(baseline)
     if "--apply" in argv:
-        do_backup(plan)
-        do_apply(plan)
-        out = os.path.join(HERE, "resource", "baseline", "asset_replace_plan.json")
-        os.makedirs(os.path.dirname(out), exist_ok=True)
-        with open(out, "w", encoding="utf-8") as f:
-            json.dump([p for p in plan if p["action"] == "replace"],
-                      f, ensure_ascii=False, indent=1)
-        print(f"  计划已写出 {out}")
-        return 0
-    if "--plan" in argv or not argv:
-        return 0
-    print(__doc__)
-    return 2
+        return do_apply(baseline)
+    print()
+    print("（--export 导出到 payload/assets/，--apply 直接装，--restore 还原）")
+    return 0
 
 
 if __name__ == "__main__":

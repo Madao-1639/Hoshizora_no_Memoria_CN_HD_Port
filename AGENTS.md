@@ -84,14 +84,17 @@ tmp/         解包、一次性脚本、实验产物（不进版本控制）
 |---|---|
 | `script/build_trigger.py` | 由官方 HD 引擎校验补丁点 + 编译 32 位触发器到 `payload/Memoria.exe`，并刷新 `METADATA.json`（`--apply` 默认 / `--check`）|
 | `script/patch_ctl.py` | 二进制层 install / uninstall / status / verify（`--with-assets` 连素材层一起）|
-| `script/apply_hd_assets.py` | 素材层：用英文语言环境的原生 HD 覆盖 SD（`--plan` / `--apply` / `--restore`）|
+| `script/apply_hd_assets.py` | 素材层**构建期**工具：按 `asset_source_map.json` 从各源取图，导出 `payload/assets/` 或直接装机（`--plan` / `--export` / `--apply` / `--apply-from-payload` / `--restore`，`--baseline cn\|en`）|
+| `script/make_release.py` | 由 `payload/assets/` 打 `release/<基线>/asset/`（镜像游戏目录）+ `version/<版本>/METADATA.json`；首版 `0.1.0`（`--baseline` / `--version` / `--zip`）|
+| `script/install_release.py` | 把 `release/<基线>/asset/` 装进游戏目录并留底（`--plan` / `--verify` / `--restore` / `--version`）；分发期安装器，只管落地不关心来源 |
 | `script/selftest.py` | **一键复跑全部关键断言**，审计入口；rc=0 即全绿 |
 | `script/soak_test.py` | 稳定性验收：连续推进 N 次，弹窗原文/客户区/存活写入 `resource/evidence/soak_last.json` |
 | `script/verify_restore.py` | 区分官方原始 / 已安装补丁 / 有实验残留 |
-| `script/verify_doc_claims.py` | 复跑 doc/ 里引用的关键数字，防文档与实测脱节 |
 | `script/verify_assets_integrity.py` | 校验素材层产物：magic / 通道数 / zlib / `0x24` 必须为 0 |
 | `script/fix_script_spte.py` | 从 `resource/source/cn_script_orig.hcb` 生成 `payload/scn.hcb`，并修正官方脚本「冬私服吹出」被写成夏私服的 2 处 selector |
 | `script/analyze_sprites.py` | 用 `tool/hcb2lua/` 把 EN 脚本反编译成 Lua，静态提取立绘调用数据（`--write` 刷新 `resource/baseline/sprite_roles.json` / `sprite_requests.json`）|
+
+**按需工具，不进构建流程**：`script/verify_doc_claims.py` 复跑 doc/ 里引用的数字。文档中的数字是某一时刻的快照，会随素材选择变化，**不作为构建或验收的门禁**——构建与验收只看 `selftest.py`。想核对文档时手工跑它。
 
 ### 2.1 本机配置不入库
 
@@ -114,7 +117,7 @@ tmp/         解包、一次性脚本、实验产物（不进版本控制）
 3. 覆盖被占用文件前先 `taskkill` 对应进程（HD 引擎有单实例锁，残留进程会让新进程秒退）
 4. 实验后立即还原，并逐个比对 SHA-256
 5. 临时投放的文件必须显式删除并复查目录
-6. 素材层不留本地副本：简中原图可从 Steam「验证游戏文件完整性」重下，`apply_hd_assets.py --restore` 只还原 `backup/cn/` 里有的文件
+6. 素材层备份必须与安装动作同源：走 `install_release.py` 装，它在覆盖前自动留底到 `backup/asset_restore/<基线>/`。**不要手工 `cp` 覆盖松散素材**——`backup/cn/` 不含 `graph/`、`graph_bs/`，手工覆盖后只能靠 Steam「验证文件完整性」重下才能退回
 7. **测量前先做对照实验**：任何"引擎读了什么"的观测（如 atime）都要先证明观测手段本身不产生假阳性
 
 ### 5. 改字节的规则

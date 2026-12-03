@@ -1,0 +1,215 @@
+{
+  "CN": {
+    "tag": "CN",
+    "game_dir": "Hoshizora no Memoria -Wish upon a Shooting Star-",
+    "loose": {
+      "graph": {
+        "exists": true,
+        "files": 1077,
+        "readable": 1077,
+        "widths": {
+          "count": 1077,
+          "min": 18,
+          "median": 669,
+          "max": 2832,
+          "ge_hd": 467
+        },
+        "ui": 172,
+        "cg": 905,
+        "cg_widths": {
+          "count": 905,
+          "min": 18,
+          "median": 800,
+          "max": 2832,
+          "ge_hd": 431
+        }
+      },
+      "graph_bs": {
+        "exists": true,
+        "files": 716,
+        "readable": 716,
+        "widths": {
+          "count": 716,
+          "min": 54,
+          "median": 261,
+          "max": 1441,
+          "ge_hd": 15
+        },
+        "body": 358,
+        "body_widths": {
+          "count": 358,
+          "min": 207,
+          "median": 541,
+          "max": 1441,
+          "ge_hd": 15
+        }
+      }
+    },
+    "inner_archive": {
+      "size": 649869829,
+      "sha256": "c5a708c05c0c9332037dd9dcde1df2a08ce6da9ab3d8aa8c26ab8264dbaf8500",
+      "entries": 608,
+      "body": 304,
+      "widths": {
+        "count": 304,
+        "min": 372,
+        "median": 926,
+        "max": 3046,
+        "ge_hd": 178
+      },
+      "overlap": {
+        "same_name": 608,
+        "archive_wider": 606,
+        "equal": 0,
+        "loose_wider": 2
+      }
+    },
+    "top": {
+      "Memoria.exe": {
+        "size": 548864,
+        "sha256": "9188e65775b8ce3b4cfa703cec771e10b3e9b142e405d6875d6d40edf3dbf177"
+      },
+      "HoshiMemo_HD.exe": {
+        "size": 625664,
+        "sha256": "81a156e0a76b140b7f1aa4d97e363882a3c1bd5699d297c9e21c807104a687bb"
+      },
+      "Memoria.hcb": {
+        "size": 3871026,
+        "sha256": "7757fea248f482b38285521ff412255a8bd3fefffe084dfc9f5fe357aa525343"
+      },
+      "Hoshimemo_HD.hcb": {
+        "size": 8614367,
+        "sha256": "b03f11bde70c91145765c1371005a0b6386f6c9f6d9f1fb6770d9cab502e84d6"
+      },
+      "scn.hcb": {
+        "size": 4787586,
+        "sha256": "e50180d920bf028915aab8b28782afe2f84afaa80875436d6d8a6adc2eda782b"
+      },
+      "cursor1.ani": {
+        "size": 2314,
+        "sha256": "fdf4d1051964820f436dfde8fbfbab4a835ce5bfc6b07af38f1988e1d0f2d5e3"
+      },
+      "cursor2.ani": {
+        "size": 29266,
+        "sha256": "8591219a0deb43f67b2f505233a1f73c3c0a37e420c2533578971cdf960dec79"
+      }
+    },
+    "root_bins": {
+      "bgm.bin": 591022501,
+      "bgm2.bin": 513896970,
+      "graph.bin": 618955247,
+      "graph_bg.bin": 1789756398,
+      "graph_vis.bin": 1032172369,
+      "graph_vis1.bin": 1789105337,
+      "graph_vis2.bin": 256525855,
+      "se.bin": 42904717,
+      "se_env.bin": 59536244,
+      "se_sys.bin": 2876324,
+      "voice.bin": 1343842836,
+      "voice2.bin": 848379
+    }
+  },
+  "EN": {
+    "tag": "EN",
+    "game_dir": "[ENG] Hoshizora no Memoria -Wish upon a Shooting Star-",
+    "loose": {
+      "graph": {
+        "exists": true,
+        "files": 1060,
+        "readable": 1060,
+        "widths": {
+          "count": 1060,
+          "min": 18,
+          "median": 741,
+          "max": 2832,
+          "ge_hd": 506
+        },
+        "ui": 157,
+        "cg": 903,
+        "cg_widths": {
+          "count": 903,
+          "min": 18,
+          "median": 960,
+          "max": 2832,
+          "ge_hd": 460
+        }
+      },
+      "graph_bs": {
+        "exists": true,
+        "files": 608,
+        "readable": 608,
+        "widths": {
+          "count": 608,
+          "min": 99,
+          "median": 430,
+          "max": 3046,
+          "ge_hd": 178
+        },
+        "body": 304,
+        "body_widths": {
+          "count": 304,
+          "min": 372,
+          "median": 926,
+          "max": 3046,
+          "ge_hd": 178
+        }
+      }
+    },
+    "inner_archive": {
+      "size": 649869829,
+      "sha256": "c5a708c05c0c9332037dd9dcde1df2a08ce6da9ab3d8aa8c26ab8264dbaf8500",
+      "entries": 608,
+      "body": 304,
+      "widths": {
+        "count": 304,
+        "min": 372,
+        "median": 926,
+        "max": 3046,
+        "ge_hd": 178
+      },
+      "overlap": {
+        "same_name": 608,
+        "archive_wider": 0,
+        "equal": 608,
+        "loose_wider": 0
+      }
+    },
+    "top": {
+      "Memoria.exe": {
+        "size": 625664,
+        "sha256": "81a156e0a76b140b7f1aa4d97e363882a3c1bd5699d297c9e21c807104a687bb"
+      },
+      "HoshiMemo_HD.exe": {
+        "size": 625664,
+        "sha256": "81a156e0a76b140b7f1aa4d97e363882a3c1bd5699d297c9e21c807104a687bb"
+      },
+      "Memoria.hcb": null,
+      "Hoshimemo_HD.hcb": {
+        "size": 8614367,
+        "sha256": "b03f11bde70c91145765c1371005a0b6386f6c9f6d9f1fb6770d9cab502e84d6"
+      },
+      "scn.hcb": null,
+      "cursor1.ani": {
+        "size": 2314,
+        "sha256": "fdf4d1051964820f436dfde8fbfbab4a835ce5bfc6b07af38f1988e1d0f2d5e3"
+      },
+      "cursor2.ani": {
+        "size": 29266,
+        "sha256": "8591219a0deb43f67b2f505233a1f73c3c0a37e420c2533578971cdf960dec79"
+      }
+    },
+    "root_bins": {
+      "bgm.bin": 311635360,
+      "bgm2.bin": 513896970,
+      "graph_bg.bin": 1789756398,
+      "graph_vis.bin": 1972841655,
+      "graph_vis1.bin": 1789105337,
+      "graph_vis2.bin": 256525855,
+      "se.bin": 42904717,
+      "se_env.bin": 59536244,
+      "se_sys.bin": 2876324,
+      "voice.bin": 958943541,
+      "voice2.bin": 582532
+    }
+  }
+}

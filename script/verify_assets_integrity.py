@@ -32,13 +32,15 @@ def check_one(path):
     px = w * h
     if px == 0:
         return False, "宽高为 0"
+    # 通道数只能靠整除反推。1 通道是真实存在的：graph.bin 里的 diss00~diss48
+    # 是 800x600 的灰度渐变遮罩（480000 = 800*600*1），漏了 1 会被误判成损坏。
     ch = None
-    for cand in (4, 3):
+    for cand in (4, 3, 1):
         if unpacked % (px * cand) == 0:
             ch = cand
             break
     if ch is None:
-        return False, f"u32@4={unpacked} 不能被 w*h({px}) 按 3/4 通道整除"
+        return False, f"u32@4={unpacked} 不能被 w*h({px}) 按 1/3/4 通道整除"
     try:
         raw = zlib.decompress(d[0x2C:])
     except zlib.error as e:

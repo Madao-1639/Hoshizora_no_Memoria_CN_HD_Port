@@ -5,8 +5,8 @@
   SC3      payload 最小文件集、零 DLL
   SC4      校验和、官方文件未变、补丁可复现、装上/卸下可复现、hcb 往返
 
-只校验**交付物本身**。文档是否齐全、引用的数字是否过时属于工程自检，
-不在这里断言（那个用 `script/verify_doc_claims.py` 单独跑，且只做数字复跑）。
+只校验**交付物本身**。文档里的数字是某一时刻的快照，会随素材选择变化，
+因此**不在构建或验收里断言**——那是按需核对，不是门禁。
 
 用法：python script/selftest.py
 退出码：0 = 全部通过
@@ -187,8 +187,39 @@ def main():
     except Exception as e:
         check("hcb 往返", False, repr(e))
 
-    # ---------- 素材层（用户批准的第二层）----------
-    section("素材层（可选，不在目标范围内）")
+    # ---------- 素材层 ----------
+    section("素材层（按 asset_source_map.json 逐项比哈希）")
+
+    # 判据是「与清单里的 sha256 一致」。不能用尺寸断言：
+    # 尺寸相同不等于内容相同（同一尺寸可以是英文版也可以是中文版），
+    # 而清单的哈希唯一确定是哪个文件。清单本身按基线分 CN / EN，
+    # 两个包的替换集合不同，必须分别校验。
+    import json as _json
+    _map_path = os.path.join(HERE, "resource", "baseline", "asset_source_map.json")
+    if not os.path.isfile(_map_path):
+        check("素材清单存在", False, os.path.basename(_map_path))
+    else:
+        with open(_map_path, encoding="utf-8") as f:
+            _amap = _json.load(f)
+        for _bl in ("CN", "EN"):
+            if _bl not in _amap:
+                check(f"清单含基线 {_bl}", False)
+                continue
+            _rows = [r for fam in _amap[_bl] for r in _amap[_bl][fam]]
+            _miss = _bad = 0
+            for r in _rows:
+                p = os.path.join(game, r["family"], r["name"])
+                if not os.path.isfile(p):
+                    _miss += 1
+                elif sha256(p) != r["sha256"]:
+                    _bad += 1
+            _ok = (_miss == 0 and _bad == 0)
+            check(f"素材 {_bl} 基线 {len(_rows)} 项哈希吻合"
+                  if _ok else f"素材 {_bl} 基线（缺 {_miss} 项）",
+                  _ok, "" if _ok else f"缺失 {_miss} / 不符 {_bad}")
+
+    # 清单里没有的名字必须保持简中原样：抽查三个典型 UI。
+    # 它们不在清单里（方案一也没有更好的版本），装了素材层也不该被改动。
     import struct
 
     def dims(p):
@@ -201,19 +232,10 @@ def main():
             return None
         return struct.unpack_from("<HH", h, 0x14)
 
-    # 目标边界写明「不在范围内：CG/立绘重绘」，所以这里只做**信息报告**，不计入失败。
-    # 严格交付 = 只换 exe + 脚本，立绘保持官方 SD 尺寸（会在 HD 下缩在左上角）。
-    # 用户可选择跑 script/apply_hd_assets.py --apply 作为额外增强。
-    sprite_hd = all(dims(os.path.join(game, "graph_bs", n)) == w
-                    for n, w in (("CHR_夢_幼少", (1158, 1723)),
-                                 ("CHR_夢_幼少L", (1620, 1650))))
-    check("立绘已是 HD（素材层已应用）", sprite_hd)
-
-    # UI 素材必须保持简中原尺寸（这是硬断言：素材层若误跑也不能把界面变英文）
-    for name, want in (("fc_load_help", (75, 17)), ("menu_bg", (339, 108)),
-                       ("sys_load_M", (556, 16))):
+    _untouched = (("fc_lock_1", (197, 16)), ("sys_load_M", (556, 16)))
+    for name, want in _untouched:
         got = dims(os.path.join(game, "graph", name))
-        check(f"UI {name} 未被英文覆盖", got == want, f"{got}")
+        check(f"清单外的 UI {name} 保持简中原样", got == want, f"{got}")
 
     # ---------- SC2: 稳定性记录 ----------
     section("SC2 稳定性记录")

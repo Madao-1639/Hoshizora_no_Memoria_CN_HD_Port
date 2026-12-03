@@ -2,8 +2,11 @@
 
 备份目录约定（**两种语言各自独立，互不覆盖**）：
 
-    backup/cn/            简中 depot 的官方原样（含 graph/ 与 graph_bs/ 的 SD 原图）
-    backup/en/            英文 depot 的官方原样
+    backup/cn/            简中 depot 的官方原样（顶文件 + 根目录 .bin 归档）
+    backup/en/            英文 depot 的官方原样（顶文件 + 根目录 .bin 归档）
+
+graph/ 与 graph_bs/ 是松散素材目录，体积大且可用 Steam 校验重下，
+不进备份；需要它们时从各自 depot 的 .bin 归档解出。
 
 为什么要分开：测试 EN depot 时会往里装补丁，装完它就不再是基线了。
 基线必须来自**各自**的备份目录，不能拿当前目录当基线。

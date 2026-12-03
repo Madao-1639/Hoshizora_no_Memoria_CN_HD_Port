@@ -49,6 +49,7 @@ msvcrt 从 Windows 95 起就有，ucrt 要 Win10 的 Universal CRT。
 """
 
 import hashlib
+import json
 import os
 import shutil
 import sys
@@ -69,7 +70,6 @@ META_PATH = os.path.join(PAYLOAD, "METADATA.json")
 
 
 def load_meta():
-    import json
     with open(META_PATH, encoding="utf-8") as f:
         return json.load(f)
 
@@ -78,6 +78,10 @@ META = load_meta()
 
 # payload 里的文件名就是目标文件名（Memoria.exe 会被覆盖）
 FILES = sorted(META["files"])
+
+# 素材清单：一份表，按基线分 CN / EN 两个命名空间
+ASSET_MAP = os.path.join(HERE, "resource", "baseline", "asset_source_map.json")
+BASELINES = ("cn", "en")
 
 # 目标引擎：本补丁依赖它存在且未被改动
 TARGET_EXE = META["target"]["exe"]
@@ -169,7 +173,7 @@ def cmd_status(game):
     return 0 if ok else 1
 
 
-def cmd_install(game, with_assets=False):
+def cmd_install(game, with_assets=False, baseline="cn"):
     print(f"安装到: {game}")
     print()
 
@@ -198,11 +202,11 @@ def cmd_install(game, with_assets=False):
         # 包里没有才退回读本机英文语言环境。
         has_payload = os.path.isdir(os.path.join(HERE, "payload", "assets"))
         if has_payload:
-            print("第 3 步：安装素材层（来自 payload/assets/，638 个原生 HD）")
-            rc = _run_assets("--apply-from-payload")
+            print("第 3 步：安装素材层（来自 payload/assets/%s/）" % baseline)
+            rc = _run_assets("--apply-from-payload", baseline)
         else:
-            print("第 3 步：安装素材层（payload/assets/ 不存在，改读本机英文语言环境）")
-            rc = _run_assets("--apply")
+            print("第 3 步：安装素材层（payload/assets/ 不存在，直接读本机素材源）")
+            rc = _run_assets("--apply", baseline)
         if rc != 0:
             print("  [失败] 素材层未应用；二进制层已就绪，游戏仍可进入（立绘会是 SD 尺寸）")
             return rc
@@ -216,15 +220,15 @@ def cmd_install(game, with_assets=False):
     return 0
 
 
-def _run_assets(flag):
-    """调起 apply_hd_assets.py（避免把 200 行素材逻辑复制进本文件）。"""
+def _run_assets(flag, baseline="cn"):
+    """调起 apply_hd_assets.py（避免把 300 行素材逻辑复制进本文件）。"""
     import subprocess
     sys.stdout.flush()          # 否则子进程输出会插到本进程未刷新缓冲之前
     script = os.path.join(HERE, "script", "apply_hd_assets.py")
-    return subprocess.call([sys.executable, script, flag])
+    return subprocess.call([sys.executable, script, flag, "--baseline", baseline])
 
 
-def cmd_uninstall(game, with_assets=False):
+def cmd_uninstall(game, with_assets=False, baseline="cn"):
     print(f"从 {game} 卸载")
     print()
     for name in FILES:
@@ -237,14 +241,14 @@ def cmd_uninstall(game, with_assets=False):
     print()
     if with_assets:
         print("还原素材层（从 backup/cn/ 回拷简中原图）")
-        _run_assets("--restore")
+        _run_assets("--restore", baseline)
     print("卸载完成。")
     print(f"注意：{TARGET_EXE} 全程未被本补丁修改，卸载后它仍是官方原文件；")
     print("      Memoria.exe 已删除，Steam「验证文件完整性」会把它恢复成简中 SD 构建。")
     return 0
 
 
-def cmd_verify(game):
+def cmd_verify(game, baseline="cn"):
     ok = True
     print(f"游戏目录: {game}")
     print()
@@ -302,8 +306,8 @@ def cmd_verify(game):
         ok = False
 
     print()
-    print("素材（立绘需为 HD；UI 必须保持简中）:")
-    ok = check_assets(game) and ok
+    print("素材（按 resource/baseline/asset_source_map.json 逐项比哈希）:")
+    ok = check_assets(game, baseline) and ok
 
     print()
     print("无 DLL 注入:")
@@ -322,60 +326,60 @@ def cmd_verify(game):
         print(f"        二进制层：Memoria.exe 为 32 位触发器，"
               f"运行期改 {len(META['patches'])} 处立即数；")
         print(f"                  {TARGET_EXE} 保持官方原样（{TARGET_SHA[:16]}）")
-        print("        素材层：立绘已 HD，UI 保留简中原尺寸")
+        print("        素材层：清单内全部素材哈希吻合（基线 %s）" % baseline.upper())
         return 0
     print("结论：校验失败")
     return 1
 
 
-def check_assets(game):
-    """检查素材状态。
+def load_asset_map(baseline):
+    """读素材清单的某个基线，返回 [(family, name, sha256)]。"""
+    if not os.path.isfile(ASSET_MAP):
+        return None
+    with open(ASSET_MAP, encoding="utf-8") as f:
+        m = json.load(f)
+    tag = baseline.upper()
+    if tag not in m:
+        return None
+    out = []
+    for fam in sorted(m[tag]):
+        for r in m[tag][fam]:
+            out.append((r["family"], r["name"], r["sha256"]))
+    return out
 
-    两项断言：
-      1. 立绘必须是 HD（素材层已应用）—— 否则 HD 引擎下会缩在左上角
-      2. UI 素材必须仍是简中原尺寸 —— 防止素材层把界面覆盖成英文
+
+def check_assets(game, baseline="cn"):
+    """按素材清单逐项比哈希。
+
+    判据是「与清单里的 sha256 一致」，不是「宽度达标」也不是「尺寸等于某个值」：
+    尺寸相同不等于内容相同（同一尺寸可以是英文版、也可以是中文版），
+    而清单里的哈希是唯一确定的。
+
+    清单里没有的项（简中原样保留的）不检查，它们本就该保持原状。
     """
-    import struct
+    rows = load_asset_map(baseline)
+    if rows is None:
+        print("  [跳过] 找不到素材清单或基线 %s" % baseline)
+        return True
 
-    def dims(path):
-        if not os.path.isfile(path):
-            return None
-        with open(path, "rb") as f:
-            h = f.read(0x18)
-        if h[:4] != b"hzc1":
-            return None
-        return struct.unpack_from("<HH", h, 0x14)
-
-    ok = True          # 必须在所有断言之前初始化，否则会被下面的赋值覆盖
-
-    # 断言 1：立绘必须是 HD
-    HD_SPRITES = [
-        ("graph_bs", "CHR_夢_幼少", (1158, 1723)),
-        ("graph_bs", "CHR_夢_幼少L", (1620, 1650)),
-    ]
-    got_all = [dims(os.path.join(game, f, n)) for f, n, _ in HD_SPRITES]
-    is_hd = all(got == want for got, (_, _, want) in zip(got_all, HD_SPRITES))
-    states = ", ".join(f"{n}={g}" for (_, n, _), g in zip(HD_SPRITES, got_all))
-    if is_hd:
-        print(f"  [OK]   立绘已是 HD: {states}")
-    else:
-        print(f"  [失败] 立绘仍为 SD 尺寸: {states}")
-        print("         HD 引擎下立绘会缩在左上角 → 跑 python script/apply_hd_assets.py --apply")
+    ok = True
+    miss = bad = 0
+    for fam, name, want in rows:
+        p = os.path.join(game, fam, name)
+        if not os.path.isfile(p):
+            miss += 1
+            if miss <= 5:
+                print("  [缺失] %s/%s" % (fam, name))
+            continue
+        got = sha256(p)
+        if got != want:
+            bad += 1
+            if bad <= 5:
+                print("  [不符] %s/%s  %s != %s" % (fam, name, got[:16], want[:16]))
+    print("  清单 %s 基线 %d 项：吻合 %d / 缺失 %d / 不符 %d"
+          % (baseline.upper(), len(rows), len(rows) - miss - bad, miss, bad))
+    if miss or bad:
         ok = False
-
-    # 硬断言 2：UI 素材必须保持简中原尺寸
-    UI_KEEP = [
-        ("graph", "fc_load_help", (75, 17)),
-        ("graph", "menu_bg", (339, 108)),
-        ("graph", "sys_load_M", (556, 16)),
-    ]
-    for folder, name, want in UI_KEEP:
-        got = dims(os.path.join(game, folder, name))
-        if got == want:
-            print(f"  [OK]   UI {name:14} {got}")
-        else:
-            print(f"  [失败] UI {name:14} {got} != {want}（被英文素材覆盖？）")
-            ok = False
     return ok
 
 
@@ -385,6 +389,13 @@ def main(argv):
         return 2
     cmd = argv[1]
     with_assets = "--with-assets" in argv
+    baseline = "cn"
+    for i, a in enumerate(argv):
+        if a == "--baseline" and i + 1 < len(argv):
+            baseline = argv[i + 1].lower()
+    if baseline not in BASELINES:
+        print("未知基线 %s（只支持 %s）" % (baseline, " / ".join(BASELINES)))
+        return 2
 
     if cmd == "status":
         game = find_game_dir()
@@ -405,11 +416,11 @@ def main(argv):
         return 1
 
     if cmd == "install":
-        return cmd_install(game, with_assets)
+        return cmd_install(game, with_assets, baseline)
     if cmd == "uninstall":
-        return cmd_uninstall(game, with_assets)
+        return cmd_uninstall(game, with_assets, baseline)
     if cmd == "verify":
-        return cmd_verify(game)
+        return cmd_verify(game, baseline)
 
     print(__doc__)
     return 2

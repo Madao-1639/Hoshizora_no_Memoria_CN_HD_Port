@@ -2,6 +2,7 @@
 tmp/
 backup/
 releases/
+release/
 /build
 *.spec
 

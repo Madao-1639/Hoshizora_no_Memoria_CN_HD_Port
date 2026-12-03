@@ -13,7 +13,7 @@
 | `Memoria.exe` | 53248 B | **32 位触发器**：挂起启动官方 HD 引擎，运行期改 3 处立即数 |
 | `scn.hcb` | 4787586 B | GBK 简体中文脚本（第三方 CN 脚本 + 2 处 selector 拼写修正，见 `doc/03` §4.9.4） |
 
-另有 `payload/assets/`（638 个 HD 素材，见 §1.2）与 `payload/METADATA.json`（校验元数据）。
+另有 `payload/assets/`（按 CN / EN 两个基线分段的上游素材）与 `payload/METADATA.json`（校验元数据）；分发给用户的成品在 `release/{cn,en}/`，结构镜像游戏目录（见 §1.2）。
 
 **不需要任何 DLL**，不分发任何系统 DLL，不修改 Steam 启动项，**不修改官方 exe 的任何一个字节**。
 
@@ -73,31 +73,68 @@ GameOverlay: started 'gameoverlayui64.exe' for game process 9068
 
 因此无须让一个几十 KB 的进程在任务管理器里陪跑。`--wait` 可切回「陪跑到游戏结束」，仅供排查「谁先退出」这类问题；`--selftest` 打完补丁后 4 秒杀掉子进程并回显结果，用于安装后自检。
 
-### 1.2 素材层 —— 补丁包自带 638 个原生 HD
+### 1.2 素材层 —— 补丁包自带原生 HD
 
-简中 depot 的 `graph_bs/`（立绘）是 SD 尺寸，HD 引擎按 HD 坐标绘制会缩在左上角。
+简中 depot 的 `graph_bs/`（立绘）与 `graph_vis/`（CG）是 SD 尺寸，HD 引擎按 HD 坐标绘制会缩在左上角。
 
-**素材层只保证完备性，不做画质加工：**
+**素材层只保证完备性，不做画质加工。** 语言与分辨率是两条正交轴，判据分开：
 
 | 情形 | 处理 |
 |---|---|
-| 英文语言环境有同名文件 | 取其**原生 HD**，共 638 个 |
-| 英文语言环境没有同名文件 | **不动**，保持简中原文件（110 个）|
-| 内嵌文字的 UI 图形 | **不动**（跨语言替换会变成英文）|
+| 第三方方案一的中文版与英文版**不同** | 取方案一，**一律采纳**（语言有增益）|
+| 方案一 == 英文版（无语言增益） | 简中仍是 SD 则按分辨率换 HD；已是 HD 则不动 |
+| 简中已是中文、方案一画布却略小 | 仍取方案一（语言优先于分辨率；仅 `menu_undo_mes` 高 32→31）|
+| 英文语言环境没有、方案一也没有 | **不动**，保持简中原文件（108 项 `_吹出L/R` 立绘）|
+| 内嵌文字的 UI 图形 | 取方案一的中文重绘版；**简中已是中文时严禁取英文源** |
+
+逐项依据与哈希在 `resource/baseline/asset_source_map.json`（按 CN / EN 两个基线分段），本地化事实（不入包的 52 项）在 `asset_localization.json`。
 
 **不做像素放大。** 放大品是插值出来的假细节，信息量不增反降，既不是原生 HD，也谈不上"质量更高"。英文版没有的素材说明本作不需要它—— 英文版能完整通关即为证据。
 
 #### 素材随包分发
 
-| 项 | 数量 | 体积 |
-|---|---|---|
-| `payload/assets/graph_bs/` | 608 | 619.7 MB |
-| `payload/assets/graph/` | 30 | 17.5 MB |
-| 合计 | **638** | **637.3 MB** |
+两个基线各成独立包（`release/cn/`、`release/en/`），素材集合不同：
+
+| 基线 | 族 | 数量 | 体积 |
+|---|---|---|---|
+| CN | `graph` | 269 | 37.2 MB |
+| CN | `graph_bg` | 2 | 5.2 MB |
+| CN | `graph_bs` + `graph_bs_add` | 608 | 619.8 MB |
+| CN | `graph_vis` | 325 | 1886.7 MB |
+| **CN 合计** | | **1204** | **2548.9 MB** |
+| EN | `graph` | 269 | 37.2 MB |
+| EN | `graph_bg` | 2 | 5.2 MB |
+| **EN 合计** | | **271** | **42.4 MB** |
+
+EN 包不带 `graph_bs` / `graph_vis`：英文 depot 自己的 `graph_bs` 已是 HD，`graph_vis` 本来就没暴露给英文脚本的那批产物。两个包的 `graph` 都取中文重绘版（英文脚本调用的 UI 在两边都要是中文）。
 
 为什么必须自带：**Steam 同一 appid 同时只能装一种语言**。用户装简中版就没有英文版文件，「从本机英文版读取」对绝大多数用户不成立。
 
-`payload/*` 已在 `.gitignore` 中忽略，只有 `METADATA.json` 入库。
+`payload/*` 已在 `.gitignore` 中忽略，只有 `METADATA.json` 入库；`release/` 同样忽略。
+
+#### 分发结构：`asset/` 镜像游戏目录，元数据按版本分目录
+
+```
+release/<基线>/
+├── README.txt                    安装说明
+├── asset/                        补丁载荷：结构与游戏目录同构
+│   ├── Memoria.exe               触发器（覆盖那个 2009 年的 SD 版）
+│   ├── scn.hcb                   GBK 简体中文脚本（新增）
+│   ├── graph/…                   界面与文字图
+│   ├── graph_bs/…                立绘
+│   ├── graph_vis/…               CG 与背景（原本只在 .bin 归档里）
+│   └── graph_bg/…                背景（原本只在 .bin 归档里）
+└── version/<版本>/
+    └── METADATA.json             该版本的校验元数据
+```
+
+**载荷全在 `asset/` 里，且 `asset/` 内部就是游戏目录的样子。** 安装 = 把 `asset/` 里的内容拖进游戏目录、同名覆盖：`asset/graph/a_cg_cp2` 落到 `<游戏目录>/graph/a_cg_cp2`。引擎按 `<游戏目录>/<族>/<名>` 找松散文件（`doc/03` §4.0），所以这层镜像不能省，也不能在中间再插一层——插了引擎就找不到文件。
+
+**说明与元数据不进 `asset/`。** 它们放在包根与 `version/` 下，否则会被一起拖进游戏目录，变成两个与游戏无关的文件。
+
+**版本独立成目录。** 同一基线可并存多个版本（热修、回滚），`version/0.1.0/`、`version/0.1.1/` 各带一份完整清单。安装器默认取版本号最大的，`--version` 可指定。首个版本号为 `0.1.0`。
+
+`METADATA.json` 内嵌 `trigger` / `target` / `patches` / `files` 与全部素材的 `path`、`size`、`sha256`，因此 `release/` 自包含：校验时不需要回头读 `resource/baseline/asset_source_map.json`。
 
 #### 不重压缩
 
@@ -105,13 +142,21 @@ GameOverlay: started 'gameoverlayui64.exe' for game process 9068
 
 #### 两条安装路径
 
-| 命令 | 源 | 适用 |
-|---|---|---|
-| `--apply` | 本机英文语言环境 | 同时装有英文版 |
-| `--apply-from-payload` | `payload/assets/` | **只有简中版（常规）** |
-| `--export` | 本机英文版 → `payload/assets/` | 打包时用 |
+构建期（产出 `payload/assets/`）与分发期（落地到游戏目录）分开：
 
-`--restore` 从 `backup/cn/` 取简中原图还原。该目录不含素材原图，素材层要还原到官方原貌需靠 Steam「验证游戏文件完整性」重下。
+| 命令 | 角色 | 源 | 目标 |
+|---|---|---|---|
+| `apply_hd_assets.py --export` | 构建期 | 方案一 / 英文 depot / `resource/assets` | `payload/assets/<基线>/` |
+| `apply_hd_assets.py --apply` | 构建期 | 同上，直接取源 | 游戏目录（开发调试用） |
+| `make_release.py` | 构建期 | `payload/assets/` | `release/<基线>/{asset,version/<版本>}/` |
+| `install_release.py` | 分发期 | `release/<基线>/asset/` | 游戏目录，覆盖前留底 |
+| `install_release.py --restore` | 分发期 | `backup/asset_restore/<基线>/` | 回滚 |
+
+`apply_hd_assets.py` 是唯一知道「某个文件从哪来」的地方；`install_release.py` 只管把成品按相对路径落地，与用户手工拖目录等价，额外做备份。
+
+`install_release.py --restore` 回写的是**安装前**的文件。`backup/cn/` 不含素材原图，所以素材层若绕过本脚本被手工覆盖，就只能靠 Steam「验证游戏文件完整性」重下——它不负责凭空恢复简中原版 SD 图。
+
+**`--baseline` 是必选维度**：两个包的替换集合不同（1204 vs 271 项），装错基线会把 EN 包的中文 UI 与 HD 立绘漏掉。
 
 判据来源：「哪些名字会被脚本请求」由 `script/analyze_sprites.py` 静态求出，引擎侧规则见 `doc/03` §4.4。
 
@@ -134,20 +179,30 @@ GameOverlay: started 'gameoverlayui64.exe' for game process 9068
 
 | 项 | 数量 |
 |---|---|
-| 逐字节相同（本来就一致，无需处理） | **1025** |
-| 不同 | **35** |
+| 逐字节相同（英文没有语言或画质增益，保持简中） | **791** |
+| 需替换（取方案一的中文重绘版） | **269** |
 | 简中独有 | **17** |
 
-那 35 个**全部是内嵌文字的 UI 图形**，跨语言替换会变成英文：
-| 文件名 | 简中 | 英文 | 性质 |
-|---|---|---|---|
-| `fc_*_help`（11 个） | 75×17 | 217×25 | 操作提示条，内嵌「存档/读取」等 |
-| `menu_*`（13 个） | 113×26 ~ 339×108 | 185×32 ~ 1161×1064 | 菜单文字与确认框 |
-| `opt_*`（6 个） | 696×336 / 800×600 | 1500×580 / 1920×1080 | 设置面板 |
-| `help_sys`、`slf_load_bg`、`opt_sheet1/2` | 674×505 / 800×600 | 1847×1080 / 1920×1080 | 整屏说明与存档背景 |
-| `sidewindow`、`title_logo1/3`、`x禁止` | — | — | 标题 Logo（含中文）与装饰 |
+那 269 项按来源分两类：
 
-⇒ **`graph/` 没有任何可安全替换的纯画面 CG**，全部不动。
+| 类别 | 数量 | 判据 |
+|---|---|---|
+| 尺寸与简中相同（`SAME_SIZE`）| 204 | 方案一是中文，简中也是中文，但方案一画布更大或内容更完整 |
+| 尺寸不同（`DIFFERENT` / `UNIFORM_SCALE`）| 65 | 方案一是 HD 重绘 |
+
+按名字族分布：
+
+| 族 | 数量 | 性质 |
+|---|---|---|
+| `eyecatch_*` | 81 | 过场标题卡，内嵌日期/章节名，方案一已改成中文 |
+| `a_*`（CG / 立绘 CG / 声音菜单）| 63 | 事件 CG，简中是 650×400 SD，方案一 1425×800 |
+| `opt_*` | 49 | 设置面板，简中 696×336 / 800×600，方案一 1500×580 / 1920×1080 |
+| `cut_*` | 18 | 分镜画，简中 800×357，方案一 1920×630 |
+| `menu_*` | 12 | 菜单文字与确认框 |
+| `fc_*` | 11 | 操作提示条，75×17 → 217×25 |
+| `sys_*` / `title*` / 其它 | 35 | 系统提示、标题 Logo、`sidewindow`、`x禁止` |
+
+**未取英文版的原因**：这 269 项里凡是内嵌文字的，英文版会把中文变成英文；凡是纯画面的（如 `a_cg_cp2`），方案一的中文版分辨率与英文版相同，取方案一既得 HD 又不丢语言。
 
 #### 简中独有的 125 个（`graph/` 17 + `graph_bs/` 108）
 
@@ -382,7 +437,7 @@ python script/patch_ctl.py uninstall --with-assets  # 卸载并还原素材
 | **脚本线性解析** | `scn.hcb` 在 `0x113f` 处有非标准结构（4306 处 trampoline，长句外移到 header 之后的附加区），`tool/hcb.py` 的线性扫描会失败；扫描必须跟随 trampoline，改字节只能用字节模式定位（`script/fix_script_spte.py` 即按 selector 字节形态搜索）。见 `doc/02-hcb-format.md` §2.1。 |
 | **R18 内容** | 不在本次范围。`scn.hcb` 已覆盖 R18 版全部剧情场景（场景级等价，H 场景 13 个文件逐条 0 差异），见 `doc/01-baseline.md` §7.3。 |
 | **Steam 验证完整性** | 会把 `Memoria.exe` 还原成官方 SD 构建，需重新 `install`。素材层若被还原，用 `install --with-assets` 一步补齐。`HoshiMemo_HD.exe` 不受影响（本就未改）。 |
-| **补丁包体积** | `payload/assets/` 含 638 个原生 HD 素材，约 637 MB。已在 `.gitignore` 中忽略，只有 `METADATA.json` 入库。 |
+| **补丁包体积** | `release/cn/` 约 2.55 GB（1204 项素材）、`release/en/` 约 47 MB（271 项）。`payload/*` 与 `release/` 均在 `.gitignore` 中忽略，只有 `METADATA.json` 入库。 |
 | **`.bin` 归档不可用** | 引擎确实支持 `.bin` 归档回退（§4 已证），但 `graph_bs.bin` 打不开（`doc/03` §4.5）。因此 608 张立绘只能以松散文件提供，无法靠归档省掉体积。 |
 | **`scn.hcb` 与触发器必须同时存在** | 少了触发器，引擎按 `*.hcb` 走英文原版；少了 `scn.hcb`，触发器启动后报脚本缺失。卸载即删这两个文件。 |
 | **杀软误报可能** | 触发器会 `WriteProcessMemory` 到子进程，这是注入行为的通用特征；虽不落盘任何 DLL，仍可能被启发式判为可疑。行为可由日志（`%TEMP%\HoshiMemoTrigger.log`）完整审计：只写 2 个字节。 |

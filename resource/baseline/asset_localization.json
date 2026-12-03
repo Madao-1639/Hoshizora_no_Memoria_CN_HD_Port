@@ -1,0 +1,695 @@
+{
+ "generated_by": "tmp/_build_map.py",
+ "note": "只记录本地化事实，不含补包清单。这些名字简中有、英文没有，但脚本不请求，故不入包。",
+ "graph": [
+  {
+   "name": "a_cg_p1",
+   "family": "graph",
+   "source": "cn",
+   "reason": "仅简中有",
+   "used_by_script": false,
+   "target": [
+    520,
+    100
+   ],
+   "size": 10547,
+   "sha256": "c05319e92483c498b881df5c9f01dc62fb4ce90219ba8f66797f0a1a38190baa"
+  },
+  {
+   "name": "a_snd_cp4",
+   "family": "graph",
+   "source": "cn",
+   "reason": "仅简中有",
+   "used_by_script": false,
+   "target": [
+    620,
+    368
+   ],
+   "size": 27958,
+   "sha256": "feafec2702c0230f299b9c288038bd6b618cb3a0ff4d3a6f63080e31b1dcf095"
+  },
+  {
+   "name": "opt_m_pts5",
+   "family": "graph",
+   "source": "cn",
+   "reason": "仅简中有",
+   "used_by_script": false,
+   "target": [
+    696,
+    336
+   ],
+   "size": 232657,
+   "sha256": "335f3a1368c931c0ec4b45761e0f6c6f975d889d9a41a3e8d3cf8530bb4291cf"
+  },
+  {
+   "name": "opt_m_pts6",
+   "family": "graph",
+   "source": "cn",
+   "reason": "仅简中有",
+   "used_by_script": false,
+   "target": [
+    464,
+    336
+   ],
+   "size": 74769,
+   "sha256": "d1934e6c8768a4c957cc98290ce5705138fc828130d1aeeeabe3fff88df82b1f"
+  },
+  {
+   "name": "opt_parts1",
+   "family": "graph",
+   "source": "cn",
+   "reason": "仅简中有",
+   "used_by_script": false,
+   "target": [
+    800,
+    586
+   ],
+   "size": 105247,
+   "sha256": "929fe31e2c89113b0110a6376baaff4d7a033a0921c97008a92e3d36d41005d8"
+  },
+  {
+   "name": "opt_parts2",
+   "family": "graph",
+   "source": "cn",
+   "reason": "仅简中有",
+   "used_by_script": false,
+   "target": [
+    786,
+    408
+   ],
+   "size": 61393,
+   "sha256": "bbed224631b42f936ade405c9103a18d033bd550b66b96bee284db13308bb627"
+  },
+  {
+   "name": "opt_s_pts5",
+   "family": "graph",
+   "source": "cn",
+   "reason": "仅简中有",
+   "used_by_script": false,
+   "target": [
+    696,
+    336
+   ],
+   "size": 37539,
+   "sha256": "3e642ee5d64a071ad176ab04ca904970c8f5d6e287bebdf8b70ee32da580a5b5"
+  },
+  {
+   "name": "opt_s_pts6",
+   "family": "graph",
+   "source": "cn",
+   "reason": "仅简中有",
+   "used_by_script": false,
+   "target": [
+    464,
+    336
+   ],
+   "size": 25651,
+   "sha256": "82faeb942583e8b71394858d30fb65bc909e19e938b924a3d87fc372ef9a2597"
+  },
+  {
+   "name": "opt_sheet3",
+   "family": "graph",
+   "source": "cn",
+   "reason": "仅简中有",
+   "used_by_script": false,
+   "target": [
+    800,
+    600
+   ],
+   "size": 787025,
+   "sha256": "e17117ca9a29737a7923585b402e36eb07f628f8300edc4bcd80494ed38df6eb"
+  },
+  {
+   "name": "sys_config_M",
+   "family": "graph",
+   "source": "cn",
+   "reason": "仅简中有",
+   "used_by_script": false,
+   "target": [
+    556,
+    17
+   ],
+   "size": 690,
+   "sha256": "e135b6e8aecff313d58714767d4d6b43514b36a25d9e4a2af2f48b2f7333f1b6"
+  },
+  {
+   "name": "sys_exit_M",
+   "family": "graph",
+   "source": "cn",
+   "reason": "仅简中有",
+   "used_by_script": false,
+   "target": [
+    555,
+    16
+   ],
+   "size": 741,
+   "sha256": "ed4e020906fb7ba58e2aa9ee1e2e65c13c30e699080e9625a2ee7304c0ecdfce"
+  },
+  {
+   "name": "sys_hidewin_M",
+   "family": "graph",
+   "source": "cn",
+   "reason": "仅简中有",
+   "used_by_script": false,
+   "target": [
+    556,
+    16
+   ],
+   "size": 889,
+   "sha256": "52001da7377c15e103c8de806346be415ee022f3a76759fa43a3938c4cf956d1"
+  },
+  {
+   "name": "sys_load_M",
+   "family": "graph",
+   "source": "cn",
+   "reason": "仅简中有",
+   "used_by_script": false,
+   "target": [
+    556,
+    16
+   ],
+   "size": 745,
+   "sha256": "0ed3299d7f7d065b5d0612e56df0e15f06db307badf5cd9b623d0d8f6de2d25f"
+  },
+  {
+   "name": "sys_return_M",
+   "family": "graph",
+   "source": "cn",
+   "reason": "仅简中有",
+   "used_by_script": false,
+   "target": [
+    556,
+    16
+   ],
+   "size": 736,
+   "sha256": "9d6341455735bb78564bbfd925d6f038b7d63ce22f60ff28b10bf28c01a89982"
+  },
+  {
+   "name": "sys_save_M",
+   "family": "graph",
+   "source": "cn",
+   "reason": "仅简中有",
+   "used_by_script": false,
+   "target": [
+    556,
+    16
+   ],
+   "size": 619,
+   "sha256": "682fb96121103182f5f32abbbf0fa368d281d45b7bdf588fc9be6dc6ceb0efdd"
+  },
+  {
+   "name": "sys_title_M",
+   "family": "graph",
+   "source": "cn",
+   "reason": "仅简中有",
+   "used_by_script": false,
+   "target": [
+    556,
+    16
+   ],
+   "size": 883,
+   "sha256": "c9562e20850f6904798cac13627e551c86fefd9cd39215603a41115749626420"
+  },
+  {
+   "name": "sys_undo_M",
+   "family": "graph",
+   "source": "cn",
+   "reason": "仅简中有",
+   "used_by_script": false,
+   "target": [
+    556,
+    17
+   ],
+   "size": 1045,
+   "sha256": "b2bf718fe360d583c0b4909002d4f95a8e7073b522958d38e9b1b7bb805815cf"
+  }
+ ],
+ "graph_bs": [
+  {
+   "name": "CHR_こもも_悲_夏私服_吹出R",
+   "family": "graph_bs",
+   "source": "cn",
+   "reason": "仅简中有",
+   "used_by_script": false,
+   "target": [
+    580,
+    1329
+   ],
+   "size": 329000,
+   "sha256": "e68b3e5457aa0cc1492ea3d087134341cfa3cd358d9d28d1d5247e5b226c03e6"
+  },
+  {
+   "name": "CHR_こもも_悲_夏私服_吹出R_表情",
+   "family": "graph_bs",
+   "source": "cn",
+   "reason": "仅简中有",
+   "used_by_script": false,
+   "target": [
+    145,
+    160
+   ],
+   "size": 609450,
+   "sha256": "e1f3e12220ca26ff6d2c00bc9b528bec2cb8d6f961f7b2a8bf7ea0ae0ba1c318"
+  },
+  {
+   "name": "CHR_メア_喜_死神_吹出R",
+   "family": "graph_bs",
+   "source": "cn",
+   "reason": "仅简中有",
+   "used_by_script": false,
+   "target": [
+    603,
+    1324
+   ],
+   "size": 318533,
+   "sha256": "537da93048b86de244cd12d79c8db3ab7b98cfd9934070aa5ccd77802ab711eb"
+  },
+  {
+   "name": "CHR_メア_喜_死神_吹出R_表情",
+   "family": "graph_bs",
+   "source": "cn",
+   "reason": "仅简中有",
+   "used_by_script": false,
+   "target": [
+    172,
+    164
+   ],
+   "size": 783174,
+   "sha256": "30e980f35692449a27b9c36750600ccf421b237c1753594486864e802ed82431"
+  },
+  {
+   "name": "CHR_千波_喜_パジャマ_吹出R",
+   "family": "graph_bs",
+   "source": "cn",
+   "reason": "仅简中有",
+   "used_by_script": false,
+   "target": [
+    893,
+    1447
+   ],
+   "size": 352687,
+   "sha256": "0e2636eb765d835e7708baa19d341bbe5dfc9e61ee5762a16cb0971065c27aab"
+  },
+  {
+   "name": "CHR_千波_喜_パジャマ_吹出R_表情",
+   "family": "graph_bs",
+   "source": "cn",
+   "reason": "仅简中有",
+   "used_by_script": false,
+   "target": [
+    176,
+    183
+   ],
+   "size": 949737,
+   "sha256": "057278bce517149ebbf4006d92bad1bda5ca9ba7272a347eaacfa7e54ba166e8"
+  },
+  {
+   "name": "CHR_千波_悲_パジャマ_吹出R",
+   "family": "graph_bs",
+   "source": "cn",
+   "reason": "仅简中有",
+   "used_by_script": false,
+   "target": [
+    592,
+    1363
+   ],
+   "size": 305310,
+   "sha256": "68d868ec6cfbd463a569066a1c2b5bd91c3717b25f331e1f32597eb584fe0eb8"
+  },
+  {
+   "name": "CHR_千波_悲_パジャマ_吹出R_表情",
+   "family": "graph_bs",
+   "source": "cn",
+   "reason": "仅简中有",
+   "used_by_script": false,
+   "target": [
+    136,
+    151
+   ],
+   "size": 565448,
+   "sha256": "f32d23ff98e0622dbf1701f67e21c2a2a057648506bc5772e0cf3a5d2e7378ee"
+  },
+  {
+   "name": "CHR_千波_悲_夏私服_吹出R",
+   "family": "graph_bs",
+   "source": "cn",
+   "reason": "仅简中有",
+   "used_by_script": false,
+   "target": [
+    592,
+    1362
+   ],
+   "size": 301722,
+   "sha256": "3f84c7d138efdb72907029e33522bac15055077e1b3e0e237197d49f86708182"
+  },
+  {
+   "name": "CHR_千波_悲_夏私服_吹出R_表情",
+   "family": "graph_bs",
+   "source": "cn",
+   "reason": "仅简中有",
+   "used_by_script": false,
+   "target": [
+    136,
+    151
+   ],
+   "size": 549727,
+   "sha256": "926e060a8cd90138b974a0ee973c46cc090d19029064fc796895ff8f250d1201"
+  },
+  {
+   "name": "CHR_夢_基_パジャマ_吹出R",
+   "family": "graph_bs",
+   "source": "cn",
+   "reason": "仅简中有",
+   "used_by_script": false,
+   "target": [
+    530,
+    1386
+   ],
+   "size": 231388,
+   "sha256": "2e7415cac300122ea56bc0f2d13c8060f420ebf9c9eed9b8f22dc056ef458220"
+  },
+  {
+   "name": "CHR_夢_基_パジャマ_吹出R_表情",
+   "family": "graph_bs",
+   "source": "cn",
+   "reason": "仅简中有",
+   "used_by_script": false,
+   "target": [
+    178,
+    158
+   ],
+   "size": 889812,
+   "sha256": "aa29c21dec73a8e996be67056f9eeab2b561bbc62b0aa6a2243c8353744d4c92"
+  },
+  {
+   "name": "CHR_明日歩_喜_冬私服_吹出R",
+   "family": "graph_bs",
+   "source": "cn",
+   "reason": "仅简中有",
+   "used_by_script": false,
+   "target": [
+    580,
+    1355
+   ],
+   "size": 304229,
+   "sha256": "e40f22edb464532f27251a9a352592db2b4879c818393c6ca646664fe88825e5"
+  },
+  {
+   "name": "CHR_明日歩_喜_冬私服_吹出R_表情",
+   "family": "graph_bs",
+   "source": "cn",
+   "reason": "仅简中有",
+   "used_by_script": false,
+   "target": [
+    162,
+    158
+   ],
+   "size": 763934,
+   "sha256": "46a5c3ebf2be1cf744f276f9b4cfa8c04e372850af6a8357d8120ef7652860c6"
+  },
+  {
+   "name": "CHR_明日歩_基_冬私服_吹出R",
+   "family": "graph_bs",
+   "source": "cn",
+   "reason": "仅简中有",
+   "used_by_script": false,
+   "target": [
+    580,
+    1324
+   ],
+   "size": 313217,
+   "sha256": "2bf3b5bc8334413bb93a5c65a589e985aef96d0b152f9b936d951aaf64fd5603"
+  },
+  {
+   "name": "CHR_明日歩_基_冬私服_吹出R_表情",
+   "family": "graph_bs",
+   "source": "cn",
+   "reason": "仅简中有",
+   "used_by_script": false,
+   "target": [
+    167,
+    173
+   ],
+   "size": 1133806,
+   "sha256": "1824de4c96e172ad05aeedd88f75a6292ffccbd1c43bae7776b01fb0bce6eac9"
+  },
+  {
+   "name": "CHR_明日歩_悲_冬私服_吹出L",
+   "family": "graph_bs",
+   "source": "cn",
+   "reason": "仅简中有",
+   "used_by_script": false,
+   "target": [
+    579,
+    1343
+   ],
+   "size": 269468,
+   "sha256": "5689593820eb4a278b63e4bd9c97b27312c11f92fc0677bb8f544218c40ba981"
+  },
+  {
+   "name": "CHR_明日歩_悲_冬私服_吹出L_表情",
+   "family": "graph_bs",
+   "source": "cn",
+   "reason": "仅简中有",
+   "used_by_script": false,
+   "target": [
+    140,
+    133
+   ],
+   "size": 482675,
+   "sha256": "4dd2f7bc5c26539f9222acc1621df9e6cf13c99666e7af4149770e2e54c81744"
+  },
+  {
+   "name": "CHR_明日歩_悲_冬私服_吹出R",
+   "family": "graph_bs",
+   "source": "cn",
+   "reason": "仅简中有",
+   "used_by_script": false,
+   "target": [
+    580,
+    1343
+   ],
+   "size": 275302,
+   "sha256": "8067ea83246807eb4a668b82d04ac68cc093dda670c073f4a7bcd3744be5b09b"
+  },
+  {
+   "name": "CHR_明日歩_悲_冬私服_吹出R_表情",
+   "family": "graph_bs",
+   "source": "cn",
+   "reason": "仅简中有",
+   "used_by_script": false,
+   "target": [
+    140,
+    133
+   ],
+   "size": 484211,
+   "sha256": "23ce77dc6eed89b8bbc988e983602d5245b861967ea2f6f82122d9a1d26b2734"
+  },
+  {
+   "name": "CHR_明日歩_悲_夏制服_吹出R",
+   "family": "graph_bs",
+   "source": "cn",
+   "reason": "仅简中有",
+   "used_by_script": false,
+   "target": [
+    580,
+    1343
+   ],
+   "size": 275302,
+   "sha256": "8067ea83246807eb4a668b82d04ac68cc093dda670c073f4a7bcd3744be5b09b"
+  },
+  {
+   "name": "CHR_明日歩_悲_夏制服_吹出R_表情",
+   "family": "graph_bs",
+   "source": "cn",
+   "reason": "仅简中有",
+   "used_by_script": false,
+   "target": [
+    140,
+    133
+   ],
+   "size": 484211,
+   "sha256": "23ce77dc6eed89b8bbc988e983602d5245b861967ea2f6f82122d9a1d26b2734"
+  },
+  {
+   "name": "CHR_明日歩_悲_夏私服_吹出R",
+   "family": "graph_bs",
+   "source": "cn",
+   "reason": "仅简中有",
+   "used_by_script": false,
+   "target": [
+    580,
+    1343
+   ],
+   "size": 275302,
+   "sha256": "8067ea83246807eb4a668b82d04ac68cc093dda670c073f4a7bcd3744be5b09b"
+  },
+  {
+   "name": "CHR_明日歩_悲_夏私服_吹出R_表情",
+   "family": "graph_bs",
+   "source": "cn",
+   "reason": "仅简中有",
+   "used_by_script": false,
+   "target": [
+    140,
+    133
+   ],
+   "size": 484211,
+   "sha256": "23ce77dc6eed89b8bbc988e983602d5245b861967ea2f6f82122d9a1d26b2734"
+  },
+  {
+   "name": "CHR_総一朗_基_私服_吹出R",
+   "family": "graph_bs",
+   "source": "cn",
+   "reason": "仅简中有",
+   "used_by_script": false,
+   "target": [
+    580,
+    1389
+   ],
+   "size": 235136,
+   "sha256": "f95d18df023f034f357836da5ab3fc6b2740e2d4f161a255e375bd2664e209b1"
+  },
+  {
+   "name": "CHR_総一朗_基_私服_吹出R_表情",
+   "family": "graph_bs",
+   "source": "cn",
+   "reason": "仅简中有",
+   "used_by_script": false,
+   "target": [
+    137,
+    176
+   ],
+   "size": 136343,
+   "sha256": "6a0145b466fe3e6cd5b8d7f7c894907de69c968465db65db8100f510eb1d0a78"
+  },
+  {
+   "name": "CHR_衣鈴_喜_夏私服_吹出R",
+   "family": "graph_bs",
+   "source": "cn",
+   "reason": "仅简中有",
+   "used_by_script": false,
+   "target": [
+    580,
+    1326
+   ],
+   "size": 281733,
+   "sha256": "228ce9a32e44bf251e9ea63a8d7d6eb7340408d48019de0284470e7475cc177a"
+  },
+  {
+   "name": "CHR_衣鈴_喜_夏私服_吹出R_表情",
+   "family": "graph_bs",
+   "source": "cn",
+   "reason": "仅简中有",
+   "used_by_script": false,
+   "target": [
+    174,
+    149
+   ],
+   "size": 717923,
+   "sha256": "8222c7c4545337c62d6d595543a5788bad491ae74933ea02b6cd0f2dc5a5e9bb"
+  },
+  {
+   "name": "CHR_衣鈴_悲_夏私服_吹出R",
+   "family": "graph_bs",
+   "source": "cn",
+   "reason": "仅简中有",
+   "used_by_script": false,
+   "target": [
+    580,
+    1324
+   ],
+   "size": 267098,
+   "sha256": "8c971efc5fb76f24c750a94d969c23caee4d845ced100803823dda7e01174baf"
+  },
+  {
+   "name": "CHR_衣鈴_悲_夏私服_吹出R_表情",
+   "family": "graph_bs",
+   "source": "cn",
+   "reason": "仅简中有",
+   "used_by_script": false,
+   "target": [
+    91,
+    147
+   ],
+   "size": 373162,
+   "sha256": "ee6b31050315ccb4e3b40088d529822bde6bdf265d46147f5d68ce4e02cd4460"
+  },
+  {
+   "name": "CHR_飛鳥_基_夏制服_吹出R",
+   "family": "graph_bs",
+   "source": "cn",
+   "reason": "仅简中有",
+   "used_by_script": false,
+   "target": [
+    580,
+    1391
+   ],
+   "size": 239763,
+   "sha256": "a58e5f9066b028008d86f8b8c9ab4d600a0d478e5d316acaa44bd38e2629949a"
+  },
+  {
+   "name": "CHR_飛鳥_基_夏制服_吹出R_表情",
+   "family": "graph_bs",
+   "source": "cn",
+   "reason": "仅简中有",
+   "used_by_script": false,
+   "target": [
+    452,
+    682
+   ],
+   "size": 2024438,
+   "sha256": "93f38f10b91fea94331f60bec7bd0b07f29e5ee22be1db73034f4476d452b4b1"
+  },
+  {
+   "name": "CHR_飛鳥_基_夏私服_吹出R",
+   "family": "graph_bs",
+   "source": "cn",
+   "reason": "仅简中有",
+   "used_by_script": false,
+   "target": [
+    580,
+    1391
+   ],
+   "size": 239763,
+   "sha256": "a58e5f9066b028008d86f8b8c9ab4d600a0d478e5d316acaa44bd38e2629949a"
+  },
+  {
+   "name": "CHR_飛鳥_基_夏私服_吹出R_表情",
+   "family": "graph_bs",
+   "source": "cn",
+   "reason": "仅简中有",
+   "used_by_script": false,
+   "target": [
+    452,
+    682
+   ],
+   "size": 2024438,
+   "sha256": "93f38f10b91fea94331f60bec7bd0b07f29e5ee22be1db73034f4476d452b4b1"
+  }
+ ],
+ "graph_not_requested": [
+  {
+   "name": "opt_101",
+   "family": "graph",
+   "source": "scheme1",
+   "reason": "S1 有中文源，但中文脚本不请求（仅英文脚本使用）",
+   "used_by_script": false,
+   "cn": [
+    586,
+    99
+   ],
+   "target": [
+    714,
+    97
+   ],
+   "en": [
+    586,
+    99
+   ],
+   "cn_was_en": true,
+   "size": 18520,
+   "sha256": "199ec360c4e635f5d64698e89c8ab3f2bc03075934fd1698e73564e028bf05fa"
+  }
+ ]
+}
