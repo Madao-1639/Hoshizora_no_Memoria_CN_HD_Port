@@ -1,7 +1,7 @@
 # 02 · `.hcb` 脚本容器格式
 
 > 全部结论已用官方两份脚本做**逐字节零改动往返**验证：
-> `python tool/hcb.py backup/original/Memoria.hcb backup/original/Hoshimemo_HD.hcb`
+> `python tool/hcb.py backup/cn/Memoria.hcb backup/cn/Hoshimemo_HD.hcb`
 > → `线性扫描对齐 + 往返一致: True`（两份都是 True）
 
 ## 1. 整体布局
@@ -46,7 +46,7 @@ header 结构：
 | 0x02 | call | u32（目标文件偏移） |
 | 0x03 | syscall | u16（imports 下标） |
 | 0x06 / 0x07 | jmp / jmpcond | u32（目标文件偏移） |
-| 0x08 / 0x09 | push_true / push_false | 无 |
+| 0x08 / 0x09 | push_nil / push_true | 无 |
 | 0x0A / 0x0B / 0x0C | pushint32 / pushint16 / pushint8 | 4 / 2 / 1 |
 | 0x0D | pushfloat | f32 |
 | **0x0E** | **pushstring** | **u8 长度 + 内容（变长）** |
@@ -55,6 +55,33 @@ header 结构：
 | 0x19..0x27 | neg/add/sub/mul/div/mod/test/logand/logor/eq/neq/gt/le/lt/ge | 无 |
 
 `tool/hcb.py:OPCODES` 是完整表；`iter_ops()` 线性扫全表， `verify_roundtrip()` 用「opcode + 长度字节 + 内容」重编码，与 `data[4:code_size]` 比对。
+
+### 2.0 `0x08` 是 `push_nil`，`0x09` 是 `push_true`
+
+`0x08` 占全库 `push` 类指令的绝大多数（`Hoshimemo_HD.hcb` 为 693970 次），它推入的是 `nil`，不是布尔值。任意脚本里 `变量 == nil` 的空值判断都靠它。
+
+三个来源交叉一致：
+
+| 来源 | `0x08` | `0x09` |
+|---|---|---|
+| `lua2hcb_compiler/src/asm.rs:opcode()` | `PushNil` | `PushTrue` |
+| `hcb2lua_decompiler/src/lua.rs` | 输出 `nil` | 输出 `true` |
+| `rfvp/src/script/opcode.rs` 枚举顺序 | `PushNil = 8` | `PushTrue = 9` |
+
+字节层可复跑验证：`f_00051DA2` 的 8 个实参逐位对齐反编译文本 `f_00051DA2(240, 96, 32, 600, nil, nil, true, nil)`：
+
+```
+pushint16 f000   240
+pushint8  60      96
+pushint8  20      32
+pushint16 5802    600
+0x08              nil
+0x08              nil
+0x09              true
+0x08              nil
+```
+
+同法抽样 6 个调用（含 10 参数与 3 参数）零例外。
 
 ## 2.1 第三方产物：附加代码区与 trampoline
 

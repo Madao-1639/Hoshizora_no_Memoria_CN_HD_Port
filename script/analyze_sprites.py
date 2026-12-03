@@ -38,6 +38,10 @@ sys.path.insert(0, os.path.join(HERE, 'tool'))
 import paths  # noqa: E402
 
 OUT_DIR = os.path.join(HERE, 'resource', 'baseline')
+
+# 角色 ID：反编译构造函数里角色段的出现顺序，即 arg0 的取值顺序
+# （缺 18 / 20，最大到 21；与 sprite_requests.json 的 role 分布一致）
+ROLE_IDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 19, 21]
 DECOMP_LUA = os.path.join(HERE, 'tmp', 'decomp', 'en_hd.lua')
 SRC_HCB = os.path.join(paths.GAME_DIR_EN, 'Hoshimemo_HD.hcb')
 
@@ -110,6 +114,18 @@ def parse(lua_path):
             d[int(m.group(1))] = m.group(2)     # 同段后者覆盖前者
         suf_by_role[role] = d
 
+    # 表情片段：a2 == N -> "_基"/"_喜"/...
+    EMO = re.compile(
+        r'if a2 == (\d+) == 0 then.{0,400}?a0 = a0 \+ "(_[^"]+)"', re.S)
+    emo_by_role = {}
+    for k in range(len(bounds) - 1):
+        a, role = bounds[k]
+        b = bounds[k + 1][0]
+        d = {}
+        for m in EMO.finditer(body[a:b]):
+            d[int(m.group(1))] = m.group(2)
+        emo_by_role[role] = d
+
     # 自动检出段内 bug：a3 的 +10/+20 后缀去掉 _吹出L/R 后应与基础 a3 一致
     bugs = []
     for role, d in suf_by_role.items():
@@ -148,7 +164,8 @@ def parse(lua_path):
                                 for m in CALL.finditer(text))
     n_wrappers = len(CALL.findall(text))
     return dict(name=name, roles=roles, suf_by_role=suf_by_role,
-                bugs=bugs, variants=variants, quads=quads, wrappers=n_wrappers)
+                emo_by_role=emo_by_role, bugs=bugs, variants=variants,
+                quads=quads, wrappers=n_wrappers)
 
 
 def main(argv):
@@ -185,8 +202,12 @@ def main(argv):
         'name_func': d['name'],
         'wrapper_calls': d['wrappers'],
         'roles': ['CHR_' + r for r in d['roles']],
+        # 角色 ID 按脚本里出现的顺序递增（缺 18/20，到 21 结束）
+        'role_ids': {str(i): r for i, r in zip(ROLE_IDS, d['roles'])},
         'suffix_by_role': {r: {str(k): v for k, v in sorted(dd.items())}
                            for r, dd in d['suf_by_role'].items()},
+        'emo_by_role': {r: {str(k): v for k, v in sorted(dd.items())}
+                        for r, dd in d['emo_by_role'].items()},
         'suffix_bugs': d['bugs'],
         'variant_by_a5': {str(k): v for k, v in d['variants'].items()},
         'blow_direction': {

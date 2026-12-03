@@ -227,7 +227,7 @@ GGO ch=b0df  ch=b5c4  ch=b2a3  ch=c1a7  ch=d2bb  ch=d1f9  ch=d5e2 …   ← 标�
 
 #### 官方中文 SD 版用的就是这两处
 
-`backup/original/Memoria.exe`（CN SD，548864 B）里：
+`backup/cn/Memoria.exe`（CN SD，548864 B）里：
 
 | 项 | CN SD 官方 | 本补丁（HD）|
 |---|---|---|
@@ -435,6 +435,69 @@ HD 引擎按 HD 坐标绘制。喂给它 SD 尺寸的立绘时，立绘缩在屏
 关键对照：**用未经任何修改的官方 `HoshiMemo_HD.exe` + 官方 HD 脚本、但拿简中 depot 的 `graph_bs/` 当素材，异常一样出现** ⇒ 这不是补丁引入的，也不受编码补丁影响，而是「HD 脚本坐标 × SD 尺寸立绘」不匹配。
 
 素材该取哪一份，见 `doc/05-patch-design.md` §1.2。
+
+#### 坐标系：HD 引擎在绘制原语之上加了一层缩放包装
+
+HD 引擎比 SD 引擎多一组函数，签名是「收到参数就乘固定系数，再转发给原语」：
+
+```lua
+-- 0x48834（4 参数 2 局部）
+a0 = FloatToInt(a3 * 2.4)      -- a3 非 nil 才乘
+a1 = FloatToInt(a4 * 1.8)
+PrimSetSprt(a1, a2, a0, a1)    -- 转发
+```
+
+| 常量 | 比值 |
+|---|---|
+| `2.4` | `1920 / 800` |
+| `1.8` | `1080 / 600` |
+
+即 SD 的 800×600 到 HD 的 1920×1080。可复跑：`pushfloat` 操作数 `9a991940` / `6666e63f`。
+
+SD 引擎里这组函数**全部不存在**：
+
+| 引擎 | 函数总数 | `pushfloat 2.4` | `pushfloat 1.8` |
+|---|---|---|---|
+| 英文 HD `Hoshimemo_HD.hcb` | 4983 | 18 | 16 |
+| 简中 SD `Memoria.hcb` | 4893 | 0 | 0 |
+
+共 **14 个包装函数**，一对一转发到绘制原语：
+
+| 包装 | 转发到 | 被调用 |
+|---|---|---|
+| `0x48696` | `CursorMove` | 16 |
+| `0x486b8` | `Dissolve` | 3 |
+| `0x48788` | `MotionMove` | 643 |
+| `0x48808` | `PrimSetOP` | 331 |
+| `0x48834` | `PrimSetSprt` | 5 |
+| `0x48882` | `PrimSetText` | 5 |
+| `0x488d0` | `PrimSetTile` | 14 |
+| `0x48960` | `PrimSetUV` | 0 |
+| `0x48982` | `PrimSetWH` | 5 |
+| `0x489a4` | `PrimSetXY` | 246 |
+| `0x489e6` | `SaveThumbSize` | 0 |
+| `0x48a06` | `TextBuff` | 10 |
+| `0x48d52` | `V3DMotion` | 2 |
+| `0x48d7f` | `V3DSet` | 2 |
+
+脚本实际调用原语的路径：
+
+| 原语 | 直接调用 | 经缩放包装 |
+|---|---|---|
+| `PrimSetXY` | 57 | 1 |
+| `PrimSetSprt` | 31 | 1 |
+| `PrimSetWH` | 17 | 1 |
+| `PrimSetText` | 12 | 1 |
+
+名字构造函数 `f_000594D9` 在 `0x5d977`~`0x5d978` 处压入两个 `0x08`（`push_nil`，见 `doc/02` §2.0），随后 `0x5d979` `call 0x48834`，即：
+
+```lua
+__ret = f_00048834(a3, a4, nil, nil)
+```
+
+后两个实参为 nil，正对应 `0x48834` 两个乘法分支的守卫槽位 `-3`、`-2`（`pushstack fd` / `pushstack fe` 后接 `neq` + `jmpcond`，非 nil 才乘）。因此 `×2.4` / `×1.8` 在这条立绘绘制路径上不生效，其余注入 `pushstack` 实参的调用点才乘。
+
+对照：`PrimSetWH` 等 3 参数包装（`0x48982`）无此类守卫，无条件乘。
 
 ## 5. 立绘名字的构造机制
 

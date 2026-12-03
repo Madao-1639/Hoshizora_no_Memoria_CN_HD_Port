@@ -86,7 +86,7 @@ assert open(p + r"\Memoria.exe", "rb").read() == open(p + r"\HoshiMemo_HD.exe", 
 验证：
 ```python
 # HD exe 中 "*.hcb" 字面量的 VA 与被引用位置
-d = open("backup/original/HoshiMemo_HD.exe", "rb").read()
+d = open("backup/cn/HoshiMemo_HD.exe", "rb").read()
 va = 0x400000 + 0x5d000 + (0x5c5b4 - 0x5ba00)   # 0x45dbb4
 d.find(va.to_bytes(4, "little"))                 # -> 0x382f1
 ```
@@ -254,14 +254,14 @@ It is demanding that I hurry and give it my semen.
 
 ## 9. 备份
 
-改动游戏目录前的关键文件备份在 `backup/original/`（不纳入版本控制）：
+改动前的关键文件备份在 `backup/cn/`（简中基线）与 `backup/en/`（英文基线），均不纳入版本控制；由 `tool/depot.py` 统一取用：
 | 文件 | SHA-256 |
 |---|---|
 | `Memoria.exe` | `9188e65775b8ce3b4cfa703cec771e10b3e9b142e405d6875d6d40edf3dbf177` |
 | `HoshiMemo_HD.exe` | `81a156e0a76b140b7f1aa4d97e363882a3c1bd5699d297c9e21c807104a687bb` |
 | `Memoria.hcb` | `7757fea248f482b38285521ff412255a8bd3fefffe084dfc9f5fe357aa525343` |
 | `Hoshimemo_HD.hcb` | `b03f11bde70c91145765c1371005a0b6386f6c9f6d9f1fb6770d9cab502e84d6` |
-| `cursor1.ani` / `cursor2.ani` | 见 `backup/original/` |
-| `steam_settings/` | 整目录（含 `installscript.vdf`） |
+| `cursor1.ani` / `cursor2.ani` | 见 `backup/cn/` |
+| `steam_settings/` | 整目录（含 `installscript.vdf`），见 `backup/cn/` |
 
 体积大的 `.bin` 资源不做备份，需要还原时用 Steam「验证文件完整性」。

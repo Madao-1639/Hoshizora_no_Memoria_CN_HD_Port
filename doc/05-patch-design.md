@@ -263,12 +263,12 @@ python script/patch_ctl.py uninstall --with-assets  # 卸载并还原素材
 
 首次构建需先备好 i686 工具链（winlibs i686-w64-mingw32，**msvcrt** 版）：解压到 conda 环境的 `mingw/x86/`（该目录对普通用户只读，需管理员操作），或用环境变量 `HOSHIMEMO_I686_GCC` 指向 `i686-w64-mingw32-gcc.exe`。
 
-校验和**不在任何脚本或文档里硬编码**：`payload/METADATA.json` 记录补丁源哈希、每处补丁的偏移与原值/新值、payload 内每个文件的大小与 SHA-256， `patch_ctl.py` 与 `selftest.py` 一律从它读取。官方文件未改动的判定是「与 `backup/original/` 逐字节比对」。
+校验和**不在任何脚本或文档里硬编码**：`payload/METADATA.json` 记录补丁源哈希、每处补丁的偏移与原值/新值、payload 内每个文件的大小与 SHA-256， `patch_ctl.py` 与 `selftest.py` 一律从它读取。官方文件未改动的判定是「与 `backup/cn/` 逐字节比对」。
 
 `patch_ctl.py verify` 断言：
 1. `Memoria.exe`（触发器）与 `.cn.hcb` 校验和符合 METADATA
 2. **官方 `HoshiMemo_HD.exe` 原样存在，且哈希符合 METADATA 的 `target`** —— 触发器靠它的原始字节做补丁点校验，被改过就必须拒绝
-3. 官方文件（`HoshiMemo_HD.exe` / `Hoshimemo_HD.hcb` / `Memoria.hcb` / `cursor*.ani`）与 `backup/original/` 一致
+3. 官方文件（`HoshiMemo_HD.exe` / `Hoshimemo_HD.hcb` / `Memoria.hcb` / `cursor*.ani`）与 `backup/cn/` 一致
 4. 脚本选择：`.cn.hcb` 是字典序第一个
 5. UI 素材仍是简中原尺寸（`fc_load_help` 75×17、`menu_bg` 339×108、`sys_load_M` 556×16）
 6. 游戏目录内没有本补丁引入的 DLL
@@ -402,7 +402,7 @@ python script/patch_ctl.py uninstall --with-assets  # 卸载并还原素材
 本仓库**不保存截图证据**，只保留能复跑的验证步骤。三个状态的定义与复现：
 | 状态 | 构造方法 | 期望观察 |
 |---|---|---|
-| 修复前：SD 裁切 | 把 `Memoria.exe` 换回 `backup/original/Memoria.exe`，并移走 `.cn.hcb` | 客户区 800×600（`GetClientRect`），HD 标题图只显示左上角 |
+| 修复前：SD 裁切 | 把 `Memoria.exe` 换回 `backup/cn/Memoria.exe`，并移走 `.cn.hcb` | 客户区 800×600（`GetClientRect`），HD 标题图只显示左上角 |
 | 修复前：HD 中文错位 | 保留补丁，跑 `script/apply_hd_assets.py --restore` 把素材退回 SD | 客户区 1920×1080，立绘缩在左上角、比例异常 |
 | 修复后 | `script/patch_ctl.py install` + `script/apply_hd_assets.py --apply` | 客户区 1920×1080，中文可读，立绘位置比例正常 |
 
