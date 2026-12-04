@@ -3977,19 +3977,19 @@
    {
     "name": "opt_023",
     "family": "graph",
-    "source": "scheme1",
-    "reason": "中文重绘",
+    "source": "cn",
+    "reason": "含「文本字体设置」入口与字体选择控件",
     "used_by_script": true,
     "cn": [
-     409,
-     48
+     503,
+     46
     ],
     "target": [
      503,
      46
     ],
-    "size": 6159,
-    "sha256": "fdbdfa9278a9384ed87c828e058ef5099b976b3640f1133bed8435ce16a516d5",
+    "size": 6667,
+    "sha256": "ed507af4ebe586158e1b5cfe7ee639a84dd96aa7cb2077ac91ff132e794e8d29",
     "cn_was_en": true,
     "creates_new": false
    },
@@ -4338,19 +4338,19 @@
    {
     "name": "opt_parts",
     "family": "graph",
-    "source": "scheme1",
-    "reason": "中文重绘",
+    "source": "cn",
+    "reason": "含「文本字体设置」入口与字体选择控件",
     "used_by_script": true,
     "cn": [
      1500,
-     885
+     855
     ],
     "target": [
      1500,
      885
     ],
-    "size": 136052,
-    "sha256": "09f0e8cf97aa8b89086ccaaecfe3926b8cf9a943e39c8de7c3ec1fb626a6e2a0",
+    "size": 172547,
+    "sha256": "2cfc13fd9bc187b8e093664a522e1a47409d9948f2e61ec0abdcf5f021c370f3",
     "cn_was_en": true,
     "creates_new": false
    },
@@ -4433,19 +4433,19 @@
    {
     "name": "opt_sheet1",
     "family": "graph",
-    "source": "scheme1",
-    "reason": "中文重绘",
+    "source": "cn",
+    "reason": "含「文本字体设置」入口与字体选择控件",
     "used_by_script": true,
     "cn": [
-     800,
-     600
+     1920,
+     1080
     ],
     "target": [
      1920,
      1080
     ],
-    "size": 3165754,
-    "sha256": "0db9491e6f7152f38ae8d86e076c4971ea4149217febfd70a8c4b9b5fb11a907",
+    "size": 3164473,
+    "sha256": "4971cc9d4a4bbd442d45f00bd4477cb0051a3f87252c5053f30d5cb2cc633dfe",
     "cn_was_en": false,
     "creates_new": false
    },
@@ -26243,19 +26243,19 @@
    {
     "name": "opt_023",
     "family": "graph",
-    "source": "scheme1",
-    "reason": "中文重绘",
+    "source": "cn",
+    "reason": "含「文本字体设置」入口与字体选择控件",
     "used_by_script": true,
     "cn": [
-     409,
-     48
+     503,
+     46
     ],
     "target": [
      503,
      46
     ],
-    "size": 6159,
-    "sha256": "fdbdfa9278a9384ed87c828e058ef5099b976b3640f1133bed8435ce16a516d5",
+    "size": 6667,
+    "sha256": "ed507af4ebe586158e1b5cfe7ee639a84dd96aa7cb2077ac91ff132e794e8d29",
     "cn_was_en": true,
     "creates_new": false
    },
@@ -26604,19 +26604,19 @@
    {
     "name": "opt_parts",
     "family": "graph",
-    "source": "scheme1",
-    "reason": "中文重绘",
+    "source": "cn",
+    "reason": "含「文本字体设置」入口与字体选择控件",
     "used_by_script": true,
     "cn": [
      1500,
-     885
+     855
     ],
     "target": [
      1500,
      885
     ],
-    "size": 136052,
-    "sha256": "09f0e8cf97aa8b89086ccaaecfe3926b8cf9a943e39c8de7c3ec1fb626a6e2a0",
+    "size": 172547,
+    "sha256": "2cfc13fd9bc187b8e093664a522e1a47409d9948f2e61ec0abdcf5f021c370f3",
     "cn_was_en": true,
     "creates_new": false
    },
@@ -26699,19 +26699,19 @@
    {
     "name": "opt_sheet1",
     "family": "graph",
-    "source": "scheme1",
-    "reason": "中文重绘",
+    "source": "cn",
+    "reason": "含「文本字体设置」入口与字体选择控件",
     "used_by_script": true,
     "cn": [
-     800,
-     600
+     1920,
+     1080
     ],
     "target": [
      1920,
      1080
     ],
-    "size": 3165754,
-    "sha256": "0db9491e6f7152f38ae8d86e076c4971ea4149217febfd70a8c4b9b5fb11a907",
+    "size": 3164473,
+    "sha256": "4971cc9d4a4bbd442d45f00bd4477cb0051a3f87252c5053f30d5cb2cc633dfe",
     "cn_was_en": false,
     "creates_new": false
    },

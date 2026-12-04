@@ -23,9 +23,24 @@ static const TriggerPatch PATCH_TABLE[] = {
     {0x4D0DFUL, (const unsigned char *)"\xa4", (const unsigned char *)"\xa8", 1, "codepage getter 932->936"},   /* 文件 0x4C4DF */
     {0x2D22EUL, (const unsigned char *)"\x80", (const unsigned char *)"\x86", 1, "CreateFontA charset -> GB2312"},   /* 文件 0x2C62E */
     {0x44364UL, (const unsigned char *)"\x80", (const unsigned char *)"\x86", 1, "EnumFontFamiliesExA lfCharSet -> GB2312"},   /* 文件 0x43764 */
-    {0x5DBB4UL, (const unsigned char *)"*.hcb\x00\x00\x00", (const unsigned char *)"scn.hcb\x00", 8, "script pattern *.hcb -> scn.hcb"},   /* 文件 0x5C5B4 */
+    {0x5DBB4UL, (const unsigned char *)"*.h\x63\x62\x00\x00\x00", (const unsigned char *)"s\x63n.h\x63\x62\x00", 8, "script pattern *.hcb -> scn.hcb"},   /* 文件 0x5C5B4 */
+    {0x43B3AUL, (const unsigned char *)"`\xe5\x45\x00", (const unsigned char *)"h\xe5G\x00", 4, "enum font filter: compare CHINESE_GB2312"},   /* 文件 0x42F3A */
 };
 
 #define NPATCH ((int)(sizeof(PATCH_TABLE) / sizeof(PATCH_TABLE[0])))
+
+/* 常量数据：写进节内零填充区，expect 必须全零（构建期已校验） */
+typedef struct {
+    unsigned long rva;      /* 相对 ImageBase */
+    const unsigned char *blob;    /* 写入内容（含结尾 NUL） */
+    int len;                /* 字节数 */
+    const char   *desc;
+} TriggerData;
+
+static const TriggerData DATA_TABLE[] = {
+    {0x7E568UL, (const unsigned char *)"\x43HIN\x45S\x45_G\x42\x32\x33\x31\x32\x00", 15, ".rdata 零填充区：字体枚举比较串 CHINESE_GB2312"},   /* 文件 0x7CF68 */
+};
+
+#define NDATA ((int)(sizeof(DATA_TABLE) / sizeof(DATA_TABLE[0])))
 
 #endif /* TRIGGER_PATCHES_H */

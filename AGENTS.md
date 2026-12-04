@@ -25,8 +25,11 @@
 | HD 引擎选脚本 | `FindFirstFileA("*.hcb")` 取**字典序第一个**；**无 `FindNextFileA`**，不遍历、不回退 |
 | 脚本选择 | 触发器把 `*.hcb` 改写成 `scn.hcb`（8 字节等长）⇒ 经触发器读中文，直启 `HoshiMemo_HD.exe` 仍取 `*.hcb` 第一个 `Hoshimemo_HD.hcb`（英文） |
 | SD 引擎选脚本 | 硬编码字面量 `Memoria.hcb`（VA `0x45ebc8`），改名无效 |
-| 必须改的常量 | `0x4c4df`（代码页 932→936）+ `0x2c62e`（`CreateFontA` charset `0x80`→`0x86`）；缺一不可。
-| 字体枚举 | `0x43764`（`EnumFontFamiliesExA` 的 `lfCharSet` `0x80`→`0x86`）只影响字体选择器可见字体数（61→117），不影响渲染 |
+| 必须改的常量 | `0x4c4df`（代码页 932→936）+ `0x2c62e`（`CreateFontA` charset `0x80`→`0x86`）；缺一不可 |
+| 字体枚举 charset | `0x43764`（`EnumFontFamiliesExA` 的 `lfCharSet` `0x80`→`0x86`），只扩大候选集，不影响渲染 |
+| 字体枚举过滤 | `0x42f3a` + 数据点 `0x7cf68`：回调只收 `elfScript == 「日本語」` 的族，改 charset 后该条件恒不成立、入表数为 **0**；把比较串换成 `CHINESE_GB2312` 后入表 **61** |
+| 字体界面素材 | `graph/opt_023` / `opt_parts` / `opt_sheet1` 用第三方方案作者的版本（见 `doc/05` §1.3.1），与上一行缺一不可 |
+| 换字体为何立即生效 | 正文记录用 `0xFFFF` 哨兵读全局 `[G+0x6A6B1C]`；`TextFontSet` 写的就是它。改 `0x45d5ac` 那串日文名无效（只服务 `-1`…`-5` 分支）|
   文件偏移→RVA 换算：`0x4d0df` / `0x2d22e`（触发器按 RVA 定位）|
 | 刻意不改 | `0x5b94d`（文件名转换代码页）必须保持 **932**，否则资源名拼错 |
 | 字体需换吗 | **不需要**。强制换字体后画面逐像素不变 |

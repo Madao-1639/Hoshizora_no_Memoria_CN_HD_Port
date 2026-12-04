@@ -12,7 +12,7 @@
 |---|---|
 | 了解 depot 差异与问题来源 | [01-baseline.md](01-baseline.md) |
 | 了解 `.hcb` 脚本容器格式 | [02-hcb-format.md](02-hcb-format.md) |
-| 引擎行为（脚本选择、编码、资源查找） | [03-engine-mechanics.md](03-engine-mechanics.md) |
+| 引擎行为（脚本选择、编码、字体、资源查找） | [03-engine-mechanics.md](03-engine-mechanics.md) |
 | 补丁形态、字节改动、验收方式 | [05-patch-design.md](05-patch-design.md) |
 | 踩坑与返工教训 | [04-lessons-learned.md](04-lessons-learned.md) |
 

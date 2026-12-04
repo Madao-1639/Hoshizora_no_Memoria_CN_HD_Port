@@ -76,6 +76,25 @@ PATCH_POINTS = [
     # 排在 scn.hcb 之前），经触发器则只匹配 scn.hcb。见 doc/03 §2.2 / §2.4。
     (0x5C5B4, b"*.hcb\x00\x00\x00", b"scn.hcb\x00",
      "script pattern *.hcb -> scn.hcb"),
+    # 字体枚举过滤：回调 sub_443B20 只有 `strcmp(elfScript, "日本語")==0` 才把字体
+    # 收进名表（0x443B39 → 0x443B45 的比较）。lfCharSet 改成 0x86 后 GDI 回报的
+    # elfScript 变成 "CHINESE_GB2312"，该条件恒不成立 ⇒ 名表永远为空，
+    # TextFontCount() 返回 0，TextFontSet 拿不到索引。
+    #
+    # 改法：保留原比较逻辑，把比较字符串换成 "CHINESE_GB2312"。
+    #   · 只改 `mov ecx, imm32` 的 4 字节立即数，指令长度不变
+    #   · 新串写进 .rdata 尾部零填充区（VA 0x47E568，152 B 全零、无任何引用）
+    # 实测与「jmp 跳过比较」等价，两种改法都得 61 个字体族。
+    # 见 doc/03 §3.4。
+    (0x42F3A, b"\x60\xE5\x45\x00", b"\x68\xE5\x47\x00",
+     "enum font filter: compare CHINESE_GB2312"),
+]
+
+# 额外写入的常量字符串：文件偏移 <- (偏移, 内容)。
+# 只允许写进节内零填充区，且该区必须无任何引用；写入后文件长度不变。
+DATA_POINTS = [
+    (0x7CF68, b"CHINESE_GB2312\x00",
+     ".rdata 零填充区：字体枚举比较串 CHINESE_GB2312"),
 ]
 
 
@@ -132,14 +151,20 @@ def _conda_env_roots():
 
 
 def c_escape(bs):
-    """把字节串转成 C 字符串字面量内容（不含两侧引号）。"""
+    """把字节串转成 C 字符串字面量内容（不含两侧引号）。
+
+    紧跟在 `\\xHH` 后面的字符不能是十六进制数字：C 会把 `"\\xe5" "E"`
+    拼成 `\\xe5E` 读成一个越界转义（GCC 报 hex escape sequence out of range）。
+    因此下一位是 [0-9a-fA-F] 时，一律把该字节也写成 `\\xNN` 形式。
+    """
+    hexdigits = set("0123456789abcdefABCDEF")
     out = []
     for b in bs:
         if b == 0x5C:
             out.append("\\\\")
         elif b == 0x22:
             out.append('\\"')
-        elif 0x20 <= b < 0x7F:
+        elif 0x20 <= b < 0x7F and chr(b) not in hexdigits:
             out.append(chr(b))
         else:
             out.append("\\x%02x" % b)
@@ -181,7 +206,34 @@ def collect_patches():
     return out, e
 
 
-def write_header(patches):
+def collect_data():
+    """校验并返回常量数据写入点。只允许写进节内零填充区。"""
+    e = pe.Exe(SRC_EXE)
+    data = e.data
+    out = []
+    for off, blob, desc in DATA_POINTS:
+        cur = bytes(data[off:off + len(blob)])
+        if any(cur):
+            raise RuntimeError(
+                f"数据点 {off:#x} 所在区不是全零（实际 {cur.hex()}）"
+                f"  只允许写进节内零填充区，避免破坏已有数据"
+            )
+        va = e.va_of(off)
+        if va is None:
+            raise RuntimeError(f"文件偏移 {off:#x} 不在任何节内")
+        out.append({
+            "file_offset": off,
+            "va": va,
+            "rva": va - e.base,
+            "blob": blob,
+            "len": len(blob),
+            "section": e.section_of(va),
+            "desc": desc,
+        })
+    return out
+
+
+def write_header(patches, datas):
     lines = [
         "/* 由 script/build_trigger.py 自动生成，请勿手改。",
         " *",
@@ -217,6 +269,28 @@ def write_header(patches):
         "",
         "#define NPATCH ((int)(sizeof(PATCH_TABLE) / sizeof(PATCH_TABLE[0])))",
         "",
+        "/* 常量数据：写进节内零填充区，expect 必须全零（构建期已校验） */",
+        "typedef struct {",
+        "    unsigned long rva;      /* 相对 ImageBase */",
+        "    const unsigned char *blob;    /* 写入内容（含结尾 NUL） */",
+        "    int len;                /* 字节数 */",
+        "    const char   *desc;",
+        "} TriggerData;",
+        "",
+        "static const TriggerData DATA_TABLE[] = {",
+    ]
+    for x in datas:
+        lines.append(
+            f'    {{0x{x["rva"]:X}UL, (const unsigned char *)"{c_escape(x["blob"])}", '
+            f'{x["len"]}, "{x["desc"]}"}},   /* 文件 0x{x["file_offset"]:X} */'
+        )
+    if not datas:
+        lines.append("    {0UL, (const unsigned char *)\"\", 0, \"(none)\"},")
+    lines += [
+        "};",
+        "",
+        "#define NDATA ((int)(sizeof(DATA_TABLE) / sizeof(DATA_TABLE[0])))",
+        "",
         "#endif /* TRIGGER_PATCHES_H */",
         "",
     ]
@@ -246,7 +320,7 @@ def compile_trigger():
         raise RuntimeError("编译未产出 payload/Memoria.exe")
 
 
-def write_meta(patches, src_sha, trigger_sha, trigger_size):
+def write_meta(patches, src_sha, trigger_sha, trigger_size, datas):
     meta = {
         "generated_by": "script/build_trigger.py",
         "trigger": {
@@ -273,6 +347,18 @@ def write_meta(patches, src_sha, trigger_sha, trigger_size):
                 "desc": p["desc"],
             }
             for p in patches
+        ],
+        "data": [
+            {
+                "rva": f"0x{x['rva']:X}",
+                "file_offset": f"0x{x['file_offset']:X}",
+                "va": f"0x{x['va']:X}",
+                "hex": x["blob"].hex(),
+                "len": x["len"],
+                "section": x["section"],
+                "desc": x["desc"],
+            }
+            for x in datas
         ],
         "files": {
             "Memoria.exe": {"size": trigger_size, "sha256": trigger_sha},
@@ -323,6 +409,22 @@ def check():
               f"文件 {m['file_offset']:>8}  {m['expect']}->{m['patch']}  {m['desc']}")
         ok = ok and good
 
+    # 2b. 数据写入点仍能从官方源 exe 推导出来
+    try:
+        datas = collect_data()
+    except RuntimeError as e:
+        print(f"  [失败] {e}")
+        return 1
+    for x, m in zip(datas, meta.get("data", [])):
+        good = (f"0x{x['rva']:X}" == m["rva"]
+                and x["blob"].hex() == m["hex"])
+        print(f"  [{'OK' if good else '失败'}] RVA {m['rva']:>8} "
+              f"文件 {m['file_offset']:>8}  data {m['hex']}  {m['desc']}")
+        ok = ok and good
+    if len(datas) != len(meta.get("data", [])):
+        print(f"  [失败] 数据点数量不符：推导 {len(datas)} / METADATA {len(meta.get('data', []))}")
+        ok = False
+
     # 3. 目标 exe 期望哈希与备份一致
     got = sha256_file(SRC_EXE)
     good = got == meta["target"]["sha256"]
@@ -354,7 +456,16 @@ def main(argv):
               f"{p['expect'].hex()}→{p['patch'].hex()}  {p['desc']}")
     print()
 
-    write_header(patches)
+    datas = collect_data()
+    if datas:
+        print("数据写入点（节内零填充区）:")
+        for x in datas:
+            print(f"  文件 0x{x['file_offset']:06X}  VA 0x{x['va']:06X}  "
+                  f"RVA 0x{x['rva']:06X}  {x['section']:6} "
+                  f"{x['blob'].hex()}  {x['desc']}")
+        print()
+
+    write_header(patches, datas)
     print(f"已生成 {H_OUT}")
     print()
 
@@ -367,9 +478,9 @@ def main(argv):
     print(f"  大小 {trigger_size} B  SHA-256 {trigger_sha[:32]}…")
     print()
 
-    meta = write_meta(patches, src_sha, trigger_sha, trigger_size)
+    meta = write_meta(patches, src_sha, trigger_sha, trigger_size, datas)
     print(f"METADATA: {META}")
-    print(f"  记录 payload {len(meta['files'])} 个文件、{len(meta['patches'])} 个补丁点")
+    print(f"  记录 payload {len(meta['files'])} 个文件、{len(meta['patches'])} 个补丁点、{len(meta.get('data', []))} 个数据点")
     print()
     print("payload 里只有触发器，不含引擎副本 —— 引擎用游戏目录里的官方原文件。")
     return 0

@@ -245,6 +245,52 @@ static int apply_patches(HANDLE proc, ULONG_PTR base)
              (unsigned long)p->rva, p->desc,
              hexpeek(p->expect, p->len), hexpeek(p->patch, p->len));
     }
+
+    /* 常量数据：写进节内零填充区。构建期已校验该区全零，这里再核一次，
+     * 免得将来换了引擎版本后悄悄覆盖掉已有数据。 */
+    for (i = 0; i < NDATA; i++) {
+        const TriggerData *d = &DATA_TABLE[i];
+        BYTE *addr = (BYTE *)(base + d->rva);
+        BYTE before[64];
+        SIZE_T n = 0;
+        DWORD oldprot = 0, tmp = 0;
+        int j, clean = 1;
+
+        if (d->len <= 0 || d->len > (int)sizeof(before)) {
+            tlog("FAIL   %08lX %-40s bad data len=%d\r\n",
+                 (unsigned long)d->rva, d->desc, d->len);
+            ok = 0;
+            continue;
+        }
+        if (!ReadProcessMemory(proc, addr, before, (SIZE_T)d->len, &n)
+            || n != (SIZE_T)d->len) {
+            tlog("FAIL   %08lX %-40s read failed (err=%lu)\r\n",
+                 (unsigned long)d->rva, d->desc, GetLastError());
+            ok = 0;
+            continue;
+        }
+        for (j = 0; j < d->len; j++) {
+            if (before[j] != 0) {
+                clean = 0;
+            }
+        }
+        if (!clean) {
+            tlog("FAIL   %08lX %-40s target not zero: %s\r\n",
+                 (unsigned long)d->rva, d->desc, hexpeek(before, d->len));
+            ok = 0;
+            continue;
+        }
+        if (!VirtualProtectEx(proc, addr, (SIZE_T)d->len, PAGE_EXECUTE_READWRITE, &oldprot)) {
+            tlog("FAIL   %08lX %-40s VirtualProtectEx err=%lu\r\n",
+                 (unsigned long)d->rva, d->desc, GetLastError());
+            ok = 0;
+            continue;
+        }
+        WriteProcessMemory(proc, addr, d->blob, (SIZE_T)d->len, &n);
+        VirtualProtectEx(proc, addr, (SIZE_T)d->len, oldprot, &tmp);
+        tlog("OK     %08lX %-40s data %d B -> %s\r\n",
+             (unsigned long)d->rva, d->desc, d->len, d->blob);
+    }
     return ok;
 }
 

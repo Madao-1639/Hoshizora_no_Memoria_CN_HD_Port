@@ -71,9 +71,16 @@ def main():
           sorted(top) == sorted(EXPECT), str(files))
 
     # 补丁点集合必须是当前定稿的那几处（防止误删/误加）
-    want_rva = ["0x4D0DF", "0x2D22E", "0x44364", "0x5DBB4"]
+    # 0x43B3A：字体枚举过滤，把比较串从「日本語」改成 CHINESE_GB2312，
+    # 使 TextFontCount() 从 0 变成 61，字体选择器才有内容可选。
+    want_rva = ["0x4D0DF", "0x2D22E", "0x44364", "0x5DBB4", "0x43B3A"]
     got_rva = [p["rva"] for p in META["patches"]]
     check("补丁点集合与 RVA 均正确", got_rva == want_rva, str(got_rva))
+
+    # 常量数据点：字体枚举比较串落在 .rdata 零填充区
+    want_data = ["0x7E568"]
+    got_data = [d["rva"] for d in META.get("data", [])]
+    check("数据写入点与 RVA 均正确", got_data == want_data, str(got_data))
 
     # 触发器必须是 32 位（i386），与被改写的目标 exe 同架构
     trig = os.path.join(payload, "Memoria.exe")

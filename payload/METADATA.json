@@ -51,12 +51,33 @@
       "len": 8,
       "section": ".rdata",
       "desc": "script pattern *.hcb -> scn.hcb"
+    },
+    {
+      "rva": "0x43B3A",
+      "file_offset": "0x42F3A",
+      "va": "0x443B3A",
+      "expect": "60e54500",
+      "patch": "68e54700",
+      "len": 4,
+      "section": ".text",
+      "desc": "enum font filter: compare CHINESE_GB2312"
+    }
+  ],
+  "data": [
+    {
+      "rva": "0x7E568",
+      "file_offset": "0x7CF68",
+      "va": "0x47E568",
+      "hex": "4348494e4553455f47423233313200",
+      "len": 15,
+      "section": ".rdata",
+      "desc": ".rdata 零填充区：字体枚举比较串 CHINESE_GB2312"
     }
   ],
   "files": {
     "Memoria.exe": {
-      "size": 53760,
-      "sha256": "7677289ad8e4e8d5be3217e9498c49871cc013f6f891808a792d6c72eb63d5fc"
+      "size": 55296,
+      "sha256": "d7d496c72e783a37ef912ac39395b69bacf0a83de4ebc008a7f42f2783d3882b"
     },
     "scn.hcb": {
       "size": 4787586,
