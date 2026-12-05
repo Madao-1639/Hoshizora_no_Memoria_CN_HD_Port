@@ -77,11 +77,11 @@
   "files": {
     "Memoria.exe": {
       "size": 55296,
-      "sha256": "d7d496c72e783a37ef912ac39395b69bacf0a83de4ebc008a7f42f2783d3882b"
+      "sha256": "0d7fc35bb59139a321327ea7afe65b74143a34171cca51089190590fc2fd9e88"
     },
     "scn.hcb": {
       "size": 4787586,
-      "sha256": "e50180d920bf028915aab8b28782afe2f84afaa80875436d6d8a6adc2eda782b"
+      "sha256": "6c9d8c50f2fa59dbfe9180528aa9e21bccac163979b99f7f5a8e86f1870fb98e"
     }
   }
 }

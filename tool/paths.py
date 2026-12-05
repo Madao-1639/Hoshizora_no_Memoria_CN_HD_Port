@@ -79,6 +79,32 @@ BACKUP = os.path.join(ROOT, "backup", "cn")      # 兼容旧引用：默认指�
 # 参考实现的克隆位置（可选，只有需要查参考源码时才用到）
 ENGINES = os.environ.get("HOSHIMEMO_ENGINES") or _LOCAL.get("engines") or ""
 
+
+# ---------- 引擎的存档目录 ----------
+#
+# 引擎从「文档」目录拼：<文档>/FAVORITE/Hoshizora no Memoria HD/save，
+# 不放在游戏安装目录。「文档」是 Windows 的 Known Folder（CSIDL_PERSONAL），
+# 可被用户重定向，所以用与引擎相同的 SHGetFolderPathA 向系统要，而不是拼环境变量。
+# 机制与调用点见 `doc/03` §3.8.4。
+
+
+def _documents_dir():
+    """取 Windows 的「文档」文件夹（CSIDL_PERSONAL）。"""
+    import ctypes
+
+    shell32 = ctypes.WinDLL("shell32")
+    buf = ctypes.create_unicode_buffer(260)
+    # CSIDL_PERSONAL = 0x0005；SHGFP_TYPE_CURRENT = 0
+    if shell32.SHGetFolderPathW(None, 0x0005, None, 0, buf) == 0:
+        return buf.value
+    raise RuntimeError("取「文档」文件夹失败（SHGetFolderPathW CSIDL_PERSONAL）")
+
+
+SAVE_DIR = os.path.join(_documents_dir(), "FAVORITE", "Hoshizora no Memoria HD", "save")
+
+# 尾部存当前字体名（见 `doc/03` §3.8.4）
+SAVE_FILE = os.path.join(SAVE_DIR, "save.bin")
+
 # 解包产物、临时文件
 TMP = os.path.join(ROOT, "tmp")
 DOC = os.path.join(ROOT, "doc")
