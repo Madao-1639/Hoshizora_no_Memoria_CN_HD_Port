@@ -12,7 +12,7 @@
 ``source`` 决定去谁那里取：
 
 =================  ==========================================================
-``scheme1``        第三方方案一的松散文件（文件名是 GBK 变形，需反解成 SJIS）
+``scheme1``        外部中文源的松散文件（文件名是 GBK 变形，需反解成 SJIS）
 ``scheme1-loose``  同上；单独标出是因为它压在归档条目之上（本地化重绘）
 ``en``             英文语言环境。``graph_vis`` 走归档条目（用 ``offset``），
                    其余走松散文件
@@ -40,7 +40,7 @@
     python script/apply_hd_assets.py --apply --baseline cn
     python script/apply_hd_assets.py --restore --baseline cn
 
-``--apply`` 直接读本机（方案一 + 英文语言环境），供开发时用。
+``--apply`` 直接读本机（外部中文源 + 英文语言环境），供开发时用。
 ``--apply-from-payload`` 读 ``payload/assets/<baseline>/``，供分发时用。
 ``--restore`` 从 ``backup/asset_restore/<baseline>/`` 逐字节回拷。
 """
@@ -77,7 +77,7 @@ def scheme1_dir():
 
 
 def canon(name):
-    """方案一的文件名是 GBK 变形，反解成 SJIS 原名。"""
+    """外部中文源的文件名是 GBK 变形，反解成 SJIS 原名。"""
     try:
         return name.encode("gbk").decode("cp932")
     except Exception:
@@ -121,7 +121,7 @@ def resolve(rec, baseline):
     if src in ("scheme1", "scheme1-loose"):
         base = scheme1_dir()
         if base is None:
-            return None, "找不到方案一目录（设 HOSHIMEMO_SCHEME1 或放到工程根 ../Exp/）"
+            return None, "找不到外部中文源目录（设 HOSHIMEMO_SCHEME1 或放到工程根 ../Exp/）"
         cands = [name]
         try:
             cands.append(name.encode("cp932").decode("gbk"))
@@ -131,12 +131,12 @@ def resolve(rec, baseline):
             p = os.path.join(base, fam, c)
             if os.path.isfile(p):
                 with open(p, "rb") as f:
-                    return f.read(), "方案一/%s" % fam
+                    return f.read(), "外部中文源/%s" % fam
         if rec.get("offset") is not None:
             b = read_arc_entry(os.path.join(base, fam + ".bin"), name, rec["offset"])
             if b is not None:
-                return b, "方案一/%s.bin" % fam
-        return None, "方案一里找不到 %s/%s" % (fam, name)
+                return b, "外部中文源/%s.bin" % fam
+        return None, "外部中文源里找不到 %s/%s" % (fam, name)
 
     if src == "en":
         base = paths.GAME_DIR_EN

@@ -2,14 +2,19 @@
 tmp/
 backup/
 releases/
-release/
 /build
 *.spec
 
 # 二进制交付物（由脚本从 backup/ + resource/ 重建）
-payload/*
-!payload/METADATA.json
+payload/
 asset/
+
+# 发布物：只跟踪版本元数据；素材与压缩包由 make_release.py 重建，
+# README.txt 是 resource/release/ 那份的副本，同样不入库
+release/*/asset/
+release/*/README.txt
+release/*.zip
+release/*.7z*
 
 # 外部原件，本补丁只读使用，不跟踪
 resource/source/

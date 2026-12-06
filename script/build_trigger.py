@@ -52,7 +52,7 @@ OUT_EXE = os.path.join(paths.PAYLOAD, "Memoria.exe")
 META = os.path.join(paths.PAYLOAD, "METADATA.json")
 CACHE = os.path.join(paths.TMP, "build")
 
-TRIGGER_NAME = "HoshiMemo HD CN Trigger"
+TRIGGER_NAME = "HoshiMemo CN HD Port"
 TRIGGER_VERSION = "1.0"
 
 # 中文脚本在游戏目录里的文件名。
@@ -304,8 +304,11 @@ def compile_trigger():
     os.makedirs(os.path.dirname(OUT_EXE), exist_ok=True)
     os.makedirs(CACHE, exist_ok=True)
 
-    # -l 必须在源文件之后；-s 去符号表，交付物更小
+    # -l 必须在源文件之后；-s 去符号表，交付物更小。
+    # --no-insert-timestamp：不写 PE 时间戳，否则同样的源码每次编译
+    # 都产出不同哈希，selftest 的「已安装」断言会随重编而误报。
     cmd = [gcc, "-m32", "-mwindows", "-O2", "-s", "-Wall", "-Wextra",
+           "-Wl,--no-insert-timestamp",
            "-o", OUT_EXE, C_SRC, "-luser32"]
     print("编译:")
     print("  " + " ".join(f'"{c}"' if " " in c else c for c in cmd))

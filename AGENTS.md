@@ -1,4 +1,4 @@
-# 星空的记忆 HD 简中补丁 · 工程约定
+# 星空的记忆 简中 HD 移植补丁 · 工程约定
 
 ## 项目目的
 
@@ -6,12 +6,12 @@
 
 交付分两层，彼此独立：
 
-- **二进制层（新增 2 个文件，不改官方文件）**：`Memoria.exe` = **32 位触发器** （挂起启动官方 HD 引擎，运行期改 **4 处**等长区段）；`scn.hcb` = GBK 中文脚本。零 DLL、不分发系统 DLL、不改 Steam 启动项、不改官方 exe 任何字节。 `HoshiMemo_HD.exe`、`Hoshimemo_HD.hcb`、`Memoria.hcb`、`cursor*.ani` 保持原样。
+- **二进制层（新增 2 个文件，不改官方文件）**：`Memoria.exe` = **32 位触发器** （挂起启动官方 HD 引擎，运行期改 **5 处**等长区段 + 1 个 `.rdata` 数据点）；`scn.hcb` = GBK 中文脚本。零 DLL、不分发系统 DLL、不改 Steam 启动项、不改官方 exe 任何字节。 `HoshiMemo_HD.exe`、`Hoshimemo_HD.hcb`、`Memoria.hcb`、`cursor*.ani` 保持原样。
 - **素材层（不新增文件，只替换本机已有图像）**：用本机英文语言环境的原生 HD 素材覆盖简中 depot 的 SD 素材，UI 图形（内嵌文字）不动。零放大，可完整还原。
 
 详见 `doc/05-patch-design.md`。
 
-**不在范围**：R18 补丁汉化（后续阶段）、非简中语种、剧情译文质量、CG/立绘重绘、OP 字幕。
+**不在范围**：非简中语种、剧情译文质量、CG/立绘重绘、OP 字幕。
 
 ## 技术背景（结论速查）
 
@@ -28,7 +28,7 @@
 | 必须改的常量 | `0x4c4df`（代码页 932→936）+ `0x2c62e`（`CreateFontA` charset `0x80`→`0x86`）；缺一不可 |
 | 字体枚举 charset | `0x43764`（`EnumFontFamiliesExA` 的 `lfCharSet` `0x80`→`0x86`），只扩大候选集，不影响渲染 |
 | 字体枚举过滤 | `0x42f3a` + 数据点 `0x7cf68`：回调只收 `elfScript == 「日本語」` 的族，改 charset 后该条件恒不成立、入表数为 **0**；把比较串换成 `CHINESE_GB2312` 后入表 **61** |
-| 字体界面素材 | `graph/opt_023` / `opt_parts` / `opt_sheet1` 用第三方方案作者的版本（见 `doc/05` §1.3.1），与上一行缺一不可 |
+| 字体界面素材 | `graph/opt_023` / `opt_parts` / `opt_sheet1` 带「文本字体设置」那一行，三张必须一起换（见 `doc/05` §1.3），与上一行缺一不可 |
 | 换字体为何立即生效 | 正文记录用 `0xFFFF` 哨兵读全局 `[G+0x6A6B1C]`；`TextFontSet` 写的就是它。改 `0x45d5ac` 那串日文名无效（只服务 `-1`…`-5` 分支）|
   文件偏移→RVA 换算：`0x4d0df` / `0x2d22e`（触发器按 RVA 定位）|
 | 刻意不改 | `0x5b94d`（文件名转换代码页）必须保持 **932**，否则资源名拼错 |
@@ -39,7 +39,7 @@
 | `graph_bs.bin` 能否当素材源 | **不能**。包内确有 608 张 HD 立绘，但引擎读不到（五组实验验证） |
 | 立绘为何错位 | 简中 `graph_bs/` 是 SD 尺寸（宽比中位 1.797 ≈ 1080/600），HD 坐标下缩左上角 |
 | 立绘错位是编码引起吗 | **不是**。官方未改 HD 引擎配 SD 立绘同样错位 |
-| HD 立绘来源 | 只有英文语言环境；R18 补丁里 `CHR_` 为 0，无立绘 |
+| HD 立绘来源 | 只有英文语言环境；外部中文源没有可用立绘 |
 | 素材如何分区 | 立绘 + CG **语言无关可混用**；UI（`menu_*`/`sys_*`/`fc_*_help`/`opt_*_pts`）内嵌文字**不动** |
 | 能否代理 DLL | 可代理导入项全是系统组件，需再分发系统 DLL ⇒ **不做** |
 | 触发器如何施加补丁 | 挂起子进程 → `NtQueryInformationProcess` 取 PEB → 改 2 个立即数 → 放行 |
@@ -75,6 +75,7 @@ resource/    可复用的数据产物（基线差异清单、证据记录）
 doc/         自包含的技术文档
 backup/      改动游戏目录前的原始文件备份（不进版本控制）
 tmp/         解包、一次性脚本、实验产物（不进版本控制）
+VERSION      补丁分发版本号，唯一来源（触发器版本见 `build_trigger.py` 的 `TRIGGER_VERSION`）
 ```
 
 - 路径统一走 `tool/paths.py`，不要硬编码盘符。解析顺序：环境变量 `HOSHIMEMO_GAME_DIR` / `HOSHIMEMO_GAME_DIR_EN` / `HOSHIMEMO_ENGINES` → 工程根的 `paths.local.json` → 报错并提示怎么配
@@ -88,8 +89,7 @@ tmp/         解包、一次性脚本、实验产物（不进版本控制）
 | `script/build_trigger.py` | 由官方 HD 引擎校验补丁点 + 编译 32 位触发器到 `payload/Memoria.exe`，并刷新 `METADATA.json`（`--apply` 默认 / `--check`）|
 | `script/patch_ctl.py` | 二进制层 install / uninstall / status / verify（`--with-assets` 连素材层一起）|
 | `script/apply_hd_assets.py` | 素材层**构建期**工具：按 `asset_source_map.json` 从各源取图，导出 `payload/assets/` 或直接装机（`--plan` / `--export` / `--apply` / `--apply-from-payload` / `--restore`，`--baseline cn\|en`）|
-| `script/make_release.py` | 由 `payload/assets/` 打 `release/<基线>/asset/`（镜像游戏目录）+ `version/<版本>/METADATA.json`；首版 `0.1.0`（`--baseline` / `--version` / `--zip`）|
-| `script/install_release.py` | 把 `release/<基线>/asset/` 装进游戏目录并留底（`--plan` / `--verify` / `--restore` / `--version`）；分发期安装器，只管落地不关心来源 |
+| `script/make_release.py` | 由 `payload/assets/` 打 `release/<基线>/asset/`（镜像游戏目录）+ `version/<版本>/METADATA.json`；版本取根 `VERSION`（`--baseline` / `--version` / `--zip`）|
 | `script/selftest.py` | **一键复跑全部关键断言**，审计入口；rc=0 即全绿 |
 | `script/soak_test.py` | 稳定性验收：连续推进 N 次，弹窗原文/客户区/存活写入 `resource/evidence/soak_last.json` |
 | `script/verify_restore.py` | 区分官方原始 / 已安装补丁 / 有实验残留 |
@@ -101,11 +101,11 @@ tmp/         解包、一次性脚本、实验产物（不进版本控制）
 
 ### 2.1 本机配置不入库
 
-受控文件（`README.md`、`AGENTS.md`、`doc/`、脚本注释与示例）里，凡涉及本机取值一律用占位符：`<游戏目录>` / `<英文语言环境>` / `<第三方方案>` / `<日版汉化参考>` / `<R18 补丁>` / `<参考仓库>` / `<环境名>`。
+受控文件（`README.md`、`AGENTS.md`、`doc/`、脚本注释与示例）里，凡涉及本机取值一律用占位符：`<游戏目录>` / `<英文语言环境>` / `<外部中文源>` / `<环境名>`。
 
 实际取值（绝对路径、conda 环境名、包版本）只记在**不入库**的 `AGENTS.local.md` 与 `paths.local.json`（`*.local.*` 已 gitignore）。
 
-项目外的参考资产（第三方方案、R18 补丁、攻略资料）**放在补丁目录之外**，只读引用，不纳入版本控制，也不复制进来。
+项目外的参考资产（外部中文源、攻略资料）**放在补丁目录之外**，只读引用，不纳入版本控制，也不复制进来。
 
 需要反汇编时从 `tool/disasm.py` 导入，不要直接 `from capstone import …`。
 
@@ -120,7 +120,7 @@ tmp/         解包、一次性脚本、实验产物（不进版本控制）
 3. 覆盖被占用文件前先 `taskkill` 对应进程（HD 引擎有单实例锁，残留进程会让新进程秒退）
 4. 实验后立即还原，并逐个比对 SHA-256
 5. 临时投放的文件必须显式删除并复查目录
-6. 素材层备份必须与安装动作同源：走 `install_release.py` 装，它在覆盖前自动留底到 `backup/asset_restore/<基线>/`。**不要手工 `cp` 覆盖松散素材**——`backup/cn/` 不含 `graph/`、`graph_bs/`，手工覆盖后只能靠 Steam「验证文件完整性」重下才能退回
+6. 素材层备份必须与安装动作同源：装机走 `patch_ctl.py install` + `apply_hd_assets.py --apply-from-payload`，后者在覆盖前自动留底到 `backup/asset_restore/<基线>/`。**不要手工 `cp` 覆盖松散素材**——`backup/cn/` 不含 `graph/`、`graph_bs/`，手工覆盖后只能靠 Steam「验证文件完整性」重下才能退回
 7. **测量前先做对照实验**：任何"引擎读了什么"的观测（如 atime）都要先证明观测手段本身不产生假阳性
 
 ### 5. 改字节的规则

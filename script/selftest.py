@@ -62,6 +62,53 @@ def main():
     print(f"游戏目录: {game}")
     print(f"工程目录: {HERE}")
 
+    # ---------- 版本号一致性 ----------
+    section("版本号")
+    vf = os.path.join(HERE, "VERSION")
+    if not os.path.isfile(vf):
+        check("VERSION 存在", False, "工程根缺 VERSION")
+    else:
+        with open(vf, encoding="utf-8") as f:
+            ver = f.read().strip()
+        # 目录名直接取 VERSION，带 v 前缀会让它与人读的版本号形态不一致
+        check("VERSION 不含 v 前缀", not ver.lower().startswith("v"), ver)
+        for bl in ("cn", "en"):
+            d = os.path.join(HERE, "release", bl, "version")
+            if not os.path.isdir(d):
+                check(f"release/{bl}/version/ 已打", False, "未打包或未发布")
+                continue
+            dirs = sorted((x for x in os.listdir(d)
+                           if os.path.isfile(os.path.join(d, x, "METADATA.json"))))
+            check(f"release/{bl} 最新版本目录 == VERSION",
+                  bool(dirs) and dirs[-1] == ver,
+                  f"{dirs[-1] if dirs else '(空)'} vs {ver}")
+
+    # ---------- 发布清单的 creates_new ----------
+    # 「原件 / 新增」的判据。它一旦没被 make_release.py 抄进清单，
+    # apply_hd_assets.py 的留底就会把补丁自己投放的文件当成原件，
+    # 重复安装后 --restore 只回写不删除，可还原性失效。
+    section("发布清单的 creates_new")
+    for _bl, _want_new in (("cn", 328), ("en", 2)):
+        _vdir = os.path.join(HERE, "release", _bl, "version")
+        if not os.path.isdir(_vdir):
+            check(f"release/{_bl} 已打包", False, "未打包或未发布")
+            continue
+        _vs = sorted(x for x in os.listdir(_vdir)
+                     if os.path.isfile(os.path.join(_vdir, x, "METADATA.json")))
+        if not _vs:
+            check(f"release/{_bl} 已打包", False, "无 METADATA.json")
+            continue
+        import json as _cj            # main() 里的 _json 是局部名，这里另取一个
+        with open(os.path.join(_vdir, _vs[-1], "METADATA.json"), encoding="utf-8") as f:
+            _rm = _cj.load(f)
+        _man = (_rm.get("assets") or {}).get("manifest") or []
+        _missing = [i["path"] for i in _man if "creates_new" not in i]
+        check(f"release/{_bl} 清单每项都带 creates_new", not _missing,
+              str(_missing[:3]))
+        _got = sum(1 for i in _man if i.get("creates_new"))
+        check(f"release/{_bl} creates_new 项数", _got == _want_new,
+              f"{_got} vs {_want_new}")
+
     # ---------- SC3: payload 最小文件集 ----------
     section("SC3 payload 最小文件集")
     payload = paths.PAYLOAD
@@ -226,7 +273,7 @@ def main():
                   _ok, "" if _ok else f"缺失 {_miss} / 不符 {_bad}")
 
     # 清单里没有的名字必须保持简中原样：抽查三个典型 UI。
-    # 它们不在清单里（方案一也没有更好的版本），装了素材层也不该被改动。
+    # 它们不在清单里（外部中文源也没有更好的版本），装了素材层也不该被改动。
     import struct
 
     def dims(p):

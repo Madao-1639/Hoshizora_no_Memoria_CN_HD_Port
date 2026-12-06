@@ -2,7 +2,7 @@
 
 背景
 ----
-官方 HD 脚本（以及基于它改的第三方中文脚本）在「明日歩」段的服装 selector 里，
+官方 HD 脚本（以及基于它改的中文脚本）在「明日歩」段的服装 selector 里，
 把 `s[244]=4`（冬私服）的吹出分支写成了夏私服：
 
     selector:  pushstack s[244] ; pushint8 4 ; pushint8 10 ; add ; eq

@@ -63,7 +63,7 @@ GAME_DIR_EN = _resolve(
     r"<英文语言环境>",
 )
 
-# 项目外部的参考/第三方资产（只读，不纳入版本控制，位于补丁目录的上一级）
+# 项目外部的参考资产（只读，不纳入版本控制，位于补丁目录的上一级）
 _EXTERNAL = os.path.dirname(ROOT)
 CN_PATCH = os.path.join(_EXTERNAL, "CN_patch")
 R18_PATCH = os.path.join(_EXTERNAL, "R18_patch")

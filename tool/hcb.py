@@ -97,7 +97,7 @@ class Hcb:
         self.import_terminator = struct.unpack_from("<H", self.data, p)[0]
         p += 2
         self.header_end = p
-        # header 之后若还有字节，说明该 hcb 追加了额外数据（第三方产物里有）
+        # header 之后若还有字节，说明该 hcb 追加了额外数据（见 doc/02 §2.1）
         self.extra = bytes(self.data[p:])
 
     # ---------- 指令 ----------

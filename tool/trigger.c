@@ -1,4 +1,4 @@
-/* 星空的记忆 HD 简中补丁 -- 零 DLL 触发器（Memoria.exe）
+/* 星空的记忆 简中 HD 移植补丁 -- 零 DLL 触发器（Memoria.exe）
  *
  * 职责
  *   以挂起方式启动官方 HoshiMemo_HD.exe，在其入口代码执行之前改写 2 处

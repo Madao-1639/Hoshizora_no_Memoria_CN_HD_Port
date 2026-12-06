@@ -11,7 +11,7 @@
    文档里「608 同名 / 108 简中独有 / 宽度比中位 1.797」由它复现，
    不依赖游戏目录当前状态。
 
-3. 现算 —— 只用于**方案一与英文 depot 的对比**这类与补丁状态无关的量。
+3. 现算 —— 只用于**中文源与英文 depot 的对比**这类与补丁状态无关的量。
    凡涉及「简中原样」的量一律不现算：素材层装过之后实时目录已不是基线，
    拿它比等于在比一个已被改过的对象。
 
@@ -150,7 +150,7 @@ def verify_names(geom):
             check(name, "不在几何表", want)
             continue
         check("%s 简中尺寸" % name, tuple(r["cn_dims"]), tuple(want[0]))
-        check("%s 英文/方案一尺寸" % name, tuple(r["en_dims"]), tuple(want[1]))
+        check("%s 英文/中文源尺寸" % name, tuple(r["en_dims"]), tuple(want[1]))
 
 
 def verify_lang_diff():
@@ -181,7 +181,7 @@ def verify_lang_diff():
 
 
 def verify_scheme1():
-    """doc/05 §1.3：方案一与英文 depot 的对比（与补丁状态无关，可现算）。"""
+    """doc/05 §1.3：中文源与英文 depot 的对比（与补丁状态无关，可现算）。"""
     section("doc/05：素材清单总量（源 asset_source_map.json）")
     mp = load(MAP, "素材清单")
     if mp is None:
