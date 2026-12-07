@@ -1,44 +1,39 @@
-"""从稳定的 scn.hcb 派生「文本回跳」版本，输出 payload/scn.hcb.jump。
+"""从稳定脚本派生「文本回跳」版本。
 
-这是什么
+结构完整复刻自上游（12 处接入 + 4 个辅助函数 + 64 位环形位图），
+**只替换触发方式**：上游按 `cursor_x < 960` 切左右半屏，
+这里改为「点图标区 → 语音，点行内其他位置 → 回跳」。
+
+状态变量
 --------
-可选功能：让历史记录（backlog）里的台词可以点回去，回到那一句继续游戏。
+    g_gen      1490   代次计数器（0..63 环形）
+    g_pending  1492   待写槽的代次
+    g_rowgen   1493   当前历史行所属代次
+    g_phase    1494   状态机：nil 空闲 / 1 待捕获 / 2 已捕获
+    g_have     1460   本轮是否已快照
+    g_load     1615   待读档槽号
+    g_total    3062   绝对代次（不取模）
+    t_bitmap   1459   代次位图（64 项）
+    g_bm0/1/2  2590/2591/2598  三段位图（24+24+16）
 
-    左键点台词行首的角色头像 / 扩音器图标 → 重播这一句的语音
-    左键点这一行的其他位置                 → 回到这一句
-    仅悬停 / 移入移出                       → 无反应
-
-默认不启用。用户想用时，从包内的「可选功能-文本回跳/」里复制 scn.hcb
-覆盖到游戏目录。
-
-为什么是「派生」而不是独立维护
-------------------------------
-稳定脚本 `payload/scn.hcb` 本身是流水线产物：
-
-    resource/source/cn_script_orig.hcb
-      → script/fix_script_spte.py   拼写修正
-      → script/fix_font_demo.py     字体预览演示句
-      → payload/scn.hcb             稳定产物
-      → script/build_jump.py        ← 本脚本，再派生出回跳版
-      → payload/scn.hcb.jump        可选功能产物
-
-每次重建都从**当次**的 `payload/scn.hcb` 出发，所以稳定版一改，回跳版
-自动跟上，不存在两份需要手工对齐的 HCB。
-
-为什么补丁点要严格校验
-----------------------
-`METADATA.json` 只记录「文件有没有被改过」，可以过期；下面三条断言的是
-「要改的位置对不对」。稳定脚本将来改动这几处时必须**构建失败**，
-而不是悄悄改错地方生成一份静默损坏的 HCB。
+接入点
+------
+    0x4F43E  历史写入路径1（+ 0x4FA28）
+    0x4F531  历史写入路径2（+ 0x4F6C2）
+    0x3782C  快照前
+    0x3784E  快照后
+    0x4FC67  快照返回
+    0x4FD48  输入检查
+    0x4FCA4  离开前
+    0x4FE89  二次快照
+    0x802B9  状态清理
+    0x808F6  点击判定  ← 触发方式改这里
 
 用法
 ----
-    python script/build_jump.py             # 生成 payload/scn.hcb.jump
-    python script/build_jump.py --check     # 只校验现有产物是否与稳定版同源
-    python script/build_jump.py --dry-run   # 只打印计划，不写文件
+    python script/build_jump.py [--check] [--dry-run]
 """
 
-import json
 import os
 import struct
 import sys
@@ -51,288 +46,1150 @@ import hcb  # noqa: E402
 PAYLOAD = os.path.join(ROOT, "payload")
 BASE_HCB = os.path.join(PAYLOAD, "scn.hcb")
 OUT_HCB = os.path.join(PAYLOAD, "scn.hcb.jump")
-META = os.path.join(PAYLOAD, "METADATA.json")
 
-# ---- 接入点 ------------------------------------------------------------
+# ---- 状态槽位：构建时从脚本的空闲全局里动态分配 ----------------------
 #
-# 为什么挂在 0x802DC 而不是 0x808F6
-#   0x8074D 内部有 guard：0x8085C 要求 1 <= g976 <= 5 才继续，
-#   而这只有在「点中行底板」时才成立。点图标时行底板不命中、g976 不被
-#   更新，guard 会直接跳过 —— 放在 0x808F6 的检测是死代码。
-#   0x802DC 的 call 0x8074D 是每帧无条件执行，且是函数边界。
-CALL_AT = 0x0802DC
-NATIVE_FN = 0x08074D
-CALL_ORIG = bytes([0x02]) + struct.pack("<I", NATIVE_FN)   # call 0x8074D
-
-HOOK_AT = 0x0808F6
-HOOK_ORIG = bytes([0x0F]) + struct.pack("<H", 976) + bytes([0x0C, 0x01])  # push_global 976 ; push_i8 1
-
-JUMPBACK = 0x490F3F          # A 段回跳代码（A 判据落空分支）
-VOICE_RESUME = 0x0808FB      # 原生语音链续点
-
-# ---- 引擎常量 ----------------------------------------------------------
+# 换脚本后原来写死的 1490/1492/... 可能被新脚本占用，因此不硬编码。
+# 按用途分两类（与上游同策略）：
+#   PERSIST 需要跨存档保留（写进 non_volatile 区）
+#   VOLATILE 只是帧内/本次会话的状态（写进 volatile 区）
 #
-# 图标槽位不是固定图元，而是动态映射的（见 0x80883）：
-#     图标 prim = 2510 + g987[历史行]
-# 三组图元都按同样偏移挂进行组（+r → 2530+r）：
-#     2539..2543  行内文字
-#     2551..2555  角色头像
-#     2510..2514  扩音器
-# `g987` 在 0x80D32 逐项写入，是「历史行 → 行组槽位」的映射，滚动后会错位。
-# 硬编码 2551+行 而不查表，就会飘到上一行。
+# NEED_PERSIST / NEED_VOLATILE 声明「需要几个」，具体编号在 build 时定。
+NEED_PERSIST = 9      # gen, pending, rowgen, phase, have, load, total,
+                      # bitmap, bm0/bm1/bm2 之中需要保留的部分
+NEED_VOLATILE = 4     # flag, tmp, 加余量
+
+# 具体编号，由 resolve_globals() 填充
+G_GEN = G_PENDING = G_ROWGEN = G_PHASE = G_HAVE = G_LOAD = G_TOTAL = 0
+T_BITMAP = G_BM0 = G_BM1 = G_BM2 = 0
+G_FLAG = G_TMP = 0
+G_NOOP = 0            # clean 里清的那个槽（原 g119 是脚本自用的，不能碰）
+
+G976 = 976
+T_SLOT = 987
+T_AGE = 984
+SLOT_BASE = 600
+SLOT_CNT = 64
+
+
+
+# ---- 图标区（触发方式的唯一改动）--------------------------------------
 ICON_SETS = (2510, 2551)
 ICON_ROWS = 5
-G_TABLE_ICON = 987
-G976 = 976
-GFLAG = 1632                 # 空闲 volatile 全局，只在本补丁的块 A/B 间传递
+G_FLAG = 1632
+G_ICON = 2599
+G_TMP = 1635
 
-SYSCALL_PRIM_HIT = 76
-SYSCALL_INPUT_GET_DOWN = 31
-BIT_LEFT_CLICK = 2           # KeyCode::LeftClick = 2，bit_for = 1 << 2
+SC_PRIM_HIT = 76
+SC_INPUT_GET_DOWN = 31
+SC_HISTORY_SET = 26
+SC_HISTORY_GET = 25
+SC_SAVE_WRITE = 96
+SC_SAVE_DATA = 95
+SC_LOAD = 40
+SC_THREAD_NEXT = 133
+SC_INPUT_STATE = 34
+SC_CONTROL_PULSE = 9
+BIT_LEFT_CLICK = 2
 
-OP_INIT_STACK = 0x01
-OP_CALL = 0x02
-OP_SYSCALL = 0x03
-OP_RETV = 0x05
-OP_JMP = 0x06
-OP_JZ = 0x07
-OP_PUSH_NIL = 0x08
-OP_PUSH_TRUE = 0x09
-OP_PUSH_I16 = 0x0B
-OP_PUSH_I8 = 0x0C
-OP_PUSH_GLOBAL = 0x0F
-OP_PUSH_GLOBAL_TABLE = 0x11
-OP_PUSH_RETURN = 0x14
-OP_POP_GLOBAL = 0x15
-OP_ADD = 0x1A
-OP_BIT_TEST = 0x1F
-OP_EQ = 0x22
+O_INIT = 0x01
+O_CALL = 0x02
+O_SC = 0x03
+O_RET0 = 0x04
+O_RETV = 0x05
+O_JMP = 0x06
+O_JZ = 0x07
+O_NIL = 0x08
+O_TRUE = 0x09
+O_I16 = 0x0B
+O_I8 = 0x0C
+O_G = 0x0F
+O_ST = 0x10
+O_GT = 0x11
+O_RET = 0x14
+O_GP = 0x15
+O_LC = 0x16
+O_GTP = 0x17
+O_ADD = 0x1A
+O_SUB = 0x1B
+O_MUL = 0x1C
+O_MOD = 0x1E
+O_BIT = 0x1F
+O_GE = 0x25
+O_LT = 0x26
+O_GT_ = 0x24
+O_EQ = 0x22
+O_NEQ = 0x23
+
+
+# ---- 返回目标：全部相对注入点表达，注入点平移时自动跟随 ----------------
+#
+# 语法：REL[目标名] = (注入点名, 相对偏移)
+# 每个偏移都已在当前脚本上核对落在指令边界。
+INJ = {
+    "hist1":  0x4F43E,
+    "hist1b": 0x4FA28,
+    "hist2":  0x4F531,
+    "hist2b": 0x4F6C2,
+    "pre":    0x3782C,
+    "post":   0x3784E,
+    "ret":    0x4FC67,
+    "inchk":  0x4FD48,
+    "leave":  0x4FCA4,
+    "snap2":  0x4FE89,
+    "clean":  0x802B9,
+    "blkA":   0x802DC,
+    "click":  0x808F6,
+}
+
+REL = {
+    "hist1_ret":   ("hist1", 5),     # push_global g110
+    "hist1b_ret":  ("hist1b", 5),    # push_nil
+    "pre_ret":     ("pre", 5),       # call 0x37423
+    "post_cb":     ("post", 5),      # call 0x378DA 快照回调
+    "post_exit":   ("post", 10),     # ret0
+    "ret_a":       ("ret", 8),       # call 0x37829
+    "ret_b":       ("ret", 13),      # push_nil
+    "inchk_ret":   ("inchk", 6),     # push_true
+    "leave_ret":   ("leave", 6),     # bit_test
+    "snap2_ret":   ("snap2", 6),     # push_stack
+    "blkA_ret":    ("blkA", 5),      # push_return
+    "click_voice": ("click", 5),     # sub（语音链）
+}
+
+
+def rel(name):
+    """取「注入点 + 相对偏移」的目标地址。"""
+    base_name, off = REL[name]
+    return INJ[base_name] + off
+
+
+def hcb_global_layout(data):
+    """读出脚本的全局分区与已用集合。"""
+    sdo = struct.unpack_from("<I", data, 0)[0]
+    nv = struct.unpack_from("<H", data, sdo + 4)[0]
+    vol = struct.unpack_from("<H", data, sdo + 6)[0]
+    return nv, vol
+
+
+def used_globals(h):
+    """扫描全脚本，收集被引用的全局/表编号。"""
+    used = set()
+    for a, op, arg in h.iter_ops():
+        if op in (0x0F, 0x15, 0x11, 0x17, 0x12, 0x18) and len(arg) == 2:
+            used.add(struct.unpack("<H", arg)[0])
+    return used
+
+
+def resolve_globals(data, h):
+    """从空闲全局里分配本补丁需要的槽位。
+
+    换脚本后写死的编号可能已被占用，所以每次构建都重新挑。
+    失败即中止 —— 宁可不动，也不能和脚本自己的全局撞车。
+    """
+    global G_GEN, G_PENDING, G_ROWGEN, G_PHASE, G_HAVE, G_LOAD, G_TOTAL
+    global T_BITMAP, G_BM0, G_BM1, G_BM2, G_FLAG, G_TMP, G_NOOP
+
+    nv, vol = hcb_global_layout(data)
+    used = used_globals(h)
+
+    # 与上游一致：从 256 起找，避开低索引（引擎/脚本惯用区）
+    free_nv = [x for x in range(256, nv) if x not in used]
+    free_vol = [x for x in range(nv, nv + vol) if x not in used]
+
+    if len(free_nv) < NEED_PERSIST or len(free_vol) < NEED_VOLATILE:
+        raise SystemExit(
+            "[失败] 空闲全局不足：persistent 需 %d 有 %d，volatile 需 %d 有 %d"
+            % (NEED_PERSIST, len(free_nv), NEED_VOLATILE, len(free_vol)))
+
+    it = iter(free_nv)
+    G_GEN = next(it)
+    G_PENDING = next(it)
+    G_ROWGEN = next(it)
+    G_PHASE = next(it)
+    G_HAVE = next(it)
+    G_LOAD = next(it)
+    G_TOTAL = next(it)
+    T_BITMAP = next(it)
+    G_BM0 = next(it)
+
+    # 位图剩下的两段从剩余 persistent 里取；不够就用 volatile 的持久替代
+    rest_nv = [x for x in free_nv if x > G_BM0]
+    spare = rest_nv + [x for x in free_vol if x not in
+                       (G_GEN, G_PENDING, G_ROWGEN, G_PHASE, G_HAVE,
+                        G_LOAD, G_TOTAL, T_BITMAP, G_BM0)]
+    G_BM1 = spare[0]
+    G_BM2 = spare[1]
+    G_NOOP = spare[2]
+
+    it2 = iter(x for x in free_vol if x not in
+               (G_BM1, G_BM2, G_NOOP))
+    G_FLAG = next(it2)
+    G_TMP = next(it2)
+
+    return {
+        "gen": G_GEN, "pending": G_PENDING, "rowgen": G_ROWGEN,
+        "phase": G_PHASE, "have": G_HAVE, "load": G_LOAD,
+        "total": G_TOTAL, "bitmap": T_BITMAP,
+        "bm0": G_BM0, "bm1": G_BM1, "bm2": G_BM2,
+        "flag": G_FLAG, "tmp": G_TMP, "noop": G_NOOP,
+    }
+
+
+def g(x):
+    return bytes([O_G]) + struct.pack("<H", x)
+
+
+def gp(x):
+    return bytes([O_GP]) + struct.pack("<H", x)
+
+
+def gt(x):
+    return bytes([O_GT]) + struct.pack("<H", x)
+
+
+def gtp(x):
+    return bytes([O_GTP]) + struct.pack("<H", x)
+
+
+def st(n):
+    return bytes([O_ST, n & 0xFF])
+
+
+def lc(n):
+    return bytes([O_LC, n & 0xFF])
+
+
+def i8(v):
+    return bytes([O_I8, v & 0xFF])
+
+
+def i16(v):
+    return bytes([O_I16]) + struct.pack("<H", v)
+
+
+def sc(n):
+    return bytes([O_SC]) + struct.pack("<H", n)
+
+
+def call(a):
+    return bytes([O_CALL]) + struct.pack("<I", a)
+
+
+def jmp(a):
+    return bytes([O_JMP]) + struct.pack("<I", a)
+
+
+def jz(a):
+    return bytes([O_JZ]) + struct.pack("<I", a)
+
+
+# ---- 接入点定义 -------------------------------------------------------
+HOOKS = [
+    # (偏移, 原生字节, 替换后剩余字节的填充, 说明)
+    # 上游对 8 字节位点补 04 04 04（jmp + 三个 ret0），
+    # 对 6 字节位点补 00 04，保证剩余字节成为合法指令而不是游离垃圾。
+    (0x4F43E, bytes.fromhex("0fe4001600"), b"", "历史写入1"),
+    (0x4FA28, bytes.fromhex("0808031a00"), b"", "历史写入1b"),
+    (0x4F531, bytes.fromhex("0c020f1401031a00"), bytes.fromhex("040404"), "历史写入2"),
+    (0x4F6C2, bytes.fromhex("0c020f1401031a00"), bytes.fromhex("040404"), "历史写入2b"),
+    (0x3782C, bytes.fromhex("0bf6000c00"), b"", "快照前"),
+    (0x3784E, bytes.fromhex("0758780300"), b"", "快照后"),
+    (0x4FC67, bytes.fromhex("0674fc0400"), b"", "快照返回"),
+    (0x4FD48, bytes.fromhex("08160f0fc300"), bytes.fromhex("04"), "输入检查"),
+    (0x4FCA4, bytes.fromhex("032200140c01"), bytes.fromhex("04"), "离开前"),
+    (0x4FE89, bytes.fromhex("038500141613"), bytes.fromhex("04"), "二次快照"),
+    (0x802B9, bytes.fromhex("060b030800"), b"", "状态清理"),
+    (0x802DC, bytes.fromhex("024d070800"), b"", "诊断A"),
+    (0x808F6, bytes.fromhex("0fd0030c01"), b"", "点击判定"),
+]
+
+
+# ======================================================================
+# 辅助块
+# ======================================================================
+def emit_alloc(base):
+    """分配槽：位图满则清空，返回前确保 g_gen/g_rowgen 有初值。"""
+    o = bytearray()
+    o += bytes([O_INIT, 0x00, 0x00])
+    o += i8(SLOT_CNT)
+    o += gt(T_BITMAP)
+    o += jz(0)
+    jz_have = len(o) - 4
+    o += bytes([O_RET0])
+    struct.pack_into("<I", o, jz_have, base + len(o))
+    o += i8(SLOT_CNT)
+    o += i8(1)
+    o += gtp(T_BITMAP)
+    o += bytes([O_NIL])
+    o += gp(G_GEN)
+    o += bytes([O_NIL])
+    o += gp(G_ROWGEN)
+    o += bytes([O_RET0])
+    return bytes(o)
+
+
+def emit_mark_done(base, alloc_at):
+    """标记已写完：分配槽 + 状态机置 1 + 写语音字段。"""
+    o = bytearray()
+    o += bytes([O_INIT, 0x00, 0x00])
+    o += call(alloc_at)
+    o += i8(1)
+    o += gp(G_PHASE)
+    o += i8(2)
+    o += g(276)
+    o += sc(SC_HISTORY_SET)
+    o += bytes([O_RET0])
+    return bytes(o)
+
+
+def emit_bitmap(base):
+    """位图读写：f(gen, value) -> 旧值；value 为 nil 时只查询。"""
+    o = bytearray()
+    o += bytes([O_INIT, 0x02, 0x05])
+    o += st(-3)
+    o += i8(SLOT_CNT)
+    o += bytes([O_MOD])
+    o += lc(0)
+
+    o += st(0)
+    o += i8(24)
+    o += bytes([O_LT])
+    o += jz(0)
+    jz0 = len(o) - 4
+    o += g(G_BM0)
+    o += jmp(0)
+    jmp0 = len(o) - 4
+    struct.pack_into("<I", o, jz0, base + len(o))
+
+    o += st(0)
+    o += i8(48)
+    o += bytes([O_LT])
+    o += jz(0)
+    jz1 = len(o) - 4
+    o += g(G_BM1)
+    o += jmp(0)
+    jmp1 = len(o) - 4
+    struct.pack_into("<I", o, jz1, base + len(o))
+
+    o += g(G_BM2)
+    here = base + len(o)
+    struct.pack_into("<I", o, jmp0, here)
+    struct.pack_into("<I", o, jmp1, here)
+    o += lc(1)
+
+    o += st(1)
+    o += bytes([O_NIL])
+    o += bytes([O_EQ])
+    o += jz(0)
+    jz_n = len(o) - 4
+    o += i8(0)
+    o += lc(1)
+    struct.pack_into("<I", o, jz_n, base + len(o))
+
+    o += i8(1)
+    o += lc(2)
+    o += st(0)
+    o += i8(24)
+    o += bytes([O_MOD])
+    o += lc(3)
+
+    # 计算第 idx 位的权重
+    loop_top = len(o)
+    o += st(3)
+    o += i8(0)
+    o += bytes([O_GT_])
+    o += jz(0)
+    jz_loop = len(o) - 4
+    o += st(2)
+    o += i8(2)
+    o += bytes([O_MUL])
+    o += lc(2)
+    o += st(3)
+    o += i8(1)
+    o += bytes([O_SUB])
+    o += lc(3)
+    o += jmp(base + loop_top)
+    struct.pack_into("<I", o, jz_loop, base + len(o))
+
+    o += st(1)
+    o += st(2)
+    o += i8(2)
+    o += bytes([O_MUL])
+    o += bytes([O_MOD])
+    o += st(2)
+    o += bytes([O_GE])
+    o += jz(0)
+    jz_b = len(o) - 4
+    o += i8(1)
+    o += jmp(0)
+    jmp_b = len(o) - 4
+    struct.pack_into("<I", o, jz_b, base + len(o))
+    o += i8(0)
+    struct.pack_into("<I", o, jmp_b, base + len(o))
+    o += lc(4)
+
+    # value 为 nil → 返回旧位
+    o += st(-2)
+    o += bytes([O_NIL])
+    o += bytes([O_EQ])
+    o += jz(0)
+    jz_v = len(o) - 4
+    o += st(4)
+    o += bytes([O_RETV])
+    struct.pack_into("<I", o, jz_v, base + len(o))
+
+    # 更新位
+    o += st(1)
+    o += st(-2)
+    o += st(4)
+    o += bytes([O_SUB])
+    o += st(2)
+    o += bytes([O_MUL])
+    o += bytes([O_ADD])
+    o += lc(1)
+
+    o += st(0)
+    o += i8(24)
+    o += bytes([O_LT])
+    o += jz(0)
+    jz_w0 = len(o) - 4
+    o += st(1)
+    o += gp(G_BM0)
+    o += bytes([O_RET0])
+    struct.pack_into("<I", o, jz_w0, base + len(o))
+
+    o += st(0)
+    o += i8(48)
+    o += bytes([O_LT])
+    o += jz(0)
+    jz_w1 = len(o) - 4
+    o += st(1)
+    o += gp(G_BM1)
+    o += bytes([O_RET0])
+    struct.pack_into("<I", o, jz_w1, base + len(o))
+
+    o += st(1)
+    o += gp(G_BM2)
+    o += bytes([O_RET0])
+    return bytes(o)
+
+
+# ======================================================================
+# 12 个接入块
+# ======================================================================
+def emit_hist1(base, alloc_at):
+    """0x4F43E：历史写入路径1。
+
+    原生被扣掉：push_global g228 ; local_copy 0
+    """
+    o = bytearray()
+    o += bytes([O_NIL])
+    o += gp(G_PENDING)
+    o += bytes([O_NIL])
+    o += gp(G_PHASE)
+    o += bytes([O_NIL])
+    o += gp(G_HAVE)
+    o += g(228)
+    o += lc(0)
+    o += jmp(rel("hist1_ret"))
+    return bytes(o)
+
+
+def emit_hist1b(base, alloc_at):
+    """0x4FA28：历史写入路径1 的另一入口。
+
+    原生被扣掉：push_nil ; push_nil ; HistorySet
+    """
+    o = bytearray()
+    o += bytes([O_NIL])
+    o += bytes([O_NIL])
+    o += sc(SC_HISTORY_SET)
+    o += call(alloc_at)
+
+    o += g(G_GEN)
+    o += bytes([O_NIL])
+    o += bytes([O_EQ])
+    o += jz(0)
+    jz_n = len(o) - 4
+    o += i8(0)
+    o += gp(G_GEN)
+    struct.pack_into("<I", o, jz_n, base + len(o))
+
+    o += g(G_GEN)
+    o += i8(1)
+    o += bytes([O_ADD])
+    o += gp(G_GEN)
+
+    # 位图清零该代次
+    o += g(G_GEN)
+    o += i8(SLOT_CNT)
+    o += bytes([O_MOD])
+    o += g(G_ROWGEN)
+    o += gtp(T_BITMAP)
+    o += bytes([O_NIL])
+    o += gp(G_ROWGEN)
+    o += jmp(rel("hist1b_ret"))
+    return bytes(o)
+
+
+def emit_hist2(base, mark_at, resume):
+    """0x4F531 / 0x4F6C2：历史写入路径2。
+
+    原生被扣掉：i8 2 ; g276 ; HistorySet
+    """
+    o = bytearray()
+    o += call(mark_at)
+    o += jmp(resume)
+    return bytes(o)
+
+
+def emit_snap_pre(base, alloc_at, bitmap_at):
+    """0x3782C：快照前决定待写代次。
+
+    原生被扣掉：i16 246 ; i8 0
+    """
+    o = bytearray()
+
+    o += g(G_PHASE)
+    o += jz(0)
+    jz_idle = len(o) - 4
+
+    o += g(G_HAVE)
+    o += jz(0)
+    jz_nohave = len(o) - 4
+    o += bytes([O_NIL])
+    o += gp(G_PHASE)
+    o += jmp(0)
+    jmp_after = len(o) - 4
+    struct.pack_into("<I", o, jz_nohave, base + len(o))
+
+    o += g(G_PHASE)
+    o += i8(1)
+    o += bytes([O_EQ])
+    o += jz(0)
+    jz_not1 = len(o) - 4
+    o += i8(2)
+    o += gp(G_PHASE)
+    struct.pack_into("<I", o, jz_not1, base + len(o))
+    struct.pack_into("<I", o, jmp_after, base + len(o))
+
+    # 有 g_rowgen 就直接用，否则分配新代次
+    o += g(G_ROWGEN)
+    o += jz(0)
+    jz_norow = len(o) - 4
+    o += g(G_ROWGEN)
+    o += gp(G_PENDING)
+    o += jmp(0)
+    jmp_got = len(o) - 4
+    struct.pack_into("<I", o, jz_norow, base + len(o))
+
+    o += call(alloc_at)
+    o += g(G_TOTAL)
+    o += bytes([O_NIL])
+    o += bytes([O_EQ])
+    o += jz(0)
+    jz_tot = len(o) - 4
+    o += i8(0)
+    o += gp(G_TOTAL)
+    struct.pack_into("<I", o, jz_tot, base + len(o))
+
+    o += g(G_TOTAL)
+    o += i8(1)
+    o += bytes([O_ADD])
+    o += gp(G_TOTAL)
+    o += g(G_TOTAL)
+    o += gp(G_ROWGEN)
+    o += g(G_TOTAL)
+    o += gp(G_PENDING)
+    struct.pack_into("<I", o, jmp_got, base + len(o))
+
+    # 位图标记该代次「已分配但未写」，值 0
+    o += g(G_PENDING)
+    o += i8(0)
+    o += call(bitmap_at)
+
+    struct.pack_into("<I", o, jz_idle, base + len(o))
+    # 补回原生
+    o += i16(246)
+    o += i8(0)
+    o += jmp(rel("pre_ret"))
+    return bytes(o)
+
+
+def emit_snap_post(base, bitmap_at):
+    """0x3784E：快照后写槽。
+
+    原生：jz 0x37858 ; call 0x378DA
+    """
+    o = bytearray()
+    o += jz(0)
+    jz_skip = len(o) - 4
+    o += bytes([O_NIL])
+    o += gp(G_PENDING)
+    o += jmp(rel("post_cb"))
+    struct.pack_into("<I", o, jz_skip, base + len(o))
+
+    o += g(G_PENDING)
+    o += jz(0)
+    jz_none = len(o) - 4
+
+    o += g(G_PENDING)
+    o += i8(SLOT_CNT)
+    o += bytes([O_MOD])
+    o += i16(SLOT_BASE)
+    o += bytes([O_ADD])
+    o += sc(SC_SAVE_WRITE)
+    o += sc(SC_THREAD_NEXT)
+
+    o += g(G_PENDING)
+    o += i8(1)
+    o += call(bitmap_at)
+    o += bytes([O_NIL])
+    o += gp(G_PENDING)
+
+    struct.pack_into("<I", o, jz_none, base + len(o))
+    o += jmp(rel("post_exit"))
+    return bytes(o)
+
+
+def emit_snap_ret(base):
+    """0x4FC67：快照返回。"""
+    o = bytearray()
+    o += g(G_PHASE)
+    o += jz(0)
+    jz_idle = len(o) - 4
+    o += jmp(rel("ret_a"))
+    struct.pack_into("<I", o, jz_idle, base + len(o))
+    o += jmp(rel("ret_b"))
+    return bytes(o)
+
+
+def emit_input_chk(base):
+    """0x4FD48：输入检查。"""
+    o = bytearray()
+    o += bytes([O_TRUE])
+    o += gp(G_HAVE)
+    o += bytes([O_NIL])
+    o += lc(15)
+    o += g(195)
+    o += jmp(rel("inchk_ret"))
+    return bytes(o)
+
+
+def emit_leave(base, clean_at):
+    """0x4FCA4：离开前。"""
+    o = bytearray()
+    o += g(G_LOAD)
+    o += jz(0)
+    jz_no = len(o) - 4
+    o += call(clean_at)
+    o += jmp(INJ["inchk"])
+    struct.pack_into("<I", o, jz_no, base + len(o))
+    o += sc(SC_INPUT_STATE)
+    o += bytes([O_RET])
+    o += i8(1)
+    o += jmp(rel("leave_ret"))
+    return bytes(o)
+
+
+def emit_snap2(base, clean_at):
+    """0x4FE89：二次快照。"""
+    o = bytearray()
+    o += g(G_LOAD)
+    o += jz(0)
+    jz_no = len(o) - 4
+    o += call(clean_at)
+    struct.pack_into("<I", o, jz_no, base + len(o))
+    o += sc(SC_THREAD_NEXT)
+    o += bytes([O_RET])
+    o += lc(19)
+    o += jmp(rel("snap2_ret"))
+    return bytes(o)
+
+
+def emit_clean(base, load_at):
+    """0x802B9：读档前等待（对齐上游 0x491023）。
+
+    进入时若 g_load 为 nil（没有待读档请求）就立刻走原生退出 0x8030B。
+    有请求则等按键释放后 Load，再走 0x8030B。
+
+    返回 (clean, after, fixups)：
+      clean   —— 状态清理函数（被 leave/snap2 调用）
+      after   —— 本段，挂在 0x802B9
+      fixups  —— after 内需要回填的 (占位, 相对偏移)
+    """
+    clean = bytearray()
+    clean += bytes([O_INIT, 0x00, 0x00])
+    clean += bytes([O_NIL])
+    clean += gp(G_LOAD)
+    clean += bytes([O_NIL])
+    clean += gp(G_PENDING)
+    clean += bytes([O_NIL])
+    clean += gp(G_PHASE)
+    clean += bytes([O_NIL])
+    clean += gp(G_NOOP)
+    clean += sc(SC_CONTROL_PULSE)
+    clean += bytes([O_RET0])
+
+    after = bytearray()
+    after += g(G_LOAD)
+    after += jz(0)
+    jz_no = len(after) - 4                 # 无请求 -> 直接退出
+
+    wait = len(after)
+    after += sc(SC_INPUT_STATE)
+    after += bytes([O_RET])
+    after += i8(1)
+    after += bytes([O_BIT])
+    after += jz(0)
+    jz_done = len(after) - 4               # 已松开 -> 执行 Load
+    after += sc(SC_THREAD_NEXT)
+    after += jmp(0)
+    jmp_back = len(after) - 4              # 回到 wait
+
+    load_here = len(after)
+    after += g(G_LOAD)
+    after += bytes([O_TRUE])
+    after += gp(G_LOAD)
+    after += sc(SC_LOAD)
+    after += sc(SC_THREAD_NEXT)
+    after += bytes([O_NIL])
+    after += gp(G_LOAD)
+    after += jmp(0x8030B)   # 函数内出口，不在 hook 之间
+
+    exit_here = len(after)                # 无请求时的出口
+    after += jmp(0x8030B)   # 函数内出口，不在 hook 之间
+
+    fixups = [(jz_no, exit_here), (jmp_back, wait), (jz_done, load_here)]
+    return bytes(clean), bytes(after), fixups
 
 
 def emit_block_a(base):
-    """每帧调用的入口块。
+    """0x802DC：图标检测。发现结论：此处 PrimHit 能命中，0x808F6 处不能。
 
-    必须在 0x802DC，因为它是「每帧无条件执行」且栈帧干净的边界。
-    悬停保护靠 InputGetDown：PrimHit 只判断光标在矩形内，与按不按键无关，
-    不加这道检查就会一移进图标就重播。
+    位于 `0x801E3` 函数体内（init_stack 0,4）：
+
+      - 绝不写 init_stack（会改写当前帧的 locals）
+      - 绝不用 ret/retv（会让 0x801E3 提前返回，与快照/清理 hook 冲突）
+      - 进入时栈上是 `0x802DB` 压好的 push_true（call 0x8074D 的实参），
+        因此检测过程必须栈净零，末尾照原样 call 0x8074D 再 jmp 0x802E1
+
+    检测到图标命中时写 g976 = 行+1 并置 g_flag，供 0x808F6 分流。
     """
-    out = bytearray()
-    out += bytes([OP_INIT_STACK, 0x01, 0x03])       # args=1 locals=3，与 0x8074D 同签名
+    o = bytearray()
+    o += bytes([O_NIL])
+    o += gp(G_FLAG)
 
-    # 清标志
-    out += bytes([OP_PUSH_NIL])
-    out += bytes([OP_POP_GLOBAL]) + struct.pack("<H", GFLAG)
+    # 仅左键按下时检测
+    o += sc(SC_INPUT_GET_DOWN)
+    o += bytes([O_RET])
+    o += i8(BIT_LEFT_CLICK)
+    o += bytes([O_BIT])
+    o += jz(0)
+    no_click = len(o) - 4
 
-    # 只有左键按下才检测
-    out += bytes([OP_SYSCALL]) + struct.pack("<H", SYSCALL_INPUT_GET_DOWN)
-    out += bytes([OP_PUSH_RETURN])
-    out += bytes([OP_PUSH_I8, BIT_LEFT_CLICK])
-    out += bytes([OP_BIT_TEST])
-    out += bytes([OP_JZ]) + struct.pack("<I", 0)
-    no_click_slot = len(out) - 4
-
-    starts, miss_slots, hit_slots = [], [], []
+    starts, miss, hits = [], [], []
+    idx = 0
     for row in range(ICON_ROWS):
-        for base_prim in ICON_SETS:
-            starts.append(len(out))
-            # prim = base_prim + g987[row]
-            out += bytes([OP_PUSH_I16]) + struct.pack("<H", base_prim)
-            out += bytes([OP_PUSH_I8, row])
-            out += bytes([OP_PUSH_GLOBAL_TABLE]) + struct.pack("<H", G_TABLE_ICON)
-            out += bytes([OP_ADD])
-            out += bytes([OP_PUSH_TRUE])            # flag=true：跳过自身 draw_flag
-            out += bytes([OP_SYSCALL]) + struct.pack("<H", SYSCALL_PRIM_HIT)
-            out += bytes([OP_PUSH_RETURN])
-            out += bytes([OP_PUSH_TRUE])
-            out += bytes([OP_EQ])
-            out += bytes([OP_JZ]) + struct.pack("<I", 0)
-            miss_slots.append(len(out) - 4)
-            # 命中：g976 = row+1。自己写，不读旧值 —— 点图标时行底板不命中，
-            # g976 还是上一次点击的残留。
-            out += bytes([OP_PUSH_I8, row + 1])
-            out += bytes([OP_POP_GLOBAL]) + struct.pack("<H", G976)
-            out += bytes([OP_PUSH_TRUE])
-            out += bytes([OP_POP_GLOBAL]) + struct.pack("<H", GFLAG)
-            out += bytes([OP_JMP]) + struct.pack("<I", 0)
-            hit_slots.append(len(out) - 4)
+        for bp in ICON_SETS:
+            starts.append(len(o))
+            o += i16(bp)
+            o += i8(row)
+            o += gt(T_SLOT)
+            o += bytes([O_ADD])
+            o += bytes([O_TRUE])
+            o += sc(SC_PRIM_HIT)
+            o += bytes([O_RET])
+            o += bytes([O_TRUE])
+            o += bytes([O_EQ])
+            o += jz(0)
+            miss.append(len(o) - 4)
+            o += i8(row + 1)
+            o += gp(G976)
+            o += bytes([O_TRUE])
+            o += gp(G_FLAG)
+            o += jmp(0)
+            hits.append(len(o) - 4)
+            idx += 1
 
-    forward = len(out)
-    struct.pack_into("<I", out, no_click_slot, base + forward)
-    for i, off in enumerate(miss_slots):
-        nxt = starts[i + 1] if i + 1 < len(starts) else forward
-        struct.pack_into("<I", out, off, base + nxt)
-    for off in hit_slots:
-        struct.pack_into("<I", out, off, base + forward)
+    forward = len(o)
+    struct.pack_into("<I", o, no_click, base + forward)
+    for k, off in enumerate(miss):
+        nxt = starts[k + 1] if k + 1 < len(starts) else forward
+        struct.pack_into("<I", o, off, base + nxt)
+    for off in hits:
+        struct.pack_into("<I", o, off, base + forward)
 
-    # 走原生流程，返回值原样交还调用方
-    out += bytes([OP_PUSH_TRUE])
-    out += bytes([OP_CALL]) + struct.pack("<I", NATIVE_FN)
-    out += bytes([OP_PUSH_RETURN])
-    out += bytes([OP_RETV])
-    return bytes(out)
+    # 实参已由 0x802DB 压好；不 push 任何东西
+    o += call(0x8074D)
+    o += jmp(rel("blkA_ret"))
+    return bytes(o)
 
 
-def emit_block_b(base):
-    """0x808F6 接入：按标志决定语音还是回跳。
+def emit_click(base, bitmap_at):
+    """0x808F6：触发方式（与上游唯一的差别）。
 
-    此处仅点击可达 —— 0x808F1 的 jz 会在无按键时跳过整段。
+    上游：cursor_x < 960 → 语音，否则回跳。
+    这里：点图标区 → 语音，点行内其他位置 → 回跳。
+
+    回跳判定完全沿用上游的校验链（位图 / 范围 / SaveData / 正文一致性）。
     """
-    voice = bytearray()
-    voice += bytes([OP_PUSH_GLOBAL]) + struct.pack("<H", G976)
-    voice += bytes([OP_PUSH_I8, 1])                 # 补回被覆盖的两条指令
-    voice += bytes([OP_JMP]) + struct.pack("<I", VOICE_RESUME)
+    o = bytearray()
 
-    out = bytearray()
-    out += bytes([OP_PUSH_GLOBAL]) + struct.pack("<H", GFLAG)
-    out += bytes([OP_PUSH_TRUE])
-    out += bytes([OP_EQ])
-    out += bytes([OP_JZ]) + struct.pack("<I", base + 10 + len(voice))
-    out += voice
-    out += bytes([OP_JMP]) + struct.pack("<I", JUMPBACK)
-    return bytes(out)
+    # ---- g_flag 由块 A 写入：图标命中则走语音 ----
+    o += g(G_FLAG)
+    o += jz(0)
+    jz_noflag = len(o) - 4
+    o += g(G976)
+    o += i8(1)
+    o += jmp(rel("click_voice"))
+    struct.pack_into("<I", o, jz_noflag, base + len(o))
+
+    # ---- 回跳（沿用上游校验链）----
+    o += g(G976)
+    o += i8(1)
+    o += bytes([O_SUB])
+    o += gt(T_SLOT)
+    o += gt(T_AGE)
+    o += lc(0)
+
+    o += st(0)
+    o += i8(0)
+    o += bytes([O_GE])
+    o += jz(0)
+    jz1 = len(o) - 4
+    o += st(0)
+    o += i8(SLOT_CNT)
+    o += bytes([O_LT])
+    o += jz(0)
+    jz2 = len(o) - 4
+    o += i8(SLOT_CNT)
+    o += gt(T_BITMAP)
+    o += jz(0)
+    jz3 = len(o) - 4
+
+    # local1 = 代次
+    o += st(0)
+    o += lc(1)
+    o += g(G_ROWGEN)
+    o += jz(0)
+    jz_norow = len(o) - 4
+    o += st(0)
+    o += i8(0)
+    o += bytes([O_EQ])
+    o += jz(0)
+    jz_ne0 = len(o) - 4
+    o += g(G_ROWGEN)
+    o += lc(2)
+    o += jmp(0)
+    jmp_c2 = len(o) - 4
+    struct.pack_into("<I", o, jz_ne0, base + len(o))
+    o += st(0)
+    o += i8(1)
+    o += bytes([O_SUB])
+    o += lc(1)
+    struct.pack_into("<I", o, jz_norow, base + len(o))
+
+    o += g(G_GEN)
+    o += st(1)
+    o += bytes([O_GT_])
+    o += jz(0)
+    jz4 = len(o) - 4
+    o += g(G_GEN)
+    o += st(1)
+    o += bytes([O_SUB])
+    o += i8(SLOT_CNT)
+    o += bytes([O_MOD])
+    o += gt(T_BITMAP)
+    o += lc(2)
+    struct.pack_into("<I", o, jmp_c2, base + len(o))
+
+    o += st(2)
+    o += jz(0)
+    jz5 = len(o) - 4
+    o += g(G_TOTAL)
+    o += st(2)
+    o += bytes([O_SUB])
+    o += lc(1)
+    o += st(1)
+    o += i8(0)
+    o += bytes([O_GE])
+    o += jz(0)
+    jz6 = len(o) - 4
+    o += st(1)
+    o += i8(SLOT_CNT)
+    o += bytes([O_LT])
+    o += jz(0)
+    jz7 = len(o) - 4
+
+    # 位图必须已置位
+    o += st(2)
+    o += bytes([O_NIL])
+    o += call(bitmap_at)
+    o += bytes([O_RET])
+    o += i8(1)
+    o += bytes([O_EQ])
+    o += jz(0)
+    jz8 = len(o) - 4
+
+    # slot = 600 + 代次 mod 64
+    o += st(2)
+    o += i8(SLOT_CNT)
+    o += bytes([O_MOD])
+    o += i16(SLOT_BASE)
+    o += bytes([O_ADD])
+    o += lc(2)
+
+    o += i8(1)
+    o += st(2)
+    o += bytes([O_NIL])
+    o += sc(SC_SAVE_DATA)
+    o += bytes([O_RET])
+    o += jz(0)
+    jz9 = len(o) - 4
+
+    # 正文一致性
+    o += i8(1)
+    o += st(0)
+    o += sc(SC_HISTORY_GET)
+    o += bytes([O_RET])
+    o += lc(0)
+    o += st(0)
+    o += jz(0)
+    jz10 = len(o) - 4
+    o += st(0)
+    o += i8(6)
+    o += st(2)
+    o += bytes([O_NIL])
+    o += sc(SC_SAVE_DATA)
+    o += bytes([O_RET])
+    o += bytes([O_EQ])
+    o += jz(0)
+    jz11 = len(o) - 4
+
+    # 成功：记下待读槽，返回 9999
+    o += st(2)
+    o += gp(G_LOAD)
+    o += i16(9999)
+    o += bytes([O_RETV])
+
+    # 失败：提示音 + 原生出口
+    here = base + len(o)
+    for off in (jz1, jz2, jz3, jz4, jz5, jz6, jz7, jz8, jz9, jz10, jz11):
+        struct.pack_into("<I", o, off, here)
+    o += i8(5)
+    o += bytes([O_NIL])
+    o += bytes([O_NIL])
+    o += call(0x56616)
+    o += jmp(0x80917)
+    return bytes(o)
 
 
+# ======================================================================
 def sha256_bytes(b):
     import hashlib
     return hashlib.sha256(b).hexdigest()
 
 
-def sha256_file(p):
-    import hashlib
-    h = hashlib.sha256()
-    with open(p, "rb") as f:
-        for chunk in iter(lambda: f.read(1 << 22), b""):
-            h.update(chunk)
-    return h.hexdigest()
+def check_points(data):
+    """核对 13 个接入点是否仍是指定的那条指令。
 
-
-def check_patch_points(data):
-    """严格校验接入点。这是「要改的位置对不对」，不能降级为警告。"""
-    if data[CALL_AT:CALL_AT + 5] != CALL_ORIG:
-        raise SystemExit(
-            f"[失败] {CALL_AT:#x} 期望 {CALL_ORIG.hex(' ')}（call {NATIVE_FN:#x}），"
-            f"实际 {data[CALL_AT:CALL_AT + 5].hex(' ')}\n"
-            "       稳定脚本在这附近的指令变了，回跳补丁需要重新确认接入点。")
-    if data[HOOK_AT:HOOK_AT + 5] != HOOK_ORIG:
-        raise SystemExit(
-            f"[失败] {HOOK_AT:#x} 期望 {HOOK_ORIG.hex(' ')}"
-            f"（push_global 976 ; push_i8 1），实际 {data[HOOK_AT:HOOK_AT + 5].hex(' ')}")
-
-
-def verify_product(path, base_sha):
-    """产物自检：能被反解析、补丁点已生效、追加块结构完好。
-
-    `stray`（无法解析的字节）不能要求为 0：官方 CN 脚本本身在代码区末尾就有
-    49 字节非指令尾巴（外移长句的残留，见 doc/02），补丁不会改动它。
-    正确判据是「与基线一致」，不是「归零」。
+    失配说明脚本在这几点之前发生过插入/删除，地址已经漂移。
+    宁可中止也不改错地方 —— 错位注入会生成一份静默损坏的脚本。
     """
+    bad = []
+    for off, orig, _fill, desc in HOOKS:
+        got = data[off:off + len(orig)]
+        if got != orig:
+            bad.append((off, desc, orig, got))
+    if bad:
+        print("[失败] 接入点与预期不符（脚本可能已改动，地址漂移）：")
+        print()
+        print("  %-9s %-10s %-24s %s" % ("偏移", "角色", "期望字节", "实际字节"))
+        for off, desc, want, got in bad:
+            print("  %#09x %-10s %-24s %s"
+                  % (off, desc, want.hex(" "), got.hex(" ")))
+        print()
+        print("  处理办法：确认这几处脚本结构是否变化。")
+        print("  若变化在注入点之后，只需重算偏移；")
+        print("  若变化覆盖了注入点本身，需要重新分析接入位置。")
+        raise SystemExit(1)
+
+
+def verify(path):
     h = hcb.Hcb.from_file(path)
     list(h.iter_ops())
-
-    base = hcb.Hcb.from_file(BASE_HCB)
-    list(base.iter_ops())
-    if len(h.stray_bytes) != len(base.stray_bytes):
-        return (f"stray 数量变了：基线 {len(base.stray_bytes)}，"
-                f"产物 {len(h.stray_bytes)}")
-
-    data = h.data
-    if data[CALL_AT] != OP_CALL:
-        return f"{CALL_AT:#x} 不是 call"
-    if data[HOOK_AT] != OP_JMP:
-        return f"{HOOK_AT:#x} 不是 jmp"
-    if not list(h.trailer_ops()):
-        return "追加块为空"
+    b = hcb.Hcb.from_file(BASE_HCB)
+    list(b.iter_ops())
+    if len(h.stray_bytes) != len(b.stray_bytes):
+        return "stray 数量变了"
+    d = h.data
+    for a, op, arg in h.trailer_ops():
+        if op in (O_JMP, O_JZ) and len(arg) == 4:
+            t = struct.unpack("<I", arg)[0]
+            if t >= len(d):
+                return "%#x 跳转目标 %#x 越界（文件长 %#x）" % (a, t, len(d))
     return None
-
-
-def do_check():
-    if not os.path.isfile(OUT_HCB):
-        print(f"[失败] {os.path.relpath(OUT_HCB, ROOT)} 不存在，先跑一次 build_jump.py")
-        return 1
-    if not os.path.isfile(BASE_HCB):
-        print(f"[失败] {os.path.relpath(BASE_HCB, ROOT)} 不存在")
-        return 1
-    base_sha = sha256_file(BASE_HCB)
-    out_sha = sha256_file(OUT_HCB)
-    err = verify_product(OUT_HCB, base_sha)
-    if err:
-        print(f"[失败] {os.path.relpath(OUT_HCB, ROOT)}: {err}")
-        return 1
-    print(f"稳定脚本  {os.path.relpath(BASE_HCB, ROOT)}  {base_sha[:16]}…")
-    print(f"回跳脚本  {os.path.relpath(OUT_HCB, ROOT)}  {out_sha[:16]}…")
-    print("结论：产物结构完好（同源性请跑 script/selftest.py 核对）")
-    return 0
 
 
 def main(argv):
     if "--check" in argv:
-        return do_check()
-    dry = "--dry-run" in argv
+        if not os.path.isfile(OUT_HCB):
+            print("[失败] 产物不存在")
+            return 1
+        err = verify(OUT_HCB)
+        print("[失败] " + err if err else "结论：产物结构完好")
+        return 1 if err else 0
 
+    dry = "--dry-run" in argv
     if not os.path.isfile(BASE_HCB):
-        print(f"[失败] {os.path.relpath(BASE_HCB, ROOT)} 不存在")
-        print("       先跑 script/fix_script_spte.py 与 script/fix_font_demo.py")
+        print("[失败] %s 不存在" % BASE_HCB)
         return 1
 
     src = bytearray(open(BASE_HCB, "rb").read())
     base_sha = sha256_bytes(bytes(src))
+    check_points(bytes(src))
 
-    # 基线一致性：METADATA 有记录就核对，没有就只提示（不中断）。
-    # 理由：调回跳参数时不想被迫重跑 build_trigger.py。
-    if os.path.isfile(META):
-        try:
-            meta = json.load(open(META, encoding="utf-8"))
-            rec = (meta.get("files") or {}).get("scn.hcb")
-        except (OSError, ValueError):
-            rec = None
-        if rec is None:
-            print("[提示] METADATA.json 未记录 scn.hcb，跳过基线核对")
-        elif rec.get("sha256") != base_sha:
-            print(f"[提示] scn.hcb 与 METADATA 记录不符")
-            print(f"       METADATA {rec.get('sha256')[:16]}…  实际 {base_sha[:16]}…")
-            print("       可能刚改过脚本、还没重跑 build_trigger.py；继续构建")
-        else:
-            print(f"[OK] 基线与 METADATA 一致（{base_sha[:16]}…）")
+    # 全局槽从当前脚本的空闲区分配，不写死编号
+    lay = resolve_globals(bytes(src), hcb.Hcb.from_file(BASE_HCB))
+    print("全局分配  " + "  ".join("%s=g%d" % (k, v) for k, v in lay.items()))
+    print()
 
-    check_patch_points(bytes(src))
+    pos = len(src)
 
-    base_a = len(src)
-    block_a = emit_block_a(base_a)
-    base_b = base_a + len(block_a)
-    block_b = emit_block_b(base_b)
+    # 先占位分配各块地址（块内互调需要提前知道）
+    # 顺序：alloc, mark, bitmap, 然后 12 个接入块
+    alloc_at = pos
+    blk_alloc = emit_alloc(alloc_at)
+    pos += len(blk_alloc)
+
+    mark_at = pos
+    blk_mark = emit_mark_done(mark_at, alloc_at)
+    pos += len(blk_mark)
+
+    bitmap_at = pos
+    blk_bitmap = emit_bitmap(bitmap_at)
+    pos += len(blk_bitmap)
+
+    h1_at = pos
+    blk_h1 = emit_hist1(h1_at, alloc_at)
+    pos += len(blk_h1)
+
+    h1b_at = pos
+    blk_h1b = emit_hist1b(h1b_at, alloc_at)
+    pos += len(blk_h1b)
+
+    h2_at = pos
+    blk_h2 = emit_hist2(h2_at, mark_at, 0x4F539)
+    pos += len(blk_h2)
+
+    h2b_at = pos
+    blk_h2b = emit_hist2(h2b_at, mark_at, 0x4F6CA)
+    pos += len(blk_h2b)
+
+    pre_at = pos
+    blk_pre = emit_snap_pre(pre_at, alloc_at, bitmap_at)
+    pos += len(blk_pre)
+
+    post_at = pos
+    blk_post = emit_snap_post(post_at, bitmap_at)
+    pos += len(blk_post)
+
+    ret_at = pos
+    blk_ret = emit_snap_ret(ret_at)
+    pos += len(blk_ret)
+
+    inchk_at = pos
+    blk_inchk = emit_input_chk(inchk_at)
+    pos += len(blk_inchk)
+
+    clean_at = pos
+    blk_clean, blk_after, fixups = emit_clean(clean_at, 0)
+    pos += len(blk_clean)
+    after_at = pos
+    pos += len(blk_after)
+
+    leave_at = pos
+    blk_leave = emit_leave(leave_at, clean_at)
+    pos += len(blk_leave)
+
+    snap2_at = pos
+    blk_snap2 = emit_snap2(snap2_at, clean_at)
+    pos += len(blk_snap2)
+
+    diag_a_at = pos
+    blk_diag_a = emit_block_a(diag_a_at)
+    pos += len(blk_diag_a)
+
+    click_at = pos
+    blk_click = emit_click(click_at, bitmap_at)
+    pos += len(blk_click)
+
 
     out = bytearray(src)
-    out += block_a
-    out += block_b
-    struct.pack_into("<I", out, CALL_AT + 1, base_a)
-    out[HOOK_AT] = OP_JMP
-    struct.pack_into("<I", out, HOOK_AT + 1, base_b)
+    out += (blk_alloc + blk_mark + blk_bitmap + blk_h1 + blk_h1b +
+            blk_h2 + blk_h2b + blk_pre + blk_post + blk_ret +
+            blk_inchk + blk_clean + blk_after + blk_leave + blk_snap2 +
+            blk_diag_a + blk_click)
 
-    print()
-    print(f"稳定脚本    {os.path.relpath(BASE_HCB, ROOT)}  {len(src)} B  {base_sha[:16]}…")
-    print(f"块 A        {base_a:#x}  {len(block_a)} B   （{CALL_AT:#x} 每帧接入）")
-    print(f"块 B        {base_b:#x}  {len(block_b)} B   （{HOOK_AT:#x} 仅点击可达）")
-    print(f"检测图元    " + " / ".join(f"{b}+t{G_TABLE_ICON}[行]" for b in ICON_SETS))
-    print(f"标志全局    g{GFLAG}")
-    print(f"产物大小    {len(out)} B（新增 {len(out) - len(src)} B）")
+    # 回填 after 块内的自跳
+    for slot, rel in fixups:
+        struct.pack_into("<I", out, after_at + slot, after_at + rel)
+
+    hook_targets = {
+        0x4F43E: jmp(h1_at),
+        0x4FA28: jmp(h1b_at),
+        0x4F531: jmp(h2_at),
+        0x4F6C2: jmp(h2b_at),
+        0x3782C: jmp(pre_at),
+        0x3784E: jmp(post_at),
+        0x4FC67: jmp(ret_at),
+        0x4FD48: jmp(inchk_at),
+        0x4FCA4: jmp(leave_at),
+        0x4FE89: jmp(snap2_at),
+        0x802B9: jmp(after_at),
+        0x802DC: jmp(diag_a_at),
+        0x808F6: jmp(click_at),
+    }
+    fill_map = {off: fill for off, _o, fill, _d in HOOKS}
+    for off, raw in hook_targets.items():
+        out[off:off + len(raw)] = raw
+        fill = fill_map.get(off, b"")
+        if fill:
+            out[off + len(raw):off + len(raw) + len(fill)] = fill
+
+    print("稳定脚本  %s  %d B  %s…" %
+          (os.path.relpath(BASE_HCB, ROOT), len(src), base_sha[:16]))
+    print("分配槽    %#x  %d B" % (alloc_at, len(blk_alloc)))
+    print("标记已写  %#x  %d B" % (mark_at, len(blk_mark)))
+    print("位图函数  %#x  %d B" % (bitmap_at, len(blk_bitmap)))
+    print("历史写入1 %#x  %d B" % (h1_at, len(blk_h1)))
+    print("历史写入1b%#x  %d B" % (h1b_at, len(blk_h1b)))
+    print("历史写入2 %#x  %d B" % (h2_at, len(blk_h2)))
+    print("历史写入2b%#x  %d B" % (h2b_at, len(blk_h2b)))
+    print("快照前    %#x  %d B" % (pre_at, len(blk_pre)))
+    print("快照后    %#x  %d B" % (post_at, len(blk_post)))
+    print("快照返回  %#x  %d B" % (ret_at, len(blk_ret)))
+    print("输入检查  %#x  %d B" % (inchk_at, len(blk_inchk)))
+    print("清理/等待 %#x  %d B + %d B" % (clean_at, len(blk_clean), len(blk_after)))
+    print("离开前    %#x  %d B" % (leave_at, len(blk_leave)))
+    print("二次快照  %#x  %d B" % (snap2_at, len(blk_snap2)))
+    print("块A 图标  %#x  %d B" % (diag_a_at, len(blk_diag_a)))
+    print("点击判定  %#x  %d B" % (click_at, len(blk_click)))
+    print("产物      %d B（新增 %d）" % (len(out), len(out) - len(src)))
 
     if dry:
-        print()
-        print("--dry-run：未写文件")
+        print("\n--dry-run：未写文件")
         return 0
 
     open(OUT_HCB, "wb").write(bytes(out))
-    out_sha = sha256_bytes(bytes(out))
-
-    err = verify_product(OUT_HCB, base_sha)
+    err = verify(OUT_HCB)
     if err:
         os.remove(OUT_HCB)
-        print(f"[失败] 产物自检未通过：{err}")
+        print("[失败] 自检未通过：" + err)
         return 1
-
-    print(f"产物        {os.path.relpath(OUT_HCB, ROOT)}  {out_sha[:16]}…")
-    print()
-    print("完成。下一步：python script/make_release.py --7z 把可选功能打进两个包。")
+    print("SHA-256   %s…" % sha256_bytes(bytes(out))[:16])
     return 0
 
 

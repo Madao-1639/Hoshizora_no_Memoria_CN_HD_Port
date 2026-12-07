@@ -286,20 +286,31 @@ def main():
             check("scn.hcb.jump stray 与稳定版一致",
                   len(hj.stray_bytes) == len(hb.stray_bytes),
                   f"产物 {len(hj.stray_bytes)} / 基线 {len(hb.stray_bytes)}")
-            # 两个接入点：0x802DC 改成 call，0x808F6 改成 jmp
-            check("scn.hcb.jump 0x802DC 是 call",
-                  hj.data[0x802DC] == 0x02, hj.data[0x802DC:0x802E1].hex(" "))
-            check("scn.hcb.jump 0x808F6 是 jmp",
-                  hj.data[0x808F6] == 0x06, hj.data[0x808F6:0x808FB].hex(" "))
-            # 同源性：除这两个接入点外，产物的代码区必须与稳定版逐字节相同。
-            # 否则说明产物是基于旧版脚本派生的，稳定版更新后没重跑 build_jump.py。
+
+            # 13 个接入点：全部应改成 jmp（回跳补丁把它们重定向到追加块）。
+            # 这张表与 build_jump.py 的 HOOKS 一一对应，任一处没被改写就说明
+            # 产物是基于别的脚本派生的。
+            HOOKS13 = [0x4F43E, 0x4FA28, 0x4F531, 0x4F6C2, 0x3782C, 0x3784E,
+                       0x4FC67, 0x4FD48, 0x4FCA4, 0x4FE89, 0x802B9,
+                       0x802DC, 0x808F6]
+            notjmp = [hex(x) for x in HOOKS13 if hj.data[x] != 0x06]
+            check("scn.hcb.jump 13 个接入点全部是 jmp",
+                  not notjmp, str(notjmp))
+
+            # 每个接入点改写占用的字节长度
+            LEN13 = {0x4F43E: 5, 0x4FA28: 5, 0x4F531: 8, 0x4F6C2: 8,
+                     0x3782C: 5, 0x3784E: 5, 0x4FC67: 5, 0x4FD48: 6,
+                     0x4FCA4: 6, 0x4FE89: 6, 0x802B9: 5, 0x802DC: 5,
+                     0x808F6: 5}
+            touched = set()
+            for off, n in LEN13.items():
+                touched.update(range(off, off + n))
             diff = [i for i in range(hb.code_size)
-                    if hj.data[i] != hb.data[i]
-                    and not (0x802DC <= i < 0x802E1)
-                    and not (0x808F6 <= i < 0x808FB)]
-            check("scn.hcb.jump 与稳定版同源（代码区仅两个接入点不同）",
+                    if hj.data[i] != hb.data[i] and i not in touched]
+            check("scn.hcb.jump 与稳定版同源（代码区仅 13 个接入点不同）",
                   not diff,
-                  f"差异 {len(diff)} 处，首个 {diff[0]:#x}；需重跑 build_jump.py" if diff else "")
+                  f"差异 {len(diff)} 处，首个 {diff[0]:#x}；需重跑 build_jump.py"
+                  if diff else "")
     except Exception as e:
         check("hcb 往返", False, repr(e))
 
