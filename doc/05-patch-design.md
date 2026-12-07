@@ -263,7 +263,47 @@ release/<基线>/
 
 这三个文件的 `source` 统一为 `cn`，实体放 `resource/assets/graph/`，`resource/baseline/asset_source_map.json` 与 `PLAN_*.json` 已同步。
 
-### 1.4 交付形态的边界
+### 1.4 可选功能：文本回跳
+
+**默认不启用**，不属于核心交付物。它在包里是一个独立子目录，用户想用时手动覆盖。
+
+| 位置 | 内容 |
+|---|---|
+| `payload/scn.hcb.jump` | 构建期产物，由 `script/build_jump.py` 从 `payload/scn.hcb` 派生 |
+| 包内 `可选功能-文本回跳/scn.hcb` | 同名，用户复制到游戏目录即为覆盖 |
+| 包内 `可选功能-文本回跳/README.txt` | 功能说明、安装与回退步骤 |
+
+行为：backlog 里点台词行首的角色头像或扩音器图标 → 重播该行语音；点这一行的其他位置 → 回到那一句。
+机制见 `doc/03` §6。
+
+**为什么不由 `patch_ctl.py` 安装**：`scn.hcb.jump` 不进 `METADATA.files`，
+所以安装流程不会把它放进游戏目录（否则用户会看到两个脚本，不知道用哪个）。
+它只存在于发行包的子目录里，装与不装完全由用户决定。
+卸载时 `patch_ctl.py` 会连 `可选功能-文本回跳/` 目录一并清理。
+
+**为什么放进包内而不是单独发附件**：它是从当次 `payload/scn.hcb` 派生的，
+稳定脚本一改就必须重新派生。随包发布让「同步」由构建顺序保证：
+`fix_script_spte` → `fix_font_demo` → `build_jump`，不存在需要手工对齐的两份 HCB。
+单独发包则会引入「稳定版更新了、实验附件还是旧的」这类维护负担。
+
+**为什么不需要新版本号**：它没有独立发布节奏，也没有跨版本兼容承诺。
+版本随主包，`release/<基线>/version/<版本>/METADATA.json` 的 `optional.text_jump` 段
+记录它的哈希与 `base_sha256`（所基于的稳定脚本），供事后核对。
+
+**构建与校验**：
+
+```
+python script/build_jump.py            # 生成 payload/scn.hcb.jump
+python script/build_jump.py --check    # 校验产物结构完好
+python script/make_release.py --7z     # 打进两个包
+```
+
+`build_jump.py` 对两个接入点做**严格字节断言**（`0x802DC` 必须是 `call 0x8074D`、
+`0x808F6` 必须是 `push_global 976 ; push_i8 1`），不符即构建失败。
+`selftest.py` 的断言更严：产物的代码区除这两处外必须与稳定版**逐字节相同**，
+否则报「需重跑 build_jump.py」——这是防止稳定脚本更新后实验版静默过期的门禁。
+
+### 1.5 交付形态的边界
 
 - **字节补丁共 5 处 + 1 个数据点**：`0x4c4df`（代码页 932→936）、`0x2c62e`（`CreateFontA` charset）、`0x43764`（`EnumFontFamiliesExA` 的 `lfCharSet`）、`0x42f3a`（字体枚举回调的比较串）、`0x5c5b4`（`.rdata` 的 `*.hcb` → `scn.hcb`），以及 `.rdata` 零填充区 `0x7cf68` 写入的新比较串 `CHINESE_GB2312`。`0x5b94d`（文件名转换代码页）保持 **932**，因为脚本里的资源名是 SJIS 字节。
 - **脚本选择靠改写 pattern**：`*.hcb` → `scn.hcb`，直启时仍为 `*.hcb`（见 `doc/03` §2）。

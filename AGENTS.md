@@ -70,7 +70,7 @@ tool/        长期复用的库（hcb 读写、反汇编、路径约定、depot 
              + 触发器 C 源码 trigger.c
              + hcb2lua/  hcb 反编译器的构建产物（见该目录 README）
 script/      项目流程脚本（生成/安装/校验/稳定性）
-payload/     补丁包内容（Memoria.exe 触发器 + scn.hcb + METADATA.json）
+payload/     补丁包内容（Memoria.exe 触发器 + scn.hcb + scn.hcb.jump + METADATA.json）
 resource/    可复用的数据产物（基线差异清单、证据记录）
 doc/         自包含的技术文档
 backup/      改动游戏目录前的原始文件备份（不进版本控制）
@@ -89,7 +89,8 @@ VERSION      补丁分发版本号，唯一来源（触发器版本见 `build_tr
 | `script/build_trigger.py` | 由官方 HD 引擎校验补丁点 + 编译 32 位触发器到 `payload/Memoria.exe`，并刷新 `METADATA.json`（`--apply` 默认 / `--check`）|
 | `script/patch_ctl.py` | 二进制层 install / uninstall / status / verify（`--with-assets` 连素材层一起）|
 | `script/apply_hd_assets.py` | 素材层**构建期**工具：按 `asset_source_map.json` 从各源取图，导出 `payload/assets/` 或直接装机（`--plan` / `--export` / `--apply` / `--apply-from-payload` / `--restore`，`--baseline cn\|en`）|
-| `script/make_release.py` | 由 `payload/assets/` 打 `release/<基线>/asset/`（镜像游戏目录）+ `version/<版本>/METADATA.json`；版本取根 `VERSION`（`--baseline` / `--version` / `--zip`）|
+| `script/make_release.py` | 由 `payload/assets/` 打 `release/<基线>/asset/`（镜像游戏目录）+ `version/<版本>/METADATA.json`；版本取根 `VERSION`（`--baseline` / `--version` / `--7z`）。若 `payload/scn.hcb.jump` 存在，同时把可选功能打进包内 `可选功能-文本回跳/` |
+| `script/build_jump.py` | 从 `payload/scn.hcb` 派生可选功能「文本回跳」到 `payload/scn.hcb.jump`；严格校验接入点字节，不符即失败（`--check` / `--dry-run`）|
 | `script/selftest.py` | **一键复跑全部关键断言**，审计入口；rc=0 即全绿 |
 | `script/soak_test.py` | 稳定性验收：连续推进 N 次，弹窗原文/客户区/存活写入 `resource/evidence/soak_last.json` |
 | `script/verify_restore.py` | 区分官方原始 / 已安装补丁 / 有实验残留 |

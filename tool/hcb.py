@@ -102,30 +102,117 @@ class Hcb:
 
     # ---------- 指令 ----------
 
+    def _decode(self, p, end):
+        """解析 p 处一条指令，返回 (op, 参数, 长度)。越界或未知 opcode 返回 None。"""
+        if p < 0 or p + 1 > end:
+            return None
+        op = self.data[p]
+        if op not in OPCODES:
+            return None
+        name, width = OPCODES[op]
+        if width < 0:
+            if p + 1 >= end:
+                return None
+            n = self.data[p + 1]
+            if p + 2 + n > end:
+                return None
+            return op, bytes(self.data[p + 2:p + 2 + n]), 2 + n
+        if p + 1 + width > end:
+            return None
+        return op, bytes(self.data[p + 1:p + 1 + width]), 1 + width
+
+    def _trampoline(self, target):
+        """识别「外移长句」这种 trampoline：`pushstring` 紧跟一条跳回 code 区的 `jmp`。
+
+        见 `doc/02` §2.1。只认这一种两指令形态，不跟任何别的进附加区的跳转 ——
+        回跳补丁的追加块里也有 `jmp` 指回代码区，那是**真实代码**，
+        若一并跟进就会与代码区互相跳转成环。
+
+        返回 (指令列表, 跳回目标)；形态不符返回 None。
+        """
+        first = self._decode(target, len(self.data))
+        if first is None or first[0] != 0x0E:
+            return None
+        second = self._decode(target + first[2], len(self.data))
+        if second is None or second[0] != 0x06 or second[2] != 5:
+            return None
+        back = struct.unpack("<I", second[1])[0]
+        if not 4 <= back < self.code_size:
+            return None
+        return [(target, first[0], first[1]),
+                (target + first[2], second[0], second[1])], back
+
     def iter_ops(self):
-        """线性扫描 code 区，逐条产出 (offset, opcode, 参数原始字节或字符串)。"""
+        """线性扫描 code 区，遇到「外移长句」的 `jmp` 就跟进去（trampoline）。
+
+        见 `doc/02` §2.1：本作的简体中文脚本有 4306 处「长句外移到附加区」，
+        原地残留旧字符串字节，纯线性扫描会在 `0x113F` 撞到未知 opcode。
+
+        只跟进 `pushstring + jmp 回代码区` 两指令形态（见 `_trampoline`），
+        因此附加区里的真实代码（例如文本回跳补丁的追加块）不会被误当成外移长句，
+        扫描也不会与代码区互相跳转成环。追加块本身由 `trailer_ops()` 遍历。
+
+        未知 opcode 处前移 1 字节继续，跳过的位置记在 ``self.stray_bytes``。
+        """
         p = 4
         end = self.code_size
+        stray, external = [], set()
         while p < end:
-            op = self.data[p]
-            if op not in OPCODES:
-                raise HcbFormatError(f"未知 opcode {op:#04x} @ {p:#x}")
-            name, width = OPCODES[op]
-            if width < 0:
-                n = self.data[p + 1]
-                yield p, op, bytes(self.data[p + 2:p + 2 + n])
-                step = 2 + n
-            else:
-                yield p, op, bytes(self.data[p + 1:p + 1 + width])
-                step = 1 + width
+            got = self._decode(p, end)
+            if got is None:
+                stray.append(p)
+                p += 1
+                continue
+            op, arg, step = got
+            if op == 0x06 and step == 5:
+                target = struct.unpack("<I", arg)[0]
+                if self.header_end <= target < len(self.data):
+                    followed = self._trampoline(target)
+                    if followed is not None:
+                        ops, back = followed
+                        for q, o, a in ops:
+                            yield q, o, a
+                        p = back
+                        continue
+                    external.add(target)
+            yield p, op, arg
             p += step
-        if p != end:
-            raise HcbFormatError(f"线性扫描未对齐: 停在 {p:#x}，code_end={end:#x}")
+        self.stray_bytes = stray
+        self.external_targets = external
+
+    def trailer_ops(self):
+        """遍历附加区里的真实代码（文本回跳补丁的追加块等）。
+
+        起点取 `iter_ops()` 记录的、**不是**外移长句的最早外部跳转目标 ——
+        在打了回跳补丁的脚本里那就是追加块的入口。没有这种跳转时返回空列表，
+        调用方据此判断「这份脚本没有追加代码」。
+
+        返回 [(offset, opcode, 参数)]；扫描途中的未知 opcode 记在 ``self.stray_trailer``。
+        """
+        # 排除「外移长句」形态：本作官方脚本的最后一条 trampoline 在文件末尾
+        # 被截掉了 jmp 的最后一个字节，形态判定会失败，但它是字符串不是代码。
+        targets = {t for t in getattr(self, "external_targets", set())
+                   if (self._decode(t, len(self.data)) or (None,))[0] != 0x0E}
+        if not targets:
+            return []
+        p, out, stray = min(targets), [], []
+        while p < len(self.data):
+            got = self._decode(p, len(self.data))
+            if got is None:
+                stray.append(p)
+                p += 1
+                continue
+            out.append((p, got[0], got[1]))
+            p += got[2]
+        self.stray_trailer = stray
+        return out
 
     def verify_roundtrip(self):
         """把扫描出的指令逐条重编码，必须与原始 code 区（从 4 起）逐字节相同。
 
         前 4 字节是 code_size 本身，不属于指令流。
+        只有无 trampoline 的脚本（官方 EN / CN SD）才可能整体一致；
+        带附加区的脚本请改用 `coverage()`。
         """
         out = bytearray()
         for off, op, arg in self.iter_ops():
@@ -135,6 +222,39 @@ class Hcb:
                 out.append(len(arg))
             out += arg
         return bytes(out) == bytes(self.data[4:self.code_size])
+
+    def coverage(self):
+        """跟随 trampoline 扫描后的 code 区覆盖情况。
+
+        返回 dict：
+            covered  被指令覆盖的字节数
+            total    code 区字节数（`code_size - 4`）
+            gaps     未被覆盖的区间列表 [(start, end)]
+
+        官方两份脚本 gaps 为空。本作的简体中文脚本有 4306 处「长句外移到附加区」，
+        原地残留的旧字符串字节不再是任何指令的起点，于是留下 4306 个空洞 ——
+        这是脚本本身的结构，不是扫描失败。`stray` 是「未知 opcode 被前移 1 字节
+        跳过」的位置，它们全部落在 code 区末尾那个空洞里（49 字节，真实非指令尾巴）。
+        """
+        spans = []
+        for off, op, arg in self.iter_ops():
+            if off >= self.code_size:
+                continue
+            step = 2 + len(arg) if op == 0x0E else 1 + OPCODES[op][1]
+            spans.append((off, min(off + step, self.code_size)))
+        spans.sort()
+        covered, cursor, gaps = 0, 4, []
+        for a, b in spans:
+            if b <= cursor:
+                continue
+            if a > cursor:
+                gaps.append((cursor, a))
+            covered += b - max(a, cursor)
+            cursor = max(cursor, b)
+        if cursor < self.code_size:
+            gaps.append((cursor, self.code_size))
+        return {"covered": covered, "total": self.code_size - 4,
+                "gaps": gaps, "stray": list(getattr(self, "stray_bytes", []))}
 
     def strings(self):
         """所有 pushstring 的位置与内容。"""

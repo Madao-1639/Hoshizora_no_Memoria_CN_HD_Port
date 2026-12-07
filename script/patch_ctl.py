@@ -79,6 +79,13 @@ META = load_meta()
 # payload 里的文件名就是目标文件名（Memoria.exe 会被覆盖）
 FILES = sorted(META["files"])
 
+# 可选功能：文本回跳。
+#
+# 只存在于发行包的「可选功能-文本回跳/」子目录里，**不由 patch_ctl 安装**：
+# 它是用户手动选择的变体脚本，不是补丁的必经部分。
+# 但卸载时要连目录一起清掉，否则会在游戏目录里留下一个无人管理的文件夹。
+OPTIONAL_TEXT_JUMP_DIR = "可选功能-文本回跳"
+
 # 素材清单：一份表，按基线分 CN / EN 两个命名空间
 ASSET_MAP = os.path.join(HERE, "resource", "baseline", "asset_source_map.json")
 BASELINES = ("cn", "en")
@@ -238,6 +245,13 @@ def cmd_uninstall(game, with_assets=False, baseline="cn"):
             print(f"  删除 {name}")
         else:
             print(f"  跳过 {name}（不存在）")
+
+    # 可选功能目录：不在 FILES 里（从未自动安装），但用户可能手动建过
+    opt_dir = os.path.join(game, OPTIONAL_TEXT_JUMP_DIR)
+    if os.path.isdir(opt_dir):
+        shutil.rmtree(opt_dir)
+        print(f"  删除 {OPTIONAL_TEXT_JUMP_DIR}/（可选功能）")
+
     print()
     if with_assets:
         print("还原素材层（从 backup/cn/ 回拷简中原图）")

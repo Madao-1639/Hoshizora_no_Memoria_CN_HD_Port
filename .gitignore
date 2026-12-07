@@ -13,7 +13,6 @@ asset/
 # README.txt 是 resource/release/ 那份的副本，同样不入库
 release/*/asset/
 release/*/README.txt
-release/*.zip
 release/*.7z*
 
 # 外部原件，本补丁只读使用，不跟踪

@@ -114,8 +114,11 @@ def main():
     payload = paths.PAYLOAD
     files = sorted(os.listdir(payload)) if os.path.isdir(payload) else []
     top = [f for f in files if f not in ("METADATA.json", "assets")]
-    check("payload 顶层恰好 2 个文件（METADATA / assets 不计）",
-          sorted(top) == sorted(EXPECT), str(files))
+    # 可选功能 `scn.hcb.jump` 不属于核心文件（不进 METADATA.files，否则 patch_ctl
+    # 会把它一并装进游戏目录），但它本来就住在 payload 里，不计入「文件集变胖」。
+    top_core = [f for f in top if f != "scn.hcb.jump"]
+    check("payload 顶层恰好 2 个核心文件（METADATA / assets / 可选功能不算）",
+          sorted(top_core) == sorted(EXPECT), str(files))
 
     # 补丁点集合必须是当前定稿的那几处（防止误删/误加）
     # 0x43B3A：字体枚举过滤，把比较串从「日本語」改成 CHINESE_GB2312，
@@ -184,9 +187,23 @@ def main():
 
     # ---------- SC4: 安装状态 ----------
     section("SC4 安装状态")
+    # `scn.hcb` 位置上允许出现两个合法值：稳定版，或用户手动启用的
+    # 可选功能版（scn.hcb.jump）。两者都是正常安装状态，但必须报出是哪一个，
+    # 否则「预期内的实验版」会与「装错了」混淆，门禁就失效了。
+    jump_hcb = os.path.join(HERE, "payload", "scn.hcb.jump")
+    jump_sha = sha256(jump_hcb) if os.path.isfile(jump_hcb) else None
+
     for n, want in EXPECT.items():
         p = os.path.join(game, n)
         got = sha256(p) if os.path.isfile(p) else ""
+        if n == "scn.hcb" and jump_sha:
+            if got == want:
+                check(f"游戏目录/{n}（稳定版）", True, got[:16])
+            elif got == jump_sha:
+                check(f"游戏目录/{n}（可选功能-文本回跳）", True, got[:16])
+            else:
+                check(f"游戏目录/{n}", False, got[:16])
+            continue
         check(f"游戏目录/{n}", got == want, got[:16])
     # 中文脚本必须存在，且排在 Hoshimemo_HD.hcb 之后：
     # 直启官方 exe 时引擎取 *.hcb 的第一个，因此仍走英文原版。
@@ -238,6 +255,51 @@ def main():
                 check(f"{n} roundtrip", Hcb.from_file(p).verify_roundtrip())
             else:
                 check(f"{n} 存在", False, "缺失")
+
+        # 中文脚本带附加区（doc/02 §2.1），只能靠跟随 trampoline 的扫描判据：
+        # 官方两份脚本零空洞；本作脚本的空洞数等于外移长句数（4306），
+        # 游离字节全部落在 code 区末尾那段真实非指令尾巴里。
+        scn = os.path.join(HERE, "payload", SCRIPT_NAME)
+        if os.path.isfile(scn):
+            h = Hcb.from_file(scn)
+            cov = h.coverage()
+            check(f"{SCRIPT_NAME} 外移长句空洞 4306",
+                  len(cov["gaps"]) == 4307, str(len(cov["gaps"])))
+            check(f"{SCRIPT_NAME} 游离字节 49 且全在末尾空洞内",
+                  len(cov["stray"]) == 49
+                  and all(a <= x < b for x in cov["stray"]
+                          for a, b in cov["gaps"] if a <= x < b),
+                  str(len(cov["stray"])))
+            check(f"{SCRIPT_NAME} 指令数 1139466",
+                  len(list(h.iter_ops())) == 1139466,
+                  str(len(list(h.iter_ops()))))
+
+        # 可选功能：文本回跳。产物由 script/build_jump.py 从上面的 scn.hcb 派生。
+        # 它是可选的（用户手动启用），缺失不算错；存在就必须与当次稳定版同源。
+        jump = os.path.join(HERE, "payload", "scn.hcb.jump")
+        if os.path.isfile(jump) and os.path.isfile(scn):
+            hj = Hcb.from_file(jump)
+            hb = Hcb.from_file(scn)
+            list(hj.iter_ops())
+            list(hb.iter_ops())
+
+            check("scn.hcb.jump stray 与稳定版一致",
+                  len(hj.stray_bytes) == len(hb.stray_bytes),
+                  f"产物 {len(hj.stray_bytes)} / 基线 {len(hb.stray_bytes)}")
+            # 两个接入点：0x802DC 改成 call，0x808F6 改成 jmp
+            check("scn.hcb.jump 0x802DC 是 call",
+                  hj.data[0x802DC] == 0x02, hj.data[0x802DC:0x802E1].hex(" "))
+            check("scn.hcb.jump 0x808F6 是 jmp",
+                  hj.data[0x808F6] == 0x06, hj.data[0x808F6:0x808FB].hex(" "))
+            # 同源性：除这两个接入点外，产物的代码区必须与稳定版逐字节相同。
+            # 否则说明产物是基于旧版脚本派生的，稳定版更新后没重跑 build_jump.py。
+            diff = [i for i in range(hb.code_size)
+                    if hj.data[i] != hb.data[i]
+                    and not (0x802DC <= i < 0x802E1)
+                    and not (0x808F6 <= i < 0x808FB)]
+            check("scn.hcb.jump 与稳定版同源（代码区仅两个接入点不同）",
+                  not diff,
+                  f"差异 {len(diff)} 处，首个 {diff[0]:#x}；需重跑 build_jump.py" if diff else "")
     except Exception as e:
         check("hcb 往返", False, repr(e))
 
