@@ -28,7 +28,7 @@ Steam 版《星空的记忆》在后续更新中追加了 HD 支持，但官方*
 
 **安装**：解压后把里面的文件全部拖进游戏目录，覆盖同名文件，然后从 Steam 启动。
 
-**卸载**：删掉 `scn.hcb`，然后在 Steam 里【验证游戏文件完整性】即可。
+**卸载**：删掉 `scn.hcb`，然后在 Steam 里【验证游戏文件完整性】即可。若用过旧版文本回跳，请一并删除游戏目录里的 `scn.hcb.jump` 或 `可选功能-文本回跳/`。
 
 补丁不改动官方的 `HoshiMemo_HD.exe`、`Hoshimemo_HD.hcb`、`Memoria.hcb`，也不碰 Steam 的任何接口，所以从 Steam 启动、时长统计、云存档全部照常。唯一被替换的官方文件是 `Memoria.exe`——它是 Steam 的默认启动项，必须从这里接管。
 
@@ -46,17 +46,23 @@ Steam 版《星空的记忆》在后续更新中追加了 HD 支持，但官方*
 - 中英文存档共用槽位，但**互相读不了**——在另一种语言里读取会报错。
 - 英文脚本为官方原生全年龄内容，如需完整内容请自行搭配官方对应补丁。
 
-### 历史记录回跳（实验）
+### 插件（可选）
 
-历史记录（backlog）原本只能翻看，启用后可以点回去：
+核心默认不包含文本回跳等功能。需要扩展时，由用户自行把信任来源的插件 DLL 放到游戏目录：
 
-- 点台词行首的角色头像或扩音器图标 → 重播这一句的语音
-- 点这一行的其他位置 → 回到这一句，从那里继续游戏
+```text
+<游戏目录>/
+  plugin/
+    your-plugin.plugin.dll
+```
 
-**默认不启用。** 发行包内 `可选功能-文本回跳/` 目录里有独立的 `scn.hcb` 与说明，
-想用时按里面的 `README.txt` 操作，不需要时整个目录删掉即可。
+规则与接口见 [doc/06-plugin-host.md](doc/06-plugin-host.md)。
 
-> 这是实验功能，没有经过完整测试，目前只有少量人工验证。
+- 只扫描 `plugin/*.plugin.dll`，不递归子目录，按文件名排序加载
+- 插件的 Init 在加载线程执行；PostInit 在游戏主线程执行一次，所有 hook/窗口应在 PostInit 中进行
+- 删除整个 `plugin/` 目录即回到原生行为；核心只写日志（`hoshi_plugin.log`），不携带、不校验、不审核插件
+- 旧版脚本层文本回跳已撤回，请删除旧版 `scn.hcb.jump` 或 `可选功能-文本回跳/`
+- 插件接口处于 beta，版本号可能在正式版前变更，请按接口文档的 release tag 适配
 
 ---
 
@@ -69,6 +75,7 @@ Steam 的默认启动项固定为 `Memoria.exe`。在英文 depot 下该文件�
 为了在不侵入官方二进制文件的前提下完成修复，本补丁提供了一个轻量级的 32 位触发器程序替换 `Memoria.exe`：
 - **无缝对接 Steam**：以挂起状态（`CREATE_SUSPENDED`）拉起官方的 `HoshiMemo_HD.exe`，Steam 的进程跟踪链得以延续，时长统计与云存档完全不受影响。
 - **纯内存补丁**：触发器通过 PEB 定位游戏模块基址，仅在内存中原地改写关键字节，完成注入后立即恢复线程并退出，不驻留后台，官方 `HoshiMemo_HD.exe` 在磁盘上保持原样。
+- **可选插件宿主**：若游戏目录存在 `plugin/*.plugin.dll`，触发器才注入小型宿主 stub，按约定调用插件 Init/PostInit；无插件时不产生额外行为。核心交付不携带任何 DLL。
 
 ### 内存注入点与中文支持
 
@@ -84,9 +91,12 @@ Steam 的默认启动项固定为 `Memoria.exe`。在英文 depot 下该文件�
 ### 项目结构
 
 ```
-doc/       技术文档（depot 差异、脚本格式、引擎行为、补丁设计及踩坑记录）
-tool/      核心工具库（hcb 读写、PE 解析、路径配置）及触发器 C 源码
+doc/       技术文档（depot 差异、脚本格式、引擎行为、补丁设计、插件接口及踩坑记录）
+include/   插件宿主公开头文件 hoshi_plugin.h
+tool/      核心工具库（hcb 读写、PE 解析、路径配置）及触发器/宿主 C 源码
 script/    构建、校验与稳定性测试自动化脚本
+examples/  插件示例（仅源码与构建命令，不放二进制）
+tests/     selftest 预置测试桩 DLL（不进发布物）
 payload/   补丁构建输出（触发器二进制、中文脚本及素材产物）
 resource/  基线对账表、素材映射清单与测试证据记录
 ```
@@ -105,4 +115,4 @@ resource/  基线对账表、素材映射清单与测试证据记录
 - HD 汉化思路与 UI 素材：[贴吧@萧桀79](https://tieba.baidu.com/p/8944876485)
 - 中文脚本：[B站@正月和小陨石Moon-Mare](https://www.bilibili.com/video/BV1kc8b6FEgG)
 - 字体选择：[FVPLoader](https://github.com/xmoezzz/FVPLoader)
-- 文本回跳：[fvp-text-jump](https://github.com/NovaJack-debug/fvp-text-jump)
+- 文本回跳与插件接口参考：[fvp-text-jump](https://github.com/NovaJack-debug/fvp-text-jump)

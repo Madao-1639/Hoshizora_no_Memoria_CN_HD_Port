@@ -1,15 +1,19 @@
 /* 由 script/build_trigger.py 自动生成，请勿手改。
  *
  * 补丁点来自 backup/cn/HoshiMemo_HD.exe 校验 + 文件偏移到 RVA 换算；
- * 两处缺一不可，见 doc/03-engine-mechanics.md 3.2。
+ * 前两处缺一不可，见 doc/03-engine-mechanics.md 3.2；PostInit 挂点见 doc/06。
  */
 #ifndef TRIGGER_PATCHES_H
 #define TRIGGER_PATCHES_H
 
 #define TRIGGER_NAME    "HoshiMemo CN HD Port"
-#define TRIGGER_VERSION "1.0"
+#define TRIGGER_VERSION "1.1"
 #define TARGET_EXE      "HoshiMemo_HD.exe"
 #define TARGET_EXE_W    L"HoshiMemo_HD.exe"
+#define POSTINIT_CALL_RVA    0x3F795UL
+#define POSTINIT_DISP_RVA    0x3F796UL
+#define POSTINIT_ORIG_DISP   0xFFFF9586UL
+#define POSTINIT_TARGET_RVA  0x38D20UL
 
 typedef struct {
     unsigned long rva;      /* 相对 ImageBase */

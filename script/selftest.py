@@ -13,8 +13,11 @@
 """
 import hashlib
 import os
+import shutil
 import subprocess
 import sys
+import tempfile
+import re
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(HERE, "tool"))
@@ -82,6 +85,14 @@ def main():
             check(f"release/{bl} 最新版本目录 == VERSION",
                   bool(dirs) and dirs[-1] == ver,
                   f"{dirs[-1] if dirs else '(空)'} vs {ver}")
+            if dirs:
+                import json as _rj
+                with open(os.path.join(d, dirs[-1], "METADATA.json"), encoding="utf-8") as f:
+                    _rmeta = _rj.load(f)
+                check(f"release/{bl} 最新 METADATA 带 script_regions 且无 optional",
+                      bool(_rmeta.get("script_regions"))
+                      and not (_rmeta.get("optional") or {}).get("text_jump"),
+                      str(list(_rmeta.keys())))
 
     # ---------- 发布清单的 creates_new ----------
     # 「原件 / 新增」的判据。它一旦没被 make_release.py 抄进清单，
@@ -114,11 +125,8 @@ def main():
     payload = paths.PAYLOAD
     files = sorted(os.listdir(payload)) if os.path.isdir(payload) else []
     top = [f for f in files if f not in ("METADATA.json", "assets")]
-    # 可选功能 `scn.hcb.jump` 不属于核心文件（不进 METADATA.files，否则 patch_ctl
-    # 会把它一并装进游戏目录），但它本来就住在 payload 里，不计入「文件集变胖」。
-    top_core = [f for f in top if f != "scn.hcb.jump"]
-    check("payload 顶层恰好 2 个核心文件（METADATA / assets / 可选功能不算）",
-          sorted(top_core) == sorted(EXPECT), str(files))
+    check("payload 顶层恰好 2 个核心文件（METADATA / assets 不算）",
+          sorted(top) == sorted(EXPECT), str(files))
 
     # 补丁点集合必须是当前定稿的那几处（防止误删/误加）
     # 0x43B3A：字体枚举过滤，把比较串从「日本語」改成 CHINESE_GB2312，
@@ -131,6 +139,19 @@ def main():
     want_data = ["0x7E568"]
     got_data = [d["rva"] for d in META.get("data", [])]
     check("数据写入点与 RVA 均正确", got_data == want_data, str(got_data))
+
+    # 脚本关键区段指纹：三区段 SHA-256，供插件自行比对
+    _sr = META.get("script_regions") or {}
+    _regs = _sr.get("regions") or {}
+    _want_regs = {"dialogue": ("0x4F43E", "0x4FD68"),
+                  "history": ("0x80279", "0x80976"),
+                  "metadata": ("0x467156", "0x467972")}
+    _reg_ok = (_sr.get("algorithm") == "sha256"
+               and set(_regs) == set(_want_regs)
+               and all(_regs[k].get("start") == a and _regs[k].get("end") == b
+                       and len(_regs[k].get("sha256", "")) == 64
+                       for k, (a, b) in _want_regs.items()))
+    check("METADATA.script_regions 三区段指纹存在且范围正确", _reg_ok, str(sorted(_regs)))
 
     # 触发器必须是 32 位（i386），与被改写的目标 exe 同架构
     trig = os.path.join(payload, "Memoria.exe")
@@ -187,23 +208,9 @@ def main():
 
     # ---------- SC4: 安装状态 ----------
     section("SC4 安装状态")
-    # `scn.hcb` 位置上允许出现两个合法值：稳定版，或用户手动启用的
-    # 可选功能版（scn.hcb.jump）。两者都是正常安装状态，但必须报出是哪一个，
-    # 否则「预期内的实验版」会与「装错了」混淆，门禁就失效了。
-    jump_hcb = os.path.join(HERE, "payload", "scn.hcb.jump")
-    jump_sha = sha256(jump_hcb) if os.path.isfile(jump_hcb) else None
-
     for n, want in EXPECT.items():
         p = os.path.join(game, n)
         got = sha256(p) if os.path.isfile(p) else ""
-        if n == "scn.hcb" and jump_sha:
-            if got == want:
-                check(f"游戏目录/{n}（稳定版）", True, got[:16])
-            elif got == jump_sha:
-                check(f"游戏目录/{n}（可选功能-文本回跳）", True, got[:16])
-            else:
-                check(f"游戏目录/{n}", False, got[:16])
-            continue
         check(f"游戏目录/{n}", got == want, got[:16])
     # 中文脚本必须存在，且排在 Hoshimemo_HD.hcb 之后：
     # 直启官方 exe 时引擎取 *.hcb 的第一个，因此仍走英文原版。
@@ -274,45 +281,140 @@ def main():
                   len(list(h.iter_ops())) == 1139466,
                   str(len(list(h.iter_ops()))))
 
-        # 可选功能：文本回跳。产物由 script/build_jump.py 从上面的 scn.hcb 派生。
-        # 它是可选的（用户手动启用），缺失不算错；存在就必须与当次稳定版同源。
-        jump = os.path.join(HERE, "payload", "scn.hcb.jump")
-        if os.path.isfile(jump) and os.path.isfile(scn):
-            hj = Hcb.from_file(jump)
-            hb = Hcb.from_file(scn)
-            list(hj.iter_ops())
-            list(hb.iter_ops())
-
-            check("scn.hcb.jump stray 与稳定版一致",
-                  len(hj.stray_bytes) == len(hb.stray_bytes),
-                  f"产物 {len(hj.stray_bytes)} / 基线 {len(hb.stray_bytes)}")
-
-            # 13 个接入点：全部应改成 jmp（回跳补丁把它们重定向到追加块）。
-            # 这张表与 build_jump.py 的 HOOKS 一一对应，任一处没被改写就说明
-            # 产物是基于别的脚本派生的。
-            HOOKS13 = [0x4F43E, 0x4FA28, 0x4F531, 0x4F6C2, 0x3782C, 0x3784E,
-                       0x4FC67, 0x4FD48, 0x4FCA4, 0x4FE89, 0x802B9,
-                       0x802DC, 0x808F6]
-            notjmp = [hex(x) for x in HOOKS13 if hj.data[x] != 0x06]
-            check("scn.hcb.jump 13 个接入点全部是 jmp",
-                  not notjmp, str(notjmp))
-
-            # 每个接入点改写占用的字节长度
-            LEN13 = {0x4F43E: 5, 0x4FA28: 5, 0x4F531: 8, 0x4F6C2: 8,
-                     0x3782C: 5, 0x3784E: 5, 0x4FC67: 5, 0x4FD48: 6,
-                     0x4FCA4: 6, 0x4FE89: 6, 0x802B9: 5, 0x802DC: 5,
-                     0x808F6: 5}
-            touched = set()
-            for off, n in LEN13.items():
-                touched.update(range(off, off + n))
-            diff = [i for i in range(hb.code_size)
-                    if hj.data[i] != hb.data[i] and i not in touched]
-            check("scn.hcb.jump 与稳定版同源（代码区仅 13 个接入点不同）",
-                  not diff,
-                  f"差异 {len(diff)} 处，首个 {diff[0]:#x}；需重跑 build_jump.py"
-                  if diff else "")
     except Exception as e:
         check("hcb 往返", False, repr(e))
+
+    # ---------- 插件宿主 ----------
+    section("插件宿主（--plugin-host-selftest）")
+    import re as _re
+    exe_trigger = os.path.join(payload, "Memoria.exe")
+    fixtures = os.path.join(HERE, "tests", "fixtures")
+    fixture_files = {
+        "ok": os.path.join(fixtures, "ok.plugin.dll"),
+        "fail": os.path.join(fixtures, "fail.plugin.dll"),
+        "noexport": os.path.join(fixtures, "noexport.plugin.dll"),
+    }
+
+    def host_selftest(td):
+        env = os.environ.copy()
+        env["HOSHI_PLUGIN_SELFTEST_DIR"] = td
+        r = subprocess.run([exe_trigger, "--plugin-host-selftest"],
+                           env=env, capture_output=True, text=True, timeout=30)
+        lp = os.path.join(td, "hoshi_plugin.log")
+        log = open(lp, encoding="utf-8", errors="replace").read() if os.path.isfile(lp) else None
+        return r.returncode, log
+
+    def log_tid(line):
+        m = _re.search(r"\btid=(\d+)", line)
+        return int(m.group(1)) if m else None
+
+    try:
+        # 1. 无 plugin/ → 无日志、行为同当前核心
+        with tempfile.TemporaryDirectory() as td:
+            rc, log = host_selftest(td)
+            check("插件宿主：无 plugin/ 时不生成日志且成功返回", rc == 0 and log is None,
+                  f"rc={rc} log={log is not None}")
+
+        # 2. 只有缺导出的 .plugin.dll → 记日志，核心照常，不触发 PostInit
+        with tempfile.TemporaryDirectory() as td:
+            pd = os.path.join(td, "plugin")
+            os.makedirs(pd)
+            shutil.copy2(fixture_files["noexport"], os.path.join(pd, "noexport.plugin.dll"))
+            rc, log = host_selftest(td)
+            check("插件宿主：缺导出插件记日志且不中断", rc == 0 and log is not None
+                  and "missing export HoshiPlugin_Init" in log
+                  and "missing export HoshiPlugin_PostInit" in log
+                  and "Init returned" not in log,
+                  f"rc={rc}")
+
+        # 3. 符合约定的插件 → Init 一次、PostInit 一次且 PostInit 在主线程
+        with tempfile.TemporaryDirectory() as td:
+            pd = os.path.join(td, "plugin")
+            os.makedirs(pd)
+            shutil.copy2(fixture_files["ok"], os.path.join(pd, "ok.plugin.dll"))
+            rc, log = host_selftest(td)
+            lines = (log or "").splitlines()
+            main_tid = None
+            m = _re.search(r"selftest main tid=(\d+)", log or "")
+            if m:
+                main_tid = int(m.group(1))
+            init_lines = [l for l in lines if "[ok.plugin.dll]" in l and l.endswith(" Init begin")]
+            post_host = [l for l in lines if "[host]" in l and l.endswith(" PostInit begin")]
+            init_tid = log_tid(init_lines[0]) if init_lines else None
+            post_tid = log_tid(post_host[0]) if post_host else None
+            all_init_idx = next((i for i, l in enumerate(lines) if "all Init finished" in l), -1)
+            restore_idx = next((i for i, l in enumerate(lines)
+                                if "PostInit trigger: call site restored" in l), -1)
+            post_idx = next((i for i, l in enumerate(lines)
+                             if "[host]" in l and l.endswith(" PostInit begin")), -1)
+            ok_log = (log or "").count("fixture-ok:postinit") == 1
+            check("插件宿主：Init 一次、PostInit 一次且均成功",
+                  rc == 0 and (log or "").count("fixture-ok:init") == 1
+                  and len(init_lines) == 1 and len(post_host) == 1 and ok_log,
+                  f"rc={rc} init={len(init_lines)} post={len(post_host)}")
+            check("插件宿主：PostInit 在主线程，Init 在加载线程",
+                  main_tid is not None and post_tid == main_tid
+                  and init_tid is not None and init_tid != main_tid,
+                  f"main={main_tid} init={init_tid} post={post_tid}")
+            check("插件宿主：先恢复 call 再 PostInit，且所有 Init 先于 PostInit",
+                  -1 < all_init_idx < restore_idx < post_idx,
+                  f"all_init={all_init_idx} restore={restore_idx} post={post_idx}")
+            check("插件宿主：日志记录 DLL 基址与大小",
+                  bool(_re.search(r"loaded base=0x[0-9A-F]+ size=0x[1-9A-F]", log or "")))
+
+        # 4. 多插件：Init 失败不调用其 PostInit，其余继续；按文件名排序
+        with tempfile.TemporaryDirectory() as td:
+            pd = os.path.join(td, "plugin")
+            os.makedirs(pd)
+            for k in ("fail", "noexport", "ok"):
+                shutil.copy2(fixture_files[k], os.path.join(pd, f"{k}.plugin.dll"))
+            rc, log = host_selftest(td)
+            lines = (log or "").splitlines()
+            loaded_names = []
+            for l in lines:
+                m = _re.search(r"\[([^]]+\.plugin\.dll)\] tid=\d+ loaded ", l)
+                if m:
+                    loaded_names.append(m.group(1))
+            check("插件宿主：按文件名排序加载",
+                  loaded_names == ["fail.plugin.dll", "noexport.plugin.dll", "ok.plugin.dll"],
+                  str(loaded_names))
+            check("插件宿主：Init 失败跳过该插件 PostInit，其余继续",
+                  rc == 0 and "Init returned 7" in (log or "")
+                  and "fixture-fail:postinit" not in (log or "")
+                  and "fixture-ok:postinit" in (log or ""),
+                  f"rc={rc}")
+            check("插件宿主：缺导出插件不影响其它插件",
+                  "missing export HoshiPlugin_Init" in (log or "")
+                  and (log or "").count("fixture-ok:postinit") == 1)
+
+        # 5. 普通文件名 DLL 不被枚举；与 .plugin.dll 混放只加载后者
+        with tempfile.TemporaryDirectory() as td:
+            pd = os.path.join(td, "plugin")
+            os.makedirs(pd)
+            shutil.copy2(fixture_files["ok"], os.path.join(pd, "ok.plugin.dll"))
+            shutil.copy2(fixture_files["ok"], os.path.join(pd, "normal.dll"))
+            rc, log = host_selftest(td)
+            check("插件宿主：普通文件名 DLL 不被枚举",
+                  rc == 0 and "normal.dll" not in (log or "")
+                  and "fixture-ok:postinit" in (log or ""),
+                  f"rc={rc}")
+
+        # 6. 删除插件 → 回到无插件状态
+        with tempfile.TemporaryDirectory() as td:
+            pd = os.path.join(td, "plugin")
+            os.makedirs(pd)
+            shutil.copy2(fixture_files["ok"], os.path.join(pd, "ok.plugin.dll"))
+            rc1, log1 = host_selftest(td)
+            shutil.rmtree(pd)
+            lp = os.path.join(td, "hoshi_plugin.log")
+            if os.path.isfile(lp):
+                os.remove(lp)
+            rc2, log2 = host_selftest(td)
+            check("插件宿主：删除插件后回到无插件状态",
+                  rc1 == 0 and log1 is not None and rc2 == 0 and log2 is None,
+                  f"rc1={rc1} rc2={rc2}")
+    except Exception as e:
+        check("插件宿主 selftest", False, repr(e))
 
     # ---------- 素材层 ----------
     section("素材层（按 asset_source_map.json 逐项比哈希）")

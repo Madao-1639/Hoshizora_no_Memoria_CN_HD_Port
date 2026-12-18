@@ -5,14 +5,15 @@
 往游戏目录放 2 个文件，官方 exe 一个字节都不改：
 
   Memoria.exe   32 位触发器：以挂起方式启动官方 HoshiMemo_HD.exe，
-                在其入口代码执行前改写 4 处硬编码区段，随后放行
+                在其入口代码执行前改写 5 处硬编码区段 + 1 处数据，
+                随后放行；可选加载游戏目录 plugin/*.plugin.dll
   scn.hcb       GBK 编码的简体中文脚本
 
 为什么是触发器而不是「存一份改过的引擎副本」
 ------------------------------------------
 - 官方 HoshiMemo_HD.exe 保持逐字节原样，随时可直接启动玩原版
 - payload 只带一个 53 KB 的触发器，不必分发 625 KB 引擎副本
-- 改的是官方常量，改完引擎走完全正常的代码路径：无 hook、无 DLL 注入
+- 核心改的是官方常量，走正常引擎代码路径；插件 DLL 是用户可选放入
 - Steam 验证完整性不会破坏本补丁（它只还原 Memoria.exe，我们本来就覆盖它）
 
 为什么触发器是 32 位
@@ -78,13 +79,6 @@ META = load_meta()
 
 # payload 里的文件名就是目标文件名（Memoria.exe 会被覆盖）
 FILES = sorted(META["files"])
-
-# 可选功能：文本回跳。
-#
-# 只存在于发行包的「可选功能-文本回跳/」子目录里，**不由 patch_ctl 安装**：
-# 它是用户手动选择的变体脚本，不是补丁的必经部分。
-# 但卸载时要连目录一起清掉，否则会在游戏目录里留下一个无人管理的文件夹。
-OPTIONAL_TEXT_JUMP_DIR = "可选功能-文本回跳"
 
 # 素材清单：一份表，按基线分 CN / EN 两个命名空间
 ASSET_MAP = os.path.join(HERE, "resource", "baseline", "asset_source_map.json")
@@ -245,12 +239,6 @@ def cmd_uninstall(game, with_assets=False, baseline="cn"):
             print(f"  删除 {name}")
         else:
             print(f"  跳过 {name}（不存在）")
-
-    # 可选功能目录：不在 FILES 里（从未自动安装），但用户可能手动建过
-    opt_dir = os.path.join(game, OPTIONAL_TEXT_JUMP_DIR)
-    if os.path.isdir(opt_dir):
-        shutil.rmtree(opt_dir)
-        print(f"  删除 {OPTIONAL_TEXT_JUMP_DIR}/（可选功能）")
 
     print()
     if with_assets:

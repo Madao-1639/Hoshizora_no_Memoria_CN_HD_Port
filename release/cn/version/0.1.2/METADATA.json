@@ -75,15 +75,6 @@
    "sha256": "6c9d8c50f2fa59dbfe9180528aa9e21bccac163979b99f7f5a8e86f1870fb98e"
   }
  },
- "optional": {
-  "text_jump": {
-   "dir": "可选功能-文本回跳",
-   "hcb": "可选功能-文本回跳/scn.hcb",
-   "size": 4788907,
-   "sha256": "83a7aa84503e07148f0a445c76f88d9b3243332b1e99a9f17bbac4c0e30f9b56",
-   "base_sha256": "6c9d8c50f2fa59dbfe9180528aa9e21bccac163979b99f7f5a8e86f1870fb98e"
-  }
- },
  "assets": {
   "count": 1204,
   "bytes": 2672706195,

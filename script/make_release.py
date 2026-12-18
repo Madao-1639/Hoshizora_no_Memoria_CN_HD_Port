@@ -11,21 +11,11 @@
     │   ├── graph_bs/…            立绘
     │   ├── graph_vis/…           CG 与背景（原本只在 .bin 归档里）
     │   ├── graph_bg/…            背景（原本只在 .bin 归档里）
-    │   └── 可选功能-文本回跳/     可选功能，默认不启用
-    │       ├── scn.hcb           启用版脚本（与基线无关，两个包都带）
-    │       └── README.txt        功能说明与启用、回退步骤
     └── version/<版本>/
         └── METADATA.json         该版本的校验元数据
 
-可选功能的放置方式
-------------------
-`payload/scn.hcb.jump` 由 `script/build_jump.py` 从 `payload/scn.hcb` 派生，
-不进入 `METADATA.files`：它既不是核心文件（不必须装），也不该被
-`patch_ctl.py` 自动装进游戏目录。打包时复制到子目录并改回同名 `scn.hcb`，
-用户复制过去就是覆盖，不用改名。
-
-子目录而不是包根，是因为主包的用法是「全选拖进游戏目录」——两份 `scn.hcb`
-同级会出现同名覆盖歧义，而子目录里的那个不会动到包根的稳定脚本。
+文本回跳等扩展功能不在核心包内提供，而是由用户放到游戏目录 `plugin/` 的
+独立插件 DLL 提供；核心包不携带、不校验、不审核插件。
 
 为什么 asset/ 只放游戏目录该有的东西
 ------------------------------------
@@ -71,17 +61,6 @@ ASSET_MAP = os.path.join(HERE, "resource", "baseline", "asset_source_map.json")
 VERSION_FILE = os.path.join(HERE, "VERSION")
 # 包内说明是固定文件，不由脚本生成；没有就跳过
 README_SRC = os.path.join(HERE, "resource", "release", "README.txt")
-
-# 可选功能：文本回跳。
-#
-# 与基线无关 —— CN / EN 两个包都带同一份，所以从 payload 取、不带基线前缀。
-# 放在包内子目录里而不是包根：用户「全选拖进游戏目录」时不会覆盖稳定版
-# scn.hcb，只有想启用的人才会进这个目录手动替换。
-JUMP_DIR_NAME = "可选功能-文本回跳"
-JUMP_HCB_SRC = os.path.join(PAYLOAD, "scn.hcb.jump")
-JUMP_README_SRC = os.path.join(HERE, "resource", "release",
-                               "README-可选功能-文本回跳.txt")
-
 
 def read_version():
     """补丁分发版本，唯一来源是工程根的 `VERSION`。
@@ -198,27 +177,7 @@ def build_one(baseline, version, do_7z=False):
                          "creates_new": bool(r.get("creates_new"))})
         total += got
 
-    # 3) 可选功能：文本回跳
-    #
-    # 子目录内放同名 scn.hcb，用户复制过去就能直接覆盖游戏目录里的那个，
-    # 不需要改名。它不进 METADATA.files，因此 patch_ctl 不会把它当核心
-    # 文件安装/删除，卸载时单独清理整个目录。
-    jump_row = None
-    if os.path.isfile(JUMP_HCB_SRC):
-        jd = os.path.join(asset_dir, JUMP_DIR_NAME)
-        os.makedirs(jd, exist_ok=True)
-        shutil.copy2(JUMP_HCB_SRC, os.path.join(jd, "scn.hcb"))
-        if os.path.isfile(JUMP_README_SRC):
-            shutil.copy2(JUMP_README_SRC, os.path.join(jd, "README.txt"))
-        jump_row = {
-            "dir": JUMP_DIR_NAME,
-            "hcb": "%s/scn.hcb" % JUMP_DIR_NAME,
-            "size": os.path.getsize(JUMP_HCB_SRC),
-            "sha256": sha256_file(JUMP_HCB_SRC),
-            "base_sha256": sha256_file(os.path.join(PAYLOAD, "scn.hcb")),
-        }
-
-    # 4) 版本元数据
+    # 3) 版本元数据
     ver_meta = {
         "version": version,
         "baseline": baseline,
@@ -227,7 +186,7 @@ def build_one(baseline, version, do_7z=False):
         "target": meta.get("target"),
         "patches": meta.get("patches"),
         "files": meta.get("files"),
-        "optional": {"text_jump": jump_row} if jump_row else None,
+        "script_regions": meta.get("script_regions"),
         "assets": {
             "count": len(manifest),
             "bytes": total,
@@ -294,9 +253,6 @@ def main(argv):
     if rc == 0:
         print()
         print("完成。安装方式：把 release/<基线>/asset/ 里的全部内容拖进游戏目录覆盖。")
-        if not os.path.isfile(JUMP_HCB_SRC):
-            print("注：payload/scn.hcb.jump 不存在，本次包内不含可选功能（文本回跳）。")
-            print("    需要时先跑 python script/build_jump.py。")
     return rc
 
 

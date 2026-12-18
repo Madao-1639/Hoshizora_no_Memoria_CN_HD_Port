@@ -23,7 +23,7 @@ Universal CRT，会抬高老系统的门槛。
 
 用法
 ----
-    python script/build_trigger.py              # 生成头文件 + 编译 + 刷新 METADATA
+    python script/build_trigger.py              # 生成头文件 + stub + 编译 + 刷新 METADATA
     python script/build_trigger.py --check      # 只校验 payload 与 METADATA 是否一致
 
 编译器定位顺序：
@@ -36,6 +36,7 @@ import hashlib
 import json
 import os
 import shutil
+import struct
 import subprocess
 import sys
 
@@ -48,12 +49,17 @@ SRC_EXE = os.path.join(paths.BACKUP, "HoshiMemo_HD.exe")
 TARGET_EXE = "HoshiMemo_HD.exe"
 C_SRC = os.path.join(HERE, "tool", "trigger.c")
 H_OUT = os.path.join(HERE, "tool", "trigger_patches.h")
+STUB_SRC = os.path.join(HERE, "tool", "plugin_stub.c")
+STUB_LD = os.path.join(HERE, "tool", "plugin_stub.ld")
+STUB_H_OUT = os.path.join(HERE, "tool", "plugin_stub_blob.h")
+STUB_OBJ = os.path.join(paths.TMP, "build", "plugin_stub.o")
+STUB_EXE = os.path.join(paths.TMP, "build", "plugin_stub.exe")
 OUT_EXE = os.path.join(paths.PAYLOAD, "Memoria.exe")
 META = os.path.join(paths.PAYLOAD, "METADATA.json")
 CACHE = os.path.join(paths.TMP, "build")
 
 TRIGGER_NAME = "HoshiMemo CN HD Port"
-TRIGGER_VERSION = "1.0"
+TRIGGER_VERSION = "1.1"
 
 # 中文脚本在游戏目录里的文件名。
 # 不能带前导点：触发器把 `*.hcb` 改写成这个确切名字后，引擎精确匹配它。
@@ -96,6 +102,21 @@ DATA_POINTS = [
     (0x7CF68, b"CHINESE_GB2312\x00",
      ".rdata 零填充区：字体枚举比较串 CHINESE_GB2312"),
 ]
+
+# 插件宿主 PostInit 触发点：游戏帧函数里的渲染帧 call rel32。
+# 这里只改 4 字节位移，调用目标指向注入 stub 的 render_hook；触发一次后恢复。
+POSTINIT_CALL_RVA = 0x3F795
+POSTINIT_DISP_RVA = POSTINIT_CALL_RVA + 1
+POSTINIT_TARGET_RVA = 0x38D20
+
+# 脚本关键区段（半开区间，表内相对 payload/scn.hcb 文件偏移）。
+# 与原上游 FVP HD 脚本布局一致：对话、历史窗口、元数据。
+# 插件可自行用 SHA-256 比对这些区段；核心承诺只改译文与区段外内容。
+SCRIPT_REGIONS = (
+    ("dialogue", 0x4F43E, 0x4FD68),
+    ("history", 0x80279, 0x80976),
+    ("metadata", 0x467156, 0x467972),
+)
 
 
 def sha256_bytes(b):
@@ -148,6 +169,206 @@ def _conda_env_roots():
         if os.path.isdir(envs):
             roots.extend(os.path.join(envs, n) for n in sorted(os.listdir(envs)))
     return roots
+
+
+def find_toolchain_tool(gcc, names):
+    """在 i686 gcc 所在目录找 ld/nm 等工具。"""
+    d = os.path.dirname(gcc)
+    for n in names:
+        p = os.path.join(d, n)
+        if os.path.isfile(p):
+            return p
+    raise RuntimeError(f"找不到工具：{' / '.join(names)}（目录 {d}）")
+
+
+def build_plugin_stub_header():
+    """编译注入目标进程的宿主 stub，并生成内嵌 C 头文件。"""
+    gcc = find_i686_gcc()
+    ld = find_toolchain_tool(gcc, ("i686-w64-mingw32-ld.exe", "ld.exe"))
+    nm = find_toolchain_tool(gcc, ("i686-w64-mingw32-nm.exe", "nm.exe"))
+    os.makedirs(os.path.dirname(STUB_OBJ), exist_ok=True)
+    inc = os.path.join(HERE, "include")
+    tool = os.path.join(HERE, "tool")
+
+    compile_cmd = [
+        gcc, "-m32", "-O2", "-fPIC", "-ffreestanding",
+        "-fno-stack-protector", "-fno-asynchronous-unwind-tables",
+        "-fno-exceptions", "-fno-builtin", "-Wall", "-Wextra",
+        "-Wno-cast-function-type",
+        "-I", inc, "-I", tool, "-c", STUB_SRC, "-o", STUB_OBJ,
+    ]
+    r = subprocess.run(compile_cmd, capture_output=True, text=True)
+    if r.stdout.strip():
+        print(r.stdout.strip())
+    if r.stderr.strip():
+        print(r.stderr.strip())
+    if r.returncode != 0:
+        raise RuntimeError(f"编译 plugin_stub.c 失败（rc={r.returncode}）")
+
+    link_cmd = [
+        ld, "-m", "i386pe", "-e", "_stub_entry", "-nostdlib",
+        "--image-base", "0", "--section-alignment", "0x1000",
+        "--file-alignment", "0x200", "-T", STUB_LD, "-o", STUB_EXE, STUB_OBJ,
+    ]
+    r = subprocess.run(link_cmd, capture_output=True, text=True)
+    if r.stdout.strip():
+        print(r.stdout.strip())
+    if r.stderr.strip():
+        print(r.stderr.strip())
+    if r.returncode != 0 or not os.path.isfile(STUB_EXE):
+        raise RuntimeError(f"链接 plugin_stub 失败（rc={r.returncode}）")
+
+    raw = open(STUB_EXE, "rb").read()
+    if raw[:2] != b"MZ":
+        raise RuntimeError("plugin_stub 产物不是 PE")
+    pe_off = struct.unpack_from("<I", raw, 0x3C)[0]
+    if raw[pe_off:pe_off + 4] != b"PE\0\0":
+        raise RuntimeError("plugin_stub 产物 PE 签名不符")
+    coff = pe_off + 4
+    nsec = struct.unpack_from("<H", raw, coff + 2)[0]
+    opt_size = struct.unpack_from("<H", raw, coff + 16)[0]
+    sec_off = pe_off + 24 + opt_size
+    base = 0x1000
+    secs = {}
+    max_end = base
+    for i in range(nsec):
+        sh = sec_off + 40 * i
+        name = raw[sh:sh + 8].split(b"\0", 1)[0].decode("ascii", "replace")
+        vsize, vaddr, rawsize, rawptr = struct.unpack_from("<IIII", raw, sh + 8)
+        secs[name] = (vsize, vaddr, rawsize, rawptr)
+        if name in (".text", ".rdata", ".data", ".bss"):
+            if vaddr < base:
+                raise RuntimeError(f"plugin_stub 节 {name} 低于链接基址")
+            end = vaddr + (vsize if vsize else rawsize)
+            max_end = max(max_end, end)
+    image_size = max_end - base
+    image = bytearray(image_size)
+    for name in (".text", ".rdata", ".data"):
+        if name not in secs:
+            continue
+        vsize, vaddr, rawsize, rawptr = secs[name]
+        if not rawptr or not rawsize:
+            continue
+        n = min(vsize if vsize else rawsize, rawsize)
+        image[vaddr - base:vaddr - base + n] = raw[rawptr:rawptr + n]
+    if ".bss" not in secs:
+        raise RuntimeError("plugin_stub 缺少 .bss")
+
+    # 基址重定位：PE .reloc 里的 HIGHLOW 项即运行时需要加基址的 32 位字。
+    if ".reloc" not in secs:
+        raise RuntimeError("plugin_stub 缺少 .reloc")
+    rv, rva, rsize, rptr = secs[".reloc"]
+    loc = raw[rptr:rptr + rsize]
+    fixups = []
+    pos = 0
+    while pos + 8 <= len(loc):
+        page, block = struct.unpack_from("<II", loc, pos)
+        if block < 8 or pos + block > len(loc):
+            break
+        for j in range((block - 8) // 2):
+            ent = struct.unpack_from("<H", loc, pos + 8 + 2 * j)[0]
+            typ, off = ent >> 12, ent & 0xFFF
+            if typ == 3:
+                rel = page + off - base
+                if not 0 <= rel <= image_size - 4:
+                    raise RuntimeError(f"plugin_stub 重定位越界：{page + off:#x}")
+                fixups.append(rel)
+        pos += block
+    fixups = sorted(set(fixups))
+
+    r = subprocess.run([nm, "-n", STUB_EXE], capture_output=True, text=True)
+    if r.returncode != 0:
+        raise RuntimeError(r.stderr.strip() or "nm 失败")
+    syms = {}
+    for line in r.stdout.splitlines():
+        parts = line.split()
+        if len(parts) < 3:
+            continue
+        name = parts[2].lstrip("_")
+        if name in ("stub_entry", "render_hook", "g_init"):
+            syms[name] = int(parts[0], 16) - base
+    for need in ("stub_entry", "render_hook", "g_init"):
+        if need not in syms:
+            raise RuntimeError(f"plugin_stub 缺符号 {need}")
+
+    lines = [
+        "/* 由 script/build_trigger.py 自动生成，请勿手改。 */",
+        "#ifndef PLUGIN_STUB_BLOB_H",
+        "#define PLUGIN_STUB_BLOB_H",
+        "",
+        f"#define STUB_VMA_BASE 0x{base:X}UL",
+        f"#define STUB_IMAGE_SIZE 0x{image_size:X}UL",
+        f"#define STUB_ENTRY_OFFSET 0x{syms['stub_entry']:X}UL",
+        f"#define STUB_RENDER_HOOK_OFFSET 0x{syms['render_hook']:X}UL",
+        f"#define STUB_G_INIT_OFFSET 0x{syms['g_init']:X}UL",
+        f"#define NSTUB_RELOC {len(fixups)}",
+        "",
+        "static const unsigned char STUB_IMAGE[] = {",
+    ]
+    for i in range(0, len(image), 16):
+        chunk = ", ".join(f"0x{b:02X}" for b in image[i:i + 16])
+        lines.append(f"    {chunk},")
+    lines += [
+        "};",
+        "",
+        "static const unsigned long STUB_RELOC_OFFSETS[] = {",
+    ]
+    for i in range(0, len(fixups), 8):
+        chunk = ", ".join(f"0x{x:X}UL" for x in fixups[i:i + 8])
+        lines.append(f"    {chunk},")
+    lines += [
+        "};",
+        "",
+        "#endif /* PLUGIN_STUB_BLOB_H */",
+        "",
+    ]
+    with open(STUB_H_OUT, "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(lines))
+    print(f"已生成 {os.path.relpath(STUB_H_OUT, HERE)}  "
+          f"镜像 {image_size} B，重定位 {len(fixups)} 项，"
+          f"entry={syms['stub_entry']:#x} hook={syms['render_hook']:#x}")
+    return syms
+
+
+def collect_postinit_source():
+    """从官方 exe 校验 PostInit 触发点 call rel32。"""
+    e = pe.Exe(SRC_EXE)
+    va = e.base + POSTINIT_CALL_RVA
+    off = e.off_of(va)
+    raw = e.data[off:off + 5] if off is not None else b""
+    if len(raw) != 5 or raw[0] != 0xE8:
+        raise RuntimeError(f"PostInit 触发点不是 call rel32：{raw.hex()}")
+    disp = struct.unpack_from("<i", raw, 1)[0]
+    target = POSTINIT_CALL_RVA + 5 + disp
+    if target != POSTINIT_TARGET_RVA:
+        raise RuntimeError(f"PostInit 调用目标漂移：{target:#x} != {POSTINIT_TARGET_RVA:#x}")
+    return {
+        "call_rva": POSTINIT_CALL_RVA,
+        "disp_rva": POSTINIT_DISP_RVA,
+        "orig_disp": struct.unpack_from("<I", raw, 1)[0],
+        "target_rva": POSTINIT_TARGET_RVA,
+        "expect": raw,
+    }
+
+
+def collect_script_regions(path):
+    if not os.path.isfile(path):
+        return None
+    raw = open(path, "rb").read()
+    regions = {}
+    for name, start, end in SCRIPT_REGIONS:
+        if end > len(raw) or start >= end:
+            raise RuntimeError(f"脚本区段越界：{name} {start:#x}..{end:#x} / {len(raw):#x}")
+        regions[name] = {
+            "start": f"0x{start:X}",
+            "end": f"0x{end:X}",
+            "sha256": sha256_bytes(raw[start:end]),
+        }
+    return {
+        "file": SCRIPT_NAME,
+        "algorithm": "sha256",
+        "regions": regions,
+    }
 
 
 def c_escape(bs):
@@ -233,12 +454,12 @@ def collect_data():
     return out
 
 
-def write_header(patches, datas):
+def write_header(patches, datas, postinfo):
     lines = [
         "/* 由 script/build_trigger.py 自动生成，请勿手改。",
         " *",
         " * 补丁点来自 backup/cn/HoshiMemo_HD.exe 校验 + 文件偏移到 RVA 换算；",
-        " * 两处缺一不可，见 doc/03-engine-mechanics.md 3.2。",
+        " * 前两处缺一不可，见 doc/03-engine-mechanics.md 3.2；PostInit 挂点见 doc/06。",
         " */",
         "#ifndef TRIGGER_PATCHES_H",
         "#define TRIGGER_PATCHES_H",
@@ -247,6 +468,10 @@ def write_header(patches, datas):
         f'#define TRIGGER_VERSION "{TRIGGER_VERSION}"',
         f'#define TARGET_EXE      "{TARGET_EXE}"',
         f'#define TARGET_EXE_W    L"{TARGET_EXE}"',
+        f'#define POSTINIT_CALL_RVA    0x{postinfo["call_rva"]:X}UL',
+        f'#define POSTINIT_DISP_RVA    0x{postinfo["disp_rva"]:X}UL',
+        f'#define POSTINIT_ORIG_DISP   0x{postinfo["orig_disp"]:X}UL',
+        f'#define POSTINIT_TARGET_RVA  0x{postinfo["target_rva"]:X}UL',
         "",
         "typedef struct {",
         "    unsigned long rva;      /* 相对 ImageBase */",
@@ -308,6 +533,9 @@ def compile_trigger():
     # --no-insert-timestamp：不写 PE 时间戳，否则同样的源码每次编译
     # 都产出不同哈希，selftest 的「已安装」断言会随重编而误报。
     cmd = [gcc, "-m32", "-mwindows", "-O2", "-s", "-Wall", "-Wextra",
+           "-Wno-cast-function-type",
+           "-I", os.path.join(HERE, "include"),
+           "-I", os.path.join(HERE, "tool"),
            "-Wl,--no-insert-timestamp",
            "-o", OUT_EXE, C_SRC, "-luser32"]
     print("编译:")
@@ -368,11 +596,15 @@ def write_meta(patches, src_sha, trigger_sha, trigger_size, datas):
         },
     }
     scripts = SCRIPT_NAME
-    if os.path.isfile(os.path.join(paths.PAYLOAD, scripts)):
+    scn_path = os.path.join(paths.PAYLOAD, scripts)
+    if os.path.isfile(scn_path):
         meta["files"][scripts] = {
-            "size": os.path.getsize(os.path.join(paths.PAYLOAD, scripts)),
-            "sha256": sha256_file(os.path.join(paths.PAYLOAD, scripts)),
+            "size": os.path.getsize(scn_path),
+            "sha256": sha256_file(scn_path),
         }
+        regions = collect_script_regions(scn_path)
+        if regions:
+            meta["script_regions"] = regions
     with open(META, "w", encoding="utf-8") as f:
         f.write(json.dumps(meta, ensure_ascii=False, indent=2) + "\n")
     return meta
@@ -434,6 +666,27 @@ def check():
     print(f"  [{'OK' if good else '失败'}] 目标 {TARGET_EXE} 期望哈希 {got[:16]}")
     ok = ok and good
 
+    # 4. PostInit 触发点仍能从官方 exe 推导出来
+    try:
+        postinfo = collect_postinit_source()
+    except RuntimeError as e:
+        print(f"  [失败] {e}")
+        return 1
+    print(f"  [OK] PostInit 触发点 RVA 0x{postinfo['call_rva']:X} -> "
+          f"0x{postinfo['target_rva']:X}  disp=0x{postinfo['orig_disp']:08X}")
+
+    # 5. 脚本关键区段指纹与当前 payload/scn.hcb 一致
+    reg_meta = meta.get("script_regions")
+    reg_now = collect_script_regions(os.path.join(paths.PAYLOAD, SCRIPT_NAME))
+    if reg_meta and reg_now:
+        same = (reg_meta.get("algorithm") == "sha256"
+                and reg_meta.get("regions") == reg_now.get("regions"))
+        print(f"  [{'OK' if same else '失败'}] script_regions 三区段指纹与 scn.hcb 一致")
+        ok = ok and same
+    else:
+        print("  [失败] METADATA 缺 script_regions")
+        ok = False
+
     print()
     print("结论：" + ("触发器与 METADATA 一致" if ok else "存在不一致"))
     return 0 if ok else 1
@@ -468,10 +721,15 @@ def main(argv):
                   f"{x['blob'].hex()}  {x['desc']}")
         print()
 
-    write_header(patches, datas)
+    postinfo = collect_postinit_source()
+    write_header(patches, datas, postinfo)
     print(f"已生成 {H_OUT}")
+    print(f"PostInit 触发点 RVA 0x{postinfo['call_rva']:X} -> "
+          f"0x{postinfo['target_rva']:X}  disp=0x{postinfo['orig_disp']:08X}")
     print()
 
+    build_plugin_stub_header()
+    print()
     compile_trigger()
 
     trigger_sha = sha256_file(OUT_EXE)
@@ -484,6 +742,9 @@ def main(argv):
     meta = write_meta(patches, src_sha, trigger_sha, trigger_size, datas)
     print(f"METADATA: {META}")
     print(f"  记录 payload {len(meta['files'])} 个文件、{len(meta['patches'])} 个补丁点、{len(meta.get('data', []))} 个数据点")
+    if meta.get("script_regions"):
+        print("  script_regions: " + ", ".join(
+            f"{k}={v['sha256'][:12]}" for k, v in meta["script_regions"]["regions"].items()))
     print()
     print("payload 里只有触发器，不含引擎副本 —— 引擎用游戏目录里的官方原文件。")
     return 0

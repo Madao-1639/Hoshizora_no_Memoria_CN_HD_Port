@@ -10,12 +10,12 @@
 
 | 文件 | 大小 | 性质 |
 |---|---|---|
-| `Memoria.exe` | 55296 B | **32 位触发器**：挂起启动官方 HD 引擎，运行期改 5 处立即数与 1 处数据 |
+| `Memoria.exe` | 约 74 KB | **32 位触发器**：挂起启动官方 HD 引擎，运行期改 5 处立即数与 1 处数据；可选加载 `plugin/*.plugin.dll` |
 | `scn.hcb` | 4787586 B | GBK 简体中文脚本（沿用官方 HD 脚本的坐标与导入表，2 处 selector 拼写修正见 `doc/03` §4.9.4） |
 
 另有 `payload/assets/`（按 CN / EN 两个基线分段的上游素材）与 `payload/METADATA.json`（校验元数据）；分发给用户的成品在 `release/{cn,en}/`，结构镜像游戏目录（见 §1.2）。
 
-**不需要任何 DLL**，不分发任何系统 DLL，不修改 Steam 启动项，**不修改官方 exe 的任何一个字节**。
+**核心交付不携带 DLL**，不分发任何系统 DLL，不修改 Steam 启动项，**不修改官方 exe 的任何一个字节**。插件（`plugin/*.plugin.dll`）由用户自行选择安装，核心不携带、不校验、不审核；无插件时行为与无宿主版本一致。
 
 - `HoshiMemo_HD.exe`、`Hoshimemo_HD.hcb`、`Memoria.hcb`、`cursor*.ani` 全部保持原样（`script/selftest.py` 断言其 SHA-256 未变）。 `HoshiMemo_HD.exe` 尤其重要：触发器要靠它启动，且要靠它的原始字节做补丁点校验。
 - 安装 = 复制这 2 个文件；卸载 = 删除这 2 个文件，或 Steam「验证文件完整性」。
@@ -25,24 +25,29 @@
 
 | | 存副本（旧形态） | 触发器（现形态） |
 |---|---|---|
-| payload 体积 | 625664 B | **53248 B** |
+| payload 体积 | 625664 B | **约 74 KB** |
 | 官方 exe | 被覆盖 | **逐字节不动** |
 | 想玩原版 | 需先卸载 | 直接启动 `HoshiMemo_HD.exe` |
 | Steam 验证完整性 | 还原 exe 后需重装 | 只影响 `Memoria.exe`，重装即可 |
 | 加新补丁点 | 重做整份副本 | 加一行 `{rva, expect, patch}` |
 
-触发器做的事和「改副本」完全等价：改的仍是那 2 个官方立即数，改完引擎走完全正常的代码路径，无 hook、无 DLL 注入。区别只在于改动落在内存而非磁盘。
+触发器对核心做的事和「改副本」完全等价：改的仍是那 5 处官方常量与 1 个数据点，改完引擎走完全正常的代码路径；核心补丁本身不装 hook。只有用户放入 `plugin/*.plugin.dll` 时才启用插件宿主，详见 `doc/06-plugin-host.md`。区别只在于改动落在内存而非磁盘。
 
 #### 触发器的工作流程
 
 ```
-Memoria.exe (触发器, i386, 53 KB)
+Memoria.exe (触发器, i386, ~74 KB)
   ├ CreateProcessW("HoshiMemo_HD.exe", CREATE_SUSPENDED)
   ├ NtQueryInformationProcess(ProcessBasicInformation) → 子进程 PEB
   ├ ReadProcessMemory(PEB+0x08) → ImageBase
   ├ 逐点校验原值 → VirtualProtectEx + WriteProcessMemory
-  └ ResumeThread → 立即退出（不驻留）
+  ├ 若存在 plugin/*.plugin.dll：
+  │   扫描/排序 → 注入宿主 stub → 临时改写 0x3F795 call 位移
+  ├ ResumeThread → 创建加载线程（仅插件存在时）
+  └ 立即退出（不驻留）
 ```
+
+`--plugin-host-selftest` 仅用于 `script/selftest.py` 在临时目录验证宿主行为，不启动游戏。
 
 **任一补丁点原值不匹配就中止启动并弹窗**，绝不「改一半继续跑」——那样只会得到满屏 `?`，比明确报错更难排查。诊断日志写 `%TEMP%\HoshiMemoTrigger.log`。
 
@@ -263,58 +268,14 @@ release/<基线>/
 
 这三个文件的 `source` 统一为 `cn`，实体放 `resource/assets/graph/`，`resource/baseline/asset_source_map.json` 与 `PLAN_*.json` 已同步。
 
-### 1.4 可选功能：文本回跳
-
-**默认不启用**，不属于核心交付物。它在包里是一个独立子目录，用户想用时手动覆盖。
-
-| 位置 | 内容 |
-|---|---|
-| `payload/scn.hcb.jump` | 构建期产物，由 `script/build_jump.py` 从 `payload/scn.hcb` 派生 |
-| 包内 `可选功能-文本回跳/scn.hcb` | 同名，用户复制到游戏目录即为覆盖 |
-| 包内 `可选功能-文本回跳/README.txt` | 功能说明、安装与回退步骤 |
-
-行为：backlog 里点台词行首的角色头像或扩音器图标 → 重播该行语音；点这一行的其他位置 → 回到那一句。机制见 `doc/03` §6。
-
-**为什么不由 `patch_ctl.py` 安装**：`scn.hcb.jump` 不进 `METADATA.files`，
-所以安装流程不会把它放进游戏目录（否则用户会看到两个脚本，不知道用哪个）。它只存在于发行包的子目录里，装与不装完全由用户决定。卸载时 `patch_ctl.py` 会连 `可选功能-文本回跳/` 目录一并清理。
-
-**为什么放进包内而不是单独发附件**：它是从当次 `payload/scn.hcb` 派生的，
-稳定脚本一改就必须重新派生。随包发布让「同步」由构建顺序保证：`fix_script_spte` → `fix_font_demo` → `build_jump`，不存在需要手工对齐的两份 HCB。单独发包则会引入「稳定版更新了、实验附件还是旧的」这类维护负担。
-
-**为什么不需要新版本号**：它没有独立发布节奏，也没有跨版本兼容承诺。
-版本随主包，`release/<基线>/version/<版本>/METADATA.json` 的 `optional.text_jump` 段记录它的哈希与 `base_sha256`（所基于的稳定脚本），供事后核对。
-
-**构建与校验**：
-
-```
-python script/build_jump.py            # 生成 payload/scn.hcb.jump
-python script/build_jump.py --check    # 校验产物结构完好
-python script/make_release.py --7z     # 打进两个包
-```
-
-`build_jump.py` 对 **13 个接入点**做严格字节断言，不符即构建失败并列出「偏移 / 角色 / 期望字节 / 实际字节」，指明是哪一处漂移。这些接入点覆盖历史写入、快照前后、backlog 清理、图标检测与点击分流，分布见 `doc/03` §6.8。
-
-全局槽（代次计数、位图、标志等 13 个）**不写死编号**：构建时扫描脚本的`used_globals`，从 256 起的空闲区分配。换脚本后原编号可能已被占用，动态分配避开这个风险；空闲不足则中止。
-
-`selftest.py` 的断言更严：产物的代码区除这 13 处覆盖范围外必须与稳定版
-**逐字节相同**，否则报「需重跑 build_jump.py」——这是防止稳定脚本更新后
-实验版静默过期的门禁。
-
-**已知限制**（三条，都是设计使然，不是缺陷）：
-
-*安装前已经看过的剧情不能回跳。* 回跳依赖补丁自己维护的「代次 + 位图 + 回跳槽」，这三样只在装上补丁之后、每推进一句台词时才产生。安装前已经发生的对话没有这些记录，点那些行不会跳转（也不会出错，校验会静默拦下）。往前推进若干句之后，新进的这部分就能正常回跳了。旧存档本身不受影响，可以照常读。
-
-*跳转回某一句之后，该句语音不一定重新播放。* 回跳的实现是读回那一刻的存档，读档会重置音频状态；是否紧接着重放该句语音由引擎决定，补丁不介入。
-
-*注入点地址是固定的绝对偏移。* 等长编辑（如 `fix_script_spte` 的拼写修正）不影响；在代码区中间插入或删除指令会让其后地址整体平移，此时构建会在字节断言处失败并报出是哪一处漂移，而不是生成一份静默损坏的脚本。若将来需要支持大幅改动，需要引入函数形状签名定位。
-
-### 1.5 交付形态的边界
+### 1.4 交付形态的边界
 
 - **字节补丁共 5 处 + 1 个数据点**：`0x4c4df`（代码页 932→936）、`0x2c62e`（`CreateFontA` charset）、`0x43764`（`EnumFontFamiliesExA` 的 `lfCharSet`）、`0x42f3a`（字体枚举回调的比较串）、`0x5c5b4`（`.rdata` 的 `*.hcb` → `scn.hcb`），以及 `.rdata` 零填充区 `0x7cf68` 写入的新比较串 `CHINESE_GB2312`。`0x5b94d`（文件名转换代码页）保持 **932**，因为脚本里的资源名是 SJIS 字节。
 - **脚本选择靠改写 pattern**：`*.hcb` → `scn.hcb`，直启时仍为 `*.hcb`（见 `doc/03` §2）。
 - **二进制层是触发器**：`Memoria.exe` 在运行期改写子进程内存，官方 `HoshiMemo_HD.exe` 逐字节不动。
 - **素材层不新增文件**：只覆盖 depot 已有的同名图像。UI 一般不动（内嵌文字语言相关），唯一例外是字体设置界面的三张 `opt_*`，见 §1.3。
-- **校验值以 `payload/METADATA.json` 为准**，不在文档里硬编码。
+- **插件宿主**：核心不携带插件；用户放入 `plugin/*.plugin.dll` 时触发器加载并调用约定导出，`PostInit` 挂点由 `0x3F795` 的 call 位移触发一次后恢复。接口、日志、脚本区段指纹见 `doc/06-plugin-host.md`。
+- **校验值以 `payload/METADATA.json` 为准**，不在文档里硬编码；`METADATA.json` 另含 `script_regions` 三区段 SHA-256 供插件比对。
 
 ## 2. 为什么必须接管 `Memoria.exe`
 
@@ -375,10 +336,10 @@ A/B 四变体实验（详见 `doc/03` §3.2）证明两处缺一不可：
 python script/selftest.py
 
 # 或分开跑
-python script/build_trigger.py              # 由官方 HD 引擎校验补丁点 + 编译 32 位触发器
+python script/build_trigger.py              # 校验补丁点 + 编译 32 位触发器（含宿主 stub）
 python script/build_trigger.py --check      # 不重编，只校验 payload 与 METADATA 一致
 python script/patch_ctl.py install --with-assets   # 二进制层 + 素材层
-python script/patch_ctl.py verify           # 补丁校验和 + 官方文件未变 + 脚本选择 + 无 DLL
+python script/patch_ctl.py verify           # 补丁校验和 + 官方文件未变 + 脚本选择 + 无核心 DLL
 python script/soak_test.py 400              # 稳定性记录 -> resource/evidence/soak_last.json
 python script/patch_ctl.py uninstall --with-assets  # 卸载并还原素材
 ```
@@ -393,9 +354,9 @@ python script/patch_ctl.py uninstall --with-assets  # 卸载并还原素材
 3. 官方文件（`HoshiMemo_HD.exe` / `Hoshimemo_HD.hcb` / `Memoria.hcb` / `cursor*.ani`）与 `backup/cn/` 一致
 4. 脚本选择：`scn.hcb` 是字典序第一个
 5. UI 素材仍是简中原尺寸（`fc_load_help` 75×17、`menu_bg` 339×108、`sys_load_M` 556×16）
-6. 游戏目录内没有本补丁引入的 DLL
+6. 游戏目录内没有本补丁引入的系统 DLL；`plugin/` 下的 `.plugin.dll` 是用户可选插件，不属于核心校验
 
-`script/selftest.py` 额外断言触发器本身：架构是 i386、体积远小于 625 KB（即 payload 不含引擎副本）。
+`script/selftest.py` 额外断言触发器本身：架构是 i386、体积远小于 625 KB（即 payload 不含引擎副本），并在临时目录用预置测试桩验证插件宿主的加载、Init/PostInit 顺序、失败跳过与日志。
 
 ## 5. 已知限制
 
@@ -471,7 +432,8 @@ python script/patch_ctl.py uninstall --with-assets  # 卸载并还原素材
 | **补丁包体积** | `release/cn/` 约 2.55 GB（1204 项素材）、`release/en/` 约 47 MB（271 项）。`payload/` 与 `release/*/asset/` 在 `.gitignore` 中忽略，入库的只有 `release/<基线>/version/<版本>/METADATA.json`。 |
 | **`.bin` 归档不可用** | 引擎确实支持 `.bin` 归档回退（§4 已证），但 `graph_bs.bin` 打不开（`doc/03` §4.5）。因此 608 张立绘只能以松散文件提供，无法靠归档省掉体积。 |
 | **`scn.hcb` 与触发器必须同时存在** | 少了触发器，引擎按 `*.hcb` 走英文原版；少了 `scn.hcb`，触发器启动后报脚本缺失。卸载即删这两个文件。 |
-| **杀软误报可能** | 触发器会 `WriteProcessMemory` 到子进程，这是注入行为的通用特征；虽不落盘任何 DLL，仍可能被启发式判为可疑。行为可由日志（`%TEMP%\HoshiMemoTrigger.log`）完整审计：5 处补丁、共 15 个字节。 |
+| **杀软误报可能** | 触发器会 `WriteProcessMemory` 到子进程并（仅插件存在时）加载 `plugin/*.plugin.dll`，这是注入行为的通用特征，仍可能被启发式判为可疑。核心补丁点可由 `%TEMP%\HoshiMemoTrigger.log` 审计；插件日志在游戏目录 `hoshi_plugin.log`。 |
+| **插件责任** | 插件与游戏同进程运行；核心只加载/调用约定接口并写日志，不校验插件、不负责插件 hook 冲突或崩溃。只放信任来源的 `.plugin.dll`。 |
 
 ## 6. 修复前后对比
 

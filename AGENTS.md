@@ -6,12 +6,12 @@
 
 交付分两层，彼此独立：
 
-- **二进制层（新增 2 个文件，不改官方文件）**：`Memoria.exe` = **32 位触发器** （挂起启动官方 HD 引擎，运行期改 **5 处**等长区段 + 1 个 `.rdata` 数据点）；`scn.hcb` = GBK 中文脚本。零 DLL、不分发系统 DLL、不改 Steam 启动项、不改官方 exe 任何字节。 `HoshiMemo_HD.exe`、`Hoshimemo_HD.hcb`、`Memoria.hcb`、`cursor*.ani` 保持原样。
+- **二进制层（新增 2 个文件，不改官方文件）**：`Memoria.exe` = **32 位触发器** （挂起启动官方 HD 引擎，运行期改 **5 处**等长区段 + 1 个 `.rdata` 数据点；存在 `plugin/*.plugin.dll` 时提供可选插件宿主）；`scn.hcb` = GBK 中文脚本。核心交付不携带 DLL、不分发系统 DLL、不改 Steam 启动项、不改官方 exe 任何字节。 `HoshiMemo_HD.exe`、`Hoshimemo_HD.hcb`、`Memoria.hcb`、`cursor*.ani` 保持原样。
 - **素材层（不新增文件，只替换本机已有图像）**：用本机英文语言环境的原生 HD 素材覆盖简中 depot 的 SD 素材，UI 图形（内嵌文字）不动。零放大，可完整还原。
 
 详见 `doc/05-patch-design.md`。
 
-**不在范围**：非简中语种、剧情译文质量、CG/立绘重绘、OP 字幕。
+**不在范围**：非简中语种、剧情译文质量、CG/立绘重绘、OP 字幕。核心不内建文本回跳；扩展功能以用户自备插件提供，核心不携带、不校验、不审核插件。
 
 ## 技术背景（结论速查）
 
@@ -42,7 +42,11 @@
 | HD 立绘来源 | 只有英文语言环境；外部中文源没有可用立绘 |
 | 素材如何分区 | 立绘 + CG **语言无关可混用**；UI（`menu_*`/`sys_*`/`fc_*_help`/`opt_*_pts`）内嵌文字**不动** |
 | 能否代理 DLL | 可代理导入项全是系统组件，需再分发系统 DLL ⇒ **不做** |
-| 触发器如何施加补丁 | 挂起子进程 → `NtQueryInformationProcess` 取 PEB → 改 2 个立即数 → 放行 |
+| 触发器如何施加补丁 | 挂起子进程 → `NtQueryInformationProcess` 取 PEB → 改 5 处立即数/字节 + 1 个数据点 → 放行 |
+| 插件宿主 | 仅当 `<游戏目录>/plugin/*.plugin.dll` 存在：按文件名排序加载，全部 Init 后在主线程调用 PostInit；缺失/失败只记日志；接口见 `doc/06-plugin-host.md` |
+| PostInit 挂点 | RVA `0x3F795` 的 `call rel32` -> `0x38D20`；首次命中先恢复原位移再调用 PostInit |
+| 脚本区段指纹 | `METADATA.json` 的 `script_regions`：对话 `0x4F43E..0x4FD68`、历史窗口 `0x80279..0x80976`、元数据 `0x467156..0x467972` 的 SHA-256 |
+| 脚本层文本回跳 | 已撤回；删除 `build_jump.py`、`scn.hcb.jump` 与 `可选功能-文本回跳/` |
 | 触发器为何 32 位 | 与目标同架构（官方 HD 引擎是 i386）；子系统 4.0，msvcrt 依赖 |
 | 触发器要驻留吗 | **不要**。Steam 沿进程链跟到子进程，`Game process removed` 报子进程 PID |
 | 官方 HD 引擎能否被改 | **不能**。触发器靠它的原始字节做补丁点校验，改过即报错中止 |
@@ -66,12 +70,16 @@
 ### 2. 目录与脚本组织
 
 ```
+include/     插件宿主公开头文件 hoshi_plugin.h
 tool/        长期复用的库（hcb 读写、反汇编、路径约定、depot 基线）
              + 触发器 C 源码 trigger.c
+             + 宿主 stub C 源码 plugin_stub.c / 布局 plugin_stub.h / 链接脚本 plugin_stub.ld
              + hcb2lua/  hcb 反编译器的构建产物（见该目录 README）
 script/      项目流程脚本（生成/安装/校验/稳定性）
-payload/     补丁包内容（Memoria.exe 触发器 + scn.hcb + scn.hcb.jump + METADATA.json）
+payload/     补丁包内容（Memoria.exe 触发器 + scn.hcb + METADATA.json）
 resource/    可复用的数据产物（基线差异清单、证据记录）
+examples/    插件示例（只放源码与构建命令，不放二进制）
+tests/       selftest 测试桩 DLL（不进发布物）
 doc/         自包含的技术文档
 backup/      改动游戏目录前的原始文件备份（不进版本控制）
 tmp/         解包、一次性脚本、实验产物（不进版本控制）
@@ -86,12 +94,11 @@ VERSION      补丁分发版本号，唯一来源（触发器版本见 `build_tr
 
 | 脚本 | 作用 |
 |---|---|
-| `script/build_trigger.py` | 由官方 HD 引擎校验补丁点 + 编译 32 位触发器到 `payload/Memoria.exe`，并刷新 `METADATA.json`（`--apply` 默认 / `--check`）|
+| `script/build_trigger.py` | 校验官方 HD 引擎补丁点与 PostInit 挂点 + 编译宿主 stub 并生成 `tool/plugin_stub_blob.h` + 编译 32 位触发器到 `payload/Memoria.exe`，刷新 `METADATA.json`（含 `script_regions`；`--check` 只校验）|
 | `script/patch_ctl.py` | 二进制层 install / uninstall / status / verify（`--with-assets` 连素材层一起）|
 | `script/apply_hd_assets.py` | 素材层**构建期**工具：按 `asset_source_map.json` 从各源取图，导出 `payload/assets/` 或直接装机（`--plan` / `--export` / `--apply` / `--apply-from-payload` / `--restore`，`--baseline cn\|en`）|
-| `script/make_release.py` | 由 `payload/assets/` 打 `release/<基线>/asset/`（镜像游戏目录）+ `version/<版本>/METADATA.json`；版本取根 `VERSION`（`--baseline` / `--version` / `--7z`）。若 `payload/scn.hcb.jump` 存在，同时把可选功能打进包内 `可选功能-文本回跳/` |
-| `script/build_jump.py` | 从 `payload/scn.hcb` 派生可选功能「文本回跳」到 `payload/scn.hcb.jump`；严格校验接入点字节，不符即失败（`--check` / `--dry-run`）|
-| `script/selftest.py` | **一键复跑全部关键断言**，审计入口；rc=0 即全绿 |
+| `script/make_release.py` | 由 `payload/assets/` 打 `release/<基线>/asset/`（镜像游戏目录）+ `version/<版本>/METADATA.json`；版本取根 `VERSION`（`--baseline` / `--version` / `--7z`）。元数据包含 `script_regions` |
+| `script/selftest.py` | **一键复跑全部关键断言**，审计入口；rc=0 即全绿（含临时目录插件宿主测试）|
 | `script/soak_test.py` | 稳定性验收：连续推进 N 次，弹窗原文/客户区/存活写入 `resource/evidence/soak_last.json` |
 | `script/verify_restore.py` | 区分官方原始 / 已安装补丁 / 有实验残留 |
 | `script/verify_assets_integrity.py` | 校验素材层产物：magic / 通道数 / zlib / `0x24` 必须为 0 |
@@ -134,11 +141,11 @@ VERSION      补丁分发版本号，唯一来源（触发器版本见 `build_tr
 
 ## 技术栈
 
-- **语言**：Python（构建/校验脚本）+ C（触发器，约 300 行）
+- **语言**：Python（构建/校验脚本）+ C（触发器与插件宿主 stub）
 - **编码**：Shift-JIS（脚本内资源名）、GBK（中文脚本正文）、UTF-8（文档）
 - **脚本容器**：`.hcb`（u32 code_size + 指令流 + header，详见 `doc/02-hcb-format.md`）
 - **图像容器**：`hzc1`（magic + u32 解压字节数 + 宽高 + zlib 流）
-- **补丁方式**：等长字节替换，零 DLL；改动施加在内存（触发器），不落盘改官方文件
+- **补丁方式**：等长字节替换；核心交付不携带 DLL，改动施加在内存（触发器），不落盘改官方文件；可选插件为 `plugin/*.plugin.dll`
 - **触发器工具链**：i686 mingw-w64（msvcrt 版），装在 conda 环境内 `mingw/x86/`
 
 > 本项目需要真正的 i686 目标工具链。x86_64 的 `-m32` 不能替代：
