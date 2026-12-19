@@ -1,7 +1,8 @@
 /* HoshiMemo CN HD Port — plugin host ABI.
  *
  * 32-bit i386 DLL only. Compile with /MT (or link msvcrt statically) so the
- * plugin does not depend on a shared C runtime DLL.
+ * plugin does not depend on a shared C runtime DLL. On MinGW add
+ * -static-libgcc (the game directory has no libgcc_s_dw2-1.dll).
  *
  * Beta note: abi_version may be incremented during the beta period; pin your
  * plugin to a specific release tag.

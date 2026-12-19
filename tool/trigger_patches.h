@@ -7,7 +7,7 @@
 #define TRIGGER_PATCHES_H
 
 #define TRIGGER_NAME    "HoshiMemo CN HD Port"
-#define TRIGGER_VERSION "1.1"
+#define TRIGGER_VERSION "1.2"
 #define TARGET_EXE      "HoshiMemo_HD.exe"
 #define TARGET_EXE_W    L"HoshiMemo_HD.exe"
 #define POSTINIT_CALL_RVA    0x3F795UL

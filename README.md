@@ -46,23 +46,29 @@ Steam 版《星空的记忆》在后续更新中追加了 HD 支持，但官方*
 - 中英文存档共用槽位，但**互相读不了**——在另一种语言里读取会报错。
 - 英文脚本为官方原生全年龄内容，如需完整内容请自行搭配官方对应补丁。
 
-### 插件（可选）
+### 插件扩展（可选）
 
-核心默认不包含文本回跳等功能。需要扩展时，由用户自行把信任来源的插件 DLL 放到游戏目录：
+补丁支持通过插件扩展功能。本体不附带插件，想给游戏增加额外功能（例如文本回跳）时自行安装第三方插件即可；不装插件不影响正常游玩，删掉插件后游戏恢复原样。
 
-```text
-<游戏目录>/
-  plugin/
-    your-plugin.plugin.dll
-```
+#### 安装方式
 
-规则与接口见 [doc/06-plugin-host.md](doc/06-plugin-host.md)。
+所有插件都按同样的方式安装：从插件发布页取插件本体，放进 `<游戏目录>/plugin/` 即可；具体文件结构以插件自身说明为准。
 
-- 只扫描 `plugin/*.plugin.dll`，不递归子目录，按文件名排序加载
-- 插件的 Init 在加载线程执行；PostInit 在游戏主线程执行一次，所有 hook/窗口应在 PostInit 中进行
-- 删除整个 `plugin/` 目录即回到原生行为；核心只写日志（`hoshi_plugin.log`），不携带、不校验、不审核插件
-- 旧版脚本层文本回跳已撤回，请删除旧版 `scn.hcb.jump` 或 `可选功能-文本回跳/`
-- 插件接口处于 beta，版本号可能在正式版前变更，请按接口文档的 release tag 适配
+启动游戏时会自动加载插件；日志写入 `<游戏目录>/hoshi_plugin.log`；删除插件文件（或整个 `plugin/` 目录）即可移除。
+
+#### 支持列表
+
+- [FVP-Text-Jump](https://github.com/NovaJack-debug/fvp-text-jump)：为历史记录提供文本回跳功能。
+
+#### 插件开发
+
+补丁的 Host（插件宿主）也允许加载其他遵循接口的插件。接口、线程约定、构建要求与示例分别见：
+
+- 接口文档：[doc/06-plugin-host.md](doc/06-plugin-host.md)
+- 头文件：[include/hoshi_plugin.h](include/hoshi_plugin.h)
+- 最小示例：[examples/plugin-hello/](examples/plugin-hello/)
+
+开发时请将插件 pin 到具体 release tag；接口变更会递增 `abi_version`。
 
 ---
 

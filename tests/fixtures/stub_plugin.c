@@ -2,6 +2,7 @@
  * 编译示例见同目录 README.md。
  */
 #include <windows.h>
+#include <string.h>
 #include "hoshi_plugin.h"
 
 #ifndef FIXTURE_TAG
@@ -17,11 +18,26 @@
 #if !FIXTURE_NO_EXPORTS
 static const HoshiHostApi *g_api;
 
+static int ends_with(const char *s, const char *suffix)
+{
+    size_t a = strlen(s), b = strlen(suffix);
+    return a >= b && strcmp(s + a - b, suffix) == 0;
+}
+
 __declspec(dllexport) int HoshiPlugin_Init(const HoshiHostApi *api)
 {
     g_api = api;
-    if (api && api->log)
+    if (api && api->log) {
+        if (!api->game_dir || !api->exe_path || !api->scn_path ||
+            strncmp(api->exe_path, api->game_dir, strlen(api->game_dir)) != 0 ||
+            strncmp(api->scn_path, api->game_dir, strlen(api->game_dir)) != 0 ||
+            !ends_with(api->exe_path, "\\HoshiMemo_HD.exe") ||
+            !ends_with(api->scn_path, "\\scn.hcb")) {
+            api->log(HOSHI_LOG_ERROR, FIXTURE_TAG ": bad host paths");
+            return 4;
+        }
         api->log(HOSHI_LOG_INFO, FIXTURE_TAG ":init");
+    }
     return FIXTURE_INIT_RESULT;
 }
 

@@ -637,8 +637,8 @@ static void setup_plugin_host(HANDLE proc, ULONG_PTR base, const WCHAR *dir,
         {
             WCHAR exe_w[MAX_PATH], scn_w[MAX_PATH];
             char exe_u[MAX_PATH * 3], scn_u[MAX_PATH * 3];
-            wsprintfW(exe_w, L"%s\\%s", g_game_dir_w, TARGET_EXE);
-            wsprintfW(scn_w, L"%s\\%s", g_game_dir_w, "scn.hcb");
+            wsprintfW(exe_w, L"%s\\%s", g_game_dir_w, TARGET_EXE_W);
+            wsprintfW(scn_w, L"%s\\%s", g_game_dir_w, L"scn.hcb");
             wide_to_utf8(exe_w, exe_u, (int)sizeof(exe_u));
             wide_to_utf8(scn_w, scn_u, (int)sizeof(scn_u));
             off = pack_str(&pk, exe_u);
@@ -835,8 +835,8 @@ static int run_plugin_host_selftest(void)
         {
             WCHAR exe_w[MAX_PATH], scn_w[MAX_PATH];
             char exe_u[MAX_PATH * 3], scn_u[MAX_PATH * 3];
-            wsprintfW(exe_w, L"%s\\%s", g_game_dir_w, TARGET_EXE);
-            wsprintfW(scn_w, L"%s\\%s", g_game_dir_w, "scn.hcb");
+            wsprintfW(exe_w, L"%s\\%s", g_game_dir_w, TARGET_EXE_W);
+            wsprintfW(scn_w, L"%s\\%s", g_game_dir_w, L"scn.hcb");
             wide_to_utf8(exe_w, exe_u, (int)sizeof(exe_u));
             wide_to_utf8(scn_w, scn_u, (int)sizeof(scn_u));
             o = pack_str(&pk, exe_u); if (o == (size_t)-1) return 4;

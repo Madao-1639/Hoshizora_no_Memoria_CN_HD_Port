@@ -59,7 +59,7 @@ META = os.path.join(paths.PAYLOAD, "METADATA.json")
 CACHE = os.path.join(paths.TMP, "build")
 
 TRIGGER_NAME = "HoshiMemo CN HD Port"
-TRIGGER_VERSION = "1.1"
+TRIGGER_VERSION = "1.2"
 
 # 中文脚本在游戏目录里的文件名。
 # 不能带前导点：触发器把 `*.hcb` 改写成这个确切名字后，引擎精确匹配它。

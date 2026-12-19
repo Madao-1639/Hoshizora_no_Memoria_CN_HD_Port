@@ -7,7 +7,7 @@
 在仓库根目录执行（使用项目的 i686 mingw 工具链）：
 
 ```text
-i686-w64-mingw32-gcc -m32 -shared -O2 -Iinclude -o plugin-hello.plugin.dll examples/plugin-hello/plugin.c -Wl,--no-insert-timestamp
+i686-w64-mingw32-gcc -m32 -shared -O2 -static-libgcc -Iinclude -o plugin-hello.plugin.dll examples/plugin-hello/plugin.c -Wl,--no-insert-timestamp
 ```
 
 ## 安装与移除

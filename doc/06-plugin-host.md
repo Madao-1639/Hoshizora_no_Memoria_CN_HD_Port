@@ -30,9 +30,9 @@
 
 约定：
 
-- 32 位 i386 DLL；建议 `/MT`（或静态链接 CRT），避免依赖共享 C 运行时 DLL。
+- 32 位 i386 DLL；建议 `/MT`（或静态链接 CRT）；MinGW 至少加 `-static-libgcc`，避免游戏目录缺 `libgcc_s_dw2-1.dll` 时 `LoadLibraryExW` 返回 126。
 - 当前 `HOSHI_PLUGIN_ABI_VERSION = 1`。
-- 只有一个 `abi_version` 整数；beta 阶段不承诺向后兼容，布局变化就递增版本。请把插件 pin 到具体 release tag。
+- 只有一个 `abi_version` 整数；beta 阶段不承诺向后兼容，布局变化就递增版本。请把插件 pin 到具体 release tag；**已有 tag 不移动**，接口变化发布新的 `v0.2.0-beta.N` 并递增 `abi_version`。
 - `HoshiHostApi::struct_size` 为 `sizeof(HoshiHostApi)`。
 
 | 字段 | 说明 |
@@ -99,18 +99,18 @@
 }
 ```
 
-插件应自行核对上述区段（及需要时的完整脚本哈希）；不匹配时明确报错并禁用自身，不要盲目套用旧偏移。
+**`METADATA.json` 不在游戏目录，`HoshiHostApi` 也不传指纹值**：插件须把自己 pin 的 tag 对应的区段哈希编进 DLL（或自行比对完整脚本文件），不匹配时明确报错并禁用自身，不要盲目套用旧偏移。`HoshiHostApi` 仅传 `scn_path` 等路径，宿主不代做校验。
 
 ## 7. 插件责任
 
 插件作者独立负责：
 
 - 目标 `HoshiMemo_HD.exe` 与 `scn.hcb` 兼容性校验
-- 自己的 hook 安装与冲突处理（多个插件 hook 同一位置时由插件自行避免/声明）
+- 自己的 hook 安装与冲突处理（当前 beta 不提供 hook 辅助或冲突协调；多个插件 hook 同一位置时由插件自行避免/声明）
 - 快照存储、线程、配置与日志
 - 插件升级与版本发布；不需要等待核心发版
 
-宿主只保证接口、加载顺序与日志。
+宿主只保证接口、加载顺序与日志。若 beta 期间作者实测发现缺少 hook 辅助/冲突协调确实阻塞开发，可在后续 `v0.2.0-beta.N` 评估追加，但不阻塞当前 beta 的最小实现。
 
 ## 8. 示例与测试
 
