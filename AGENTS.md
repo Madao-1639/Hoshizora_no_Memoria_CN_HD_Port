@@ -28,7 +28,7 @@
 | 必须改的常量 | `0x4c4df`（代码页 932→936）+ `0x2c62e`（`CreateFontA` charset `0x80`→`0x86`）；缺一不可 |
 | 字体枚举 charset | `0x43764`（`EnumFontFamiliesExA` 的 `lfCharSet` `0x80`→`0x86`），只扩大候选集，不影响渲染 |
 | 字体枚举过滤 | `0x42f3a` + 数据点 `0x7cf68`：回调只收 `elfScript == 「日本語」` 的族，改 charset 后该条件恒不成立、入表数为 **0**；把比较串换成 `CHINESE_GB2312` 后入表 **61** |
-| 字体界面素材 | `graph/opt_023` / `opt_parts` / `opt_sheet1` 带「文本字体设置」那一行，三张必须一起换（见 `doc/05` §1.3），与上一行缺一不可 |
+| 字体界面素材 | `graph/opt_023` / `opt_parts`（`1500×885`）/ `opt_sheet1` 带「文本字体设置」那一行，三张必须一起换；另 `graph/opt_011` 补齐首行「效果音音量」缺失的「量」字（见 `doc/05` §1.3）|
 | 换字体为何立即生效 | 正文记录用 `0xFFFF` 哨兵读全局 `[G+0x6A6B1C]`；`TextFontSet` 写的就是它。改 `0x45d5ac` 那串日文名无效（只服务 `-1`…`-5` 分支）|
   文件偏移→RVA 换算：`0x4d0df` / `0x2d22e`（触发器按 RVA 定位）|
 | 刻意不改 | `0x5b94d`（文件名转换代码页）必须保持 **932**，否则资源名拼错 |
@@ -103,6 +103,7 @@ VERSION      补丁分发版本号，唯一来源（触发器版本见 `build_tr
 | `script/verify_restore.py` | 区分官方原始 / 已安装补丁 / 有实验残留 |
 | `script/verify_assets_integrity.py` | 校验素材层产物：magic / 通道数 / zlib / `0x24` 必须为 0 |
 | `script/fix_script_spte.py` | 从 `resource/source/cn_script_orig.hcb` 生成 `payload/scn.hcb`，并修正官方脚本「冬私服吹出」被写成夏私服的 2 处 selector |
+| `script/fix_opt_help.py` | 等长修正 `payload/scn.hcb` 设置页 P2 角色文本颜色设置 3 处 HELP 图引用（`opt_102` → `opt_101`）|
 | `script/analyze_sprites.py` | 用 `tool/hcb2lua/` 把 EN 脚本反编译成 Lua，静态提取立绘调用数据（`--write` 刷新 `resource/baseline/sprite_roles.json` / `sprite_requests.json`）|
 
 **按需工具，不进构建流程**：`script/verify_doc_claims.py` 复跑 doc/ 里引用的数字。文档中的数字是某一时刻的快照，会随素材选择变化，**不作为构建或验收的门禁**——构建与验收只看 `selftest.py`。想核对文档时手工跑它。

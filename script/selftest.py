@@ -466,6 +466,11 @@ def main():
         got = dims(os.path.join(game, "graph", name))
         check(f"清单外的 UI {name} 保持简中原样", got == want, f"{got}")
 
+    # opt_parts 头部高度必须是 885：若误写成 855 会截掉底部 30 行千波语音切换按钮
+    _opt_parts_dims = dims(os.path.join(game, "graph", "opt_parts"))
+    check("graph/opt_parts 头部尺寸为 1500x885（完整保留底部千波语音按钮）",
+          _opt_parts_dims == (1500, 885), f"{_opt_parts_dims}")
+
     # ---------- SC2: 稳定性记录 ----------
     section("SC2 稳定性记录")
 
@@ -528,6 +533,14 @@ def main():
                 if "夏私服" in _txt:
                     _bad.append((hex(_off), _txt))
         check("冬私服吹出未被错写成夏私服", not _bad, str(_bad))
+
+        # 设置页 P2 RGB 三条颜色滑条帮助图必须指向 opt_101，语音音量保持 opt_102
+        _rgb_got = [bytes(_d[o + 2:o + 10]).rstrip(b"\x00").decode("ascii", "replace")
+                    for o in (0x0399E2, 0x039A22, 0x039A62)]
+        _vol_got = bytes(_d[0x039B07 + 2:0x039B07 + 10]).rstrip(b"\x00").decode("ascii", "replace")
+        check("设置页 P2 角色文本颜色 HELP 指向 opt_101（语音音量保持 opt_102）",
+              _rgb_got == ["opt_101", "opt_101", "opt_101"] and _vol_got == "opt_102",
+              f"rgb={_rgb_got} vol={_vol_got}")
     else:
         check("payload/.cn.hcb 存在", False)
 

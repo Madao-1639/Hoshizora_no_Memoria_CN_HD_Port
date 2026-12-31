@@ -3749,8 +3749,8 @@
    {
     "name": "opt_011",
     "family": "graph",
-    "source": "scheme1",
-    "reason": "中文重绘",
+    "source": "cn",
+    "reason": "中文重绘（补齐首行缺失的「量」字）",
     "used_by_script": true,
     "cn": [
      399,
@@ -3760,8 +3760,8 @@
      445,
      47
     ],
-    "size": 5914,
-    "sha256": "7f19ed80b74a09f87b5cee093776640634590fe0d52839fb6278b4d17e3c50ac",
+    "size": 5718,
+    "sha256": "6d8ac2e8bdf0a37343fdb529ce7b8566c2facb6709df395f75c8dcb1e0399a31",
     "cn_was_en": true,
     "creates_new": false
    },
@@ -4339,18 +4339,18 @@
     "name": "opt_parts",
     "family": "graph",
     "source": "cn",
-    "reason": "含「文本字体设置」入口与字体选择控件",
+    "reason": "含「文本字体设置」控件与完整 1500×885 按钮表",
     "used_by_script": true,
     "cn": [
      1500,
-     855
+     885
     ],
     "target": [
      1500,
      885
     ],
     "size": 172547,
-    "sha256": "2cfc13fd9bc187b8e093664a522e1a47409d9948f2e61ec0abdcf5f021c370f3",
+    "sha256": "de418b9f2671a48d3b4b2dc13f60b19b66a62ba02d0fa9e2163b53f030b2c274",
     "cn_was_en": true,
     "creates_new": false
    },
@@ -26015,8 +26015,8 @@
    {
     "name": "opt_011",
     "family": "graph",
-    "source": "scheme1",
-    "reason": "中文重绘",
+    "source": "cn",
+    "reason": "中文重绘（补齐首行缺失的「量」字）",
     "used_by_script": true,
     "cn": [
      399,
@@ -26026,8 +26026,8 @@
      445,
      47
     ],
-    "size": 5914,
-    "sha256": "7f19ed80b74a09f87b5cee093776640634590fe0d52839fb6278b4d17e3c50ac",
+    "size": 5718,
+    "sha256": "6d8ac2e8bdf0a37343fdb529ce7b8566c2facb6709df395f75c8dcb1e0399a31",
     "cn_was_en": true,
     "creates_new": false
    },
@@ -26605,18 +26605,18 @@
     "name": "opt_parts",
     "family": "graph",
     "source": "cn",
-    "reason": "含「文本字体设置」入口与字体选择控件",
+    "reason": "含「文本字体设置」控件与完整 1500×885 按钮表",
     "used_by_script": true,
     "cn": [
      1500,
-     855
+     885
     ],
     "target": [
      1500,
      885
     ],
     "size": 172547,
-    "sha256": "2cfc13fd9bc187b8e093664a522e1a47409d9948f2e61ec0abdcf5f021c370f3",
+    "sha256": "de418b9f2671a48d3b4b2dc13f60b19b66a62ba02d0fa9e2163b53f030b2c274",
     "cn_was_en": true,
     "creates_new": false
    },
